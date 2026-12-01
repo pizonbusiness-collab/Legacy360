@@ -148,7 +148,7 @@ export function LinaDock(): ReactElement {
             <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
               Sou a guia educativa da PizoN T-Scan. Posso explicar em linguagem simples o que
               significam os status do scanner, as regras de cada país ou o código SHA-256. Como
-              posso ajudar?
+              posso ajudar? Pergunte o que quiser.
             </p>
           </div>
           <img src={linaImage} alt="" width={105} height={180} className="lina-mascot" />
