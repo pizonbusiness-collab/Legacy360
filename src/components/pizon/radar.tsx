@@ -22,8 +22,15 @@ import { Button } from "@/components/ui/button";
 import { familyCases, money } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { Metrics, PageHeading } from "./shell";
+import { LineageDetails } from "./lineage-details";
 
-function Lineage(): ReactElement {
+function Lineage({
+  generation,
+  onSelect,
+}: {
+  generation: number;
+  onSelect: (generation: number) => void;
+}): ReactElement {
   const { selected, scanning, scanned } = usePizon();
   const nodes = [
     { name: selected.name, detail: "REQUERENTE · BRASIL", kind: "requester", icon: UserRound },
@@ -77,8 +84,18 @@ function Lineage(): ReactElement {
         <span className="generation-label g1">GERAÇÃO 01</span>
         <span className="generation-label g2">GERAÇÃO 02</span>
         <span className="generation-label g3">GERAÇÃO 03</span>
-        {nodes.map((node) => (
-          <div key={node.kind} className={`ancestor ${node.kind}`}>
+        {nodes.map((node, index) => (
+          <Button
+            key={node.kind}
+            variant="ghost"
+            className={`ancestor ${node.kind} justify-start text-left ${generation === index ? "ring-1 ring-primary" : ""}`}
+            aria-label={`Ver informações de ${node.name}`}
+            aria-pressed={generation === index}
+            aria-controls="lineage-person-details"
+            onClick={() => {
+              onSelect(index);
+            }}
+          >
             <span className="ancestor-icon">
               <node.icon size={15} />
             </span>
@@ -89,7 +106,7 @@ function Lineage(): ReactElement {
             {node.kind === "requester" && (
               <Check size={11} className="ml-auto shrink-0 text-primary" />
             )}
-          </div>
+          </Button>
         ))}
       </div>
       <div className="flex items-center justify-center gap-5 pb-5 text-[9px] text-muted-foreground">
@@ -107,6 +124,11 @@ function Lineage(): ReactElement {
 export function RadarPage(): ReactElement {
   const state = usePizon();
   const [document, setDocument] = useState("");
+  const [personSelection, setPersonSelection] = useState({
+    caseId: state.selected.id,
+    generation: 0,
+  });
+  const generation = personSelection.caseId === state.selected.id ? personSelection.generation : 0;
   return (
     <main className="page-content dock-clearance">
       <PageHeading
@@ -211,9 +233,15 @@ export function RadarPage(): ReactElement {
             </h2>
             <span className="font-mono text-[9px] text-muted-foreground">T-SCAN / 03</span>
           </div>
-          <Lineage />
+          <Lineage
+            generation={generation}
+            onSelect={(nextGeneration) => {
+              setPersonSelection({ caseId: state.selected.id, generation: nextGeneration });
+            }}
+          />
         </section>
         <section className="panel asset-panel flex flex-col p-5">
+          <LineageDetails person={state.selected} generation={generation} />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-xs font-medium">
               <Crosshair size={16} className="text-destructive" />
