@@ -11,15 +11,13 @@ import {
   Globe2,
   Hexagon,
   LockKeyhole,
-  MessageCircle,
   Radar,
   Scale,
   ShieldCheck,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePizon } from "./store";
-import { getOpinion } from "@/lib/pizon";
+import { LinaDock } from "./lina";
 
 const navigation = [
   { to: "/", label: "PizoN T-Scan", icon: Radar },
@@ -58,9 +56,7 @@ const legalNotices = [
 export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const location = useLocation();
   const state = usePizon();
-  const [linaOpen, setLinaOpen] = useState(false);
   const [notifications, setNotifications] = useState(false);
-  const opinion = getOpinion(state.selected, state.rule, state);
   const current = navigation.find((item) => item.to === location.pathname);
   return (
     <div className="app-shell">
@@ -187,55 +183,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           </p>
         </footer>
       </div>
-      <div className="lina-dock">
-        {linaOpen && (
-          <div className="lina-dialog panel p-5">
-            <div className="flex items-center gap-3">
-              <span className="lina-face">
-                <MessageCircle size={18} />
-              </span>
-              <div>
-                <p className="text-sm font-medium">Lina</p>
-                <p className="text-[10px] text-primary">Guia do cartório digital</p>
-              </div>
-              <Button
-                className="ml-auto"
-                variant="ghost"
-                size="icon"
-                aria-label="Fechar Lina"
-                onClick={() => {
-                  setLinaOpen(false);
-                }}
-              >
-                <X />
-              </Button>
-            </div>
-            <p className="mt-4 text-xs leading-6 text-muted-foreground">
-              {state.certificate === null
-                ? state.scanned
-                  ? opinion.explanation
-                  : "Olá! Sou a Lina. Os três exemplos mostram como uma família pode encontrar um patrimônio de seus bisavós. Tudo aqui é fictício: encontrar um ativo não significa que ele já pode ser transferido."
-                : "Seu certificado de demonstração está pronto. O código e o hash permitem conferir se o documento mudou. Ele não realiza uma transferência real."}
-            </p>
-            <p className="mt-4 border-t border-border pt-3 text-[10px] text-muted-foreground">
-              Informação educativa, não é aconselhamento jurídico ou financeiro.
-            </p>
-          </div>
-        )}
-        <Button
-          variant="outline"
-          onClick={() => {
-            setLinaOpen(!linaOpen);
-          }}
-          className="h-11 gap-3 bg-card px-4 shadow-sm"
-        >
-          <span className="lina-face">
-            <MessageCircle size={16} />
-          </span>
-          <span className="lina-label">Fale com PizoN T-Scan</span>
-          <span className="status-dot" />
-        </Button>
-      </div>
+      <LinaDock />
     </div>
   );
 }
