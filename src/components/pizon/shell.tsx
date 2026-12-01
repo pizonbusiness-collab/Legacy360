@@ -202,20 +202,26 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             <LockKeyhole size={11} />
             <span>PizoN T-Scan · Digital Probate & Multi-Jurisdiction Notary Engine</span>
           </div>
-          <p>
-            AMBIENTE DE SIMULAÇÃO (HACKLAB GLINA 2026) — Dados 100% fictícios. O sistema sinaliza
-            ativos e gera dossiês probatórios respeitando o sigilo bancário e a legislação vigente.
-            Regras ilustrativas, sem validade cartorial. Dados desta demonstração duram apenas nesta
-            sessão.
-          </p>
-          <section aria-label="Avisos legais e proteção da marca" className="legal-grid">
-            {legalNotices.map((notice) => (
-              <div key={notice.title}>
-                <h2 className="legal-title">{notice.title}</h2>
-                <p>{notice.text}</p>
-              </div>
-            ))}
-          </section>
+          <details className="legal-details">
+            <summary>
+              <ChevronRight size={12} className="legal-chevron" />
+              Avisos legais, regras e proteção da marca
+            </summary>
+            <p>
+              AMBIENTE DE SIMULAÇÃO (HACKLAB GLINA 2026) — Dados 100% fictícios. O sistema sinaliza
+              ativos e gera dossiês probatórios respeitando o sigilo bancário e a legislação
+              vigente. Regras ilustrativas, sem validade cartorial. Dados desta demonstração duram
+              apenas nesta sessão.
+            </p>
+            <section aria-label="Avisos legais e proteção da marca" className="legal-grid">
+              {legalNotices.map((notice) => (
+                <div key={notice.title}>
+                  <h2 className="legal-title">{notice.title}</h2>
+                  <p>{notice.text}</p>
+                </div>
+              ))}
+            </section>
+          </details>
           <p className="legal-copyright">
             © 2026 PizoN T-Scan. Todos os direitos reservados. PizoN™ e PizoN T-Scan™ são sinais
             distintivos de seus titulares.

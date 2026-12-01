@@ -755,6 +755,24 @@
   text-transform: uppercase;
   margin-bottom: 4px;
 }
+.legal-details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--primary);
+}
+.legal-details summary::-webkit-details-marker {
+  display: none;
+}
+.legal-details[open] .legal-chevron {
+  transform: rotate(90deg);
+}
+.legal-details[open] summary {
+  margin-bottom: 8px;
+}
 .legal-copyright {
   margin-top: 16px;
   color: var(--gold, var(--muted-foreground));
