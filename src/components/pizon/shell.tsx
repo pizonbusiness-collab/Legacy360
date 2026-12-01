@@ -9,7 +9,6 @@ import {
   ChevronRight,
   Fingerprint,
   Globe2,
-  Hexagon,
   LockKeyhole,
   Radar,
   Scale,
@@ -19,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { usePizon } from "./store";
 import { InstallAppButton } from "./install";
 import { LinaDock } from "./lina";
+import logoPizon from "@/assets/logo-pizon-tscan.png.asset.json";
 
 const navigation = [
   { to: "/", label: "PizoN T-Scan", icon: Radar },
@@ -62,16 +62,12 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <Link to="/" className="sidebar-brand flex items-center gap-3 px-6 py-7">
-          <span className="brand-mark">
-            <Hexagon size={25} strokeWidth={1.5} />
-          </span>
-          <div>
-            <div className="text-xl font-semibold">
-              PizoN<span className="text-primary">.</span>
-            </div>
-            <div className="eyebrow mt-1">DIGITAL NOTARY ENGINE</div>
-          </div>
+        <Link to="/" className="sidebar-brand" aria-label="PizoN T-Scan — Three Generation Scan">
+          <img
+            className="sidebar-brand-image"
+            src={logoPizon.url}
+            alt="PizoN T-Scan — Three Generation Scan"
+          />
         </Link>
         <p className="sidebar-label eyebrow px-7 pb-3 pt-6">Workspace / Cartório digital</p>
         <nav className="space-y-2 px-4">

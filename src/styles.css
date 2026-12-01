@@ -190,15 +190,14 @@
 .app-body {
   margin-left: 244px;
 }
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--primary);
-  border-radius: 8px;
-  color: var(--primary);
-  background: color-mix(in oklab, var(--primary) 8%, var(--background));
+.sidebar-brand {
+  display: block;
+  padding: 12px 20px 0;
+}
+.sidebar-brand-image {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .nav-item {
   display: flex;
