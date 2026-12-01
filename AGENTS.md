@@ -65,3 +65,4 @@ them unused.
 - Profiles and access control are a session-only simulation: every permission check goes through the pure helpers in `src/lib/access.ts` (role → permission grants), never inline role comparisons in components, so a new role or permission is one data change. Never present it as real authentication or real Gov.br.
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents, because non-notary profiles see only their own audit rows.
 - Living-holder planning rules (share totals, register, revoke) live in `src/lib/estate.ts`; plans are kept per profile in the root provider.
+- Reveal completed Lina answers progressively in the chat without changing Gateway calls; keep the timer in the dock so closing the dialog does not restart a reply.

@@ -23,6 +23,8 @@ export function LinaDock(): ReactElement {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Array<ChatMessage>>([]);
   const [draft, setDraft] = useState("");
+  const [writing, setWriting] = useState<string | null>(null);
+  const [visibleLetters, setVisibleLetters] = useState(0);
   const endRef = useRef<HTMLDivElement>(null);
   const ask = useServerFn(askLina);
   const generated = useMutation({
@@ -33,9 +35,12 @@ export function LinaDock(): ReactElement {
     }) => ask({ data: payload }),
     onSuccess: (reply, variables) => {
       const text = reply.answer ?? reply.error ?? "Não consegui responder agora.";
-      setMessages((current) => [...current, { id: current.length + 1, from: "lina", text }]);
       if (reply.answer === null) {
+        setMessages((current) => [...current, { id: current.length + 1, from: "lina", text }]);
         setDraft(variables.question);
+      } else {
+        setVisibleLetters(0);
+        setWriting(text);
       }
     },
     onError: (_error, variables) => {
@@ -75,7 +80,7 @@ export function LinaDock(): ReactElement {
   ];
   const sendQuestion = (typed: string): void => {
     const question = typed.trim();
-    if (question.length < 2 || generated.isPending) {
+    if (question.length < 2 || generated.isPending || writing !== null) {
       return;
     }
     const history = messages.slice(-20).map((message) => ({
@@ -101,6 +106,38 @@ export function LinaDock(): ReactElement {
       endRef.current?.scrollIntoView({ block: "nearest" });
     }
   }, [open, messages.length, generated.isPending]);
+
+  useEffect(() => {
+    let timer: number | undefined;
+    if (writing !== null) {
+      const letters = Array.from(writing);
+      let count = 0;
+      timer = window.setInterval(() => {
+        count += 1;
+        setVisibleLetters(count);
+        const container = endRef.current?.parentElement;
+        if (container !== null && container !== undefined) {
+          const remaining = container.scrollHeight - container.scrollTop - container.clientHeight;
+          if (remaining < 80) {
+            container.scrollTop = container.scrollHeight;
+          }
+        }
+        if (count >= letters.length) {
+          window.clearInterval(timer);
+          setMessages((current) => [
+            ...current,
+            { id: current.length + 1, from: "lina", text: writing },
+          ]);
+          setWriting(null);
+        }
+      }, 45);
+    }
+    return () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+      }
+    };
+  }, [writing]);
 
   return (
     <div className="lina-dock">
@@ -145,6 +182,13 @@ export function LinaDock(): ReactElement {
             {generated.isPending ? (
               <p className="lina-message lina-typing">Lina está escrevendo…</p>
             ) : null}
+            {writing === null ? null : (
+              <p className="lina-message" aria-label="Lina está escrevendo" aria-live="off">
+                <span aria-hidden="true">
+                  {Array.from(writing).slice(0, visibleLetters).join("") || "…"}
+                </span>
+              </p>
+            )}
             <div ref={endRef} />
           </div>
           <div className="border-t border-border p-3">
@@ -155,7 +199,7 @@ export function LinaDock(): ReactElement {
                   key={suggestion}
                   variant="outline"
                   size="sm"
-                  disabled={generated.isPending}
+                  disabled={generated.isPending || writing !== null}
                   className="h-auto min-h-7 whitespace-normal px-2.5 py-1 text-left text-[10px]"
                   onClick={() => {
                     sendQuestion(suggestion);
@@ -187,7 +231,7 @@ export function LinaDock(): ReactElement {
                 size="icon"
                 className="size-9 shrink-0"
                 aria-label="Enviar pergunta"
-                disabled={generated.isPending || draft.trim().length < 2}
+                disabled={generated.isPending || writing !== null || draft.trim().length < 2}
               >
                 <SendHorizontal />
               </Button>
