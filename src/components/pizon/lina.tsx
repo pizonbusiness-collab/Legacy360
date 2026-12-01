@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
-import { X } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { SendHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { askLina } from "@/lib/lina.functions";
 import { getOpinion } from "@/lib/pizon";
 import { usePizon } from "./store";
 
@@ -57,7 +61,47 @@ export function LinaDock(): ReactElement {
   const state = usePizon();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Array<ChatMessage>>([]);
+  const [draft, setDraft] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+  const ask = useServerFn(askLina);
+  const generated = useMutation({
+    mutationFn: (payload: { question: string; history: Array<Omit<ChatMessage, "id">> }) =>
+      ask({ data: payload }),
+    onSuccess: (reply, variables) => {
+      const text = reply.answer ?? reply.error ?? "Não consegui responder agora.";
+      setMessages((current) => [...current, { id: current.length + 1, from: "lina", text }]);
+      if (reply.answer === null) {
+        setDraft(variables.question);
+      }
+    },
+    onError: (_error, variables) => {
+      setMessages((current) => [
+        ...current,
+        {
+          id: current.length + 1,
+          from: "lina",
+          text: "Não consegui responder agora. Tente de novo em instantes ou use as respostas rápidas.",
+        },
+      ]);
+      setDraft(variables.question);
+    },
+  });
+  const sendQuestion = (): void => {
+    const question = draft.trim();
+    if (question.length < 2 || generated.isPending) {
+      return;
+    }
+    const history = messages.slice(-8).map((message) => ({
+      from: message.from,
+      text: message.text,
+    }));
+    setMessages((current) => [
+      ...current,
+      { id: current.length + 1, from: "user", text: question },
+    ]);
+    setDraft("");
+    generated.mutate({ question, history });
+  };
   const opinion = getOpinion(state.selected, state.rule, state);
   const context =
     state.certificate === null
@@ -70,7 +114,7 @@ export function LinaDock(): ReactElement {
     if (open) {
       endRef.current?.scrollIntoView({ block: "nearest" });
     }
-  }, [open, messages.length]);
+  }, [open, messages.length, generated.isPending]);
 
   return (
     <div className="lina-dock">
@@ -96,8 +140,8 @@ export function LinaDock(): ReactElement {
           </div>
           <div className="lina-messages" aria-live="polite">
             <p className="lina-message">
-              Olá, eu sou a Lina! 👋 Escolha uma das perguntas abaixo e eu explico em linguagem
-              simples.
+              Olá, eu sou a Lina! 👋 Escreva sua dúvida ou escolha uma das perguntas abaixo e eu
+              explico em linguagem simples.
             </p>
             <p className="lina-message">{context}</p>
             {messages.map((message) => (
@@ -108,6 +152,9 @@ export function LinaDock(): ReactElement {
                 {message.text}
               </p>
             ))}
+            {generated.isPending ? (
+              <p className="lina-message lina-typing">Lina está escrevendo…</p>
+            ) : null}
             <div ref={endRef} />
           </div>
           <div className="border-t border-border p-3">
@@ -135,9 +182,37 @@ export function LinaDock(): ReactElement {
                 </Button>
               ))}
             </div>
+            <form
+              className="mt-3 flex gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                sendQuestion();
+              }}
+            >
+              <Input
+                value={draft}
+                maxLength={400}
+                aria-label="Sua pergunta para a Lina"
+                placeholder="Pergunte o que quiser"
+                className="h-9 text-xs"
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                }}
+              />
+              <Button
+                type="submit"
+                size="icon"
+                className="size-9 shrink-0"
+                aria-label="Enviar pergunta"
+                disabled={generated.isPending || draft.trim().length < 2}
+              >
+                <SendHorizontal />
+              </Button>
+            </form>
             <p className="mt-3 text-[10px] leading-4 text-muted-foreground">
-              Informação educativa sobre o funcionamento do processo. Não é aconselhamento jurídico
-              e não substitui advogado ou cartório oficial.
+              Demonstração sem validade cartorial. As respostas digitadas são geradas por IA e podem
+              conter erros. Não é aconselhamento jurídico e não substitui advogado ou cartório
+              oficial.
             </p>
           </div>
         </div>
@@ -154,6 +229,7 @@ export function LinaDock(): ReactElement {
           <div className="lina-mascot">
             <img src="/lina-corpo.png" alt="" width={105} height={180} />
             <img src="/lina-mao.png" alt="" width={105} height={180} className="lina-hand" />
+            <img src="/lina-piscar.png" alt="" width={105} height={180} className="lina-blink" />
           </div>
         </div>
       )}
@@ -166,7 +242,7 @@ export function LinaDock(): ReactElement {
         className="lina-trigger h-12 gap-3 bg-card px-3 shadow-sm"
       >
         <img src={linaImage} alt="" width={32} height={32} className="lina-avatar" />
-        <span className="lina-label">Fale com a Lina · PizoN T-Scan</span>
+        <span className="lina-label">Fale Com PizoN T-Scan</span>
         <span className="status-dot" />
       </Button>
     </div>

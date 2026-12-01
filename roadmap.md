@@ -4,3 +4,4 @@
 - [x] Regras de países editáveis na sessão.
 - [x] Auditoria encadeada SHA-256 e guia Lina.
 - [x] Testes de regras, lint e verificação desktop/mobile.
+- [x] Lina: lente limpa, aceno e piscada a cada 3 s, botão "Fale Com PizoN T-Scan" e respostas geradas por IA.

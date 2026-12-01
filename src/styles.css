@@ -629,7 +629,29 @@
 }
 .lina-dock:has(.lina-trigger:hover) .lina-hand,
 .lina-dock:has(.lina-trigger:focus-visible) .lina-hand {
-  animation: lina-wave 3.2s ease-in-out 0.3s infinite;
+  animation: lina-wave 3s ease-in-out 0.3s infinite;
+}
+.lina-mascot .lina-blink {
+  opacity: 0;
+}
+.lina-dock:has(.lina-trigger:hover) .lina-blink,
+.lina-dock:has(.lina-trigger:focus-visible) .lina-blink {
+  animation: lina-blink 3s step-end 0.3s infinite;
+}
+@keyframes lina-blink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  92% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0;
+  }
+}
+.lina-typing {
+  font-style: italic;
 }
 @keyframes lina-wave {
   0%,
@@ -800,7 +822,8 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
-  .lina-dock .lina-hand {
+  .lina-dock .lina-hand,
+  .lina-dock .lina-blink {
     animation: none !important;
   }
 }
