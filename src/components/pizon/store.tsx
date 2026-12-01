@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode, ReactElement } from "react";
 import { familyCases, jurisdictions, hashPayload } from "@/lib/pizon";
 import type { FamilyCase, Jurisdiction, LedgerEvent } from "@/lib/pizon";
@@ -72,32 +72,52 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const [error, setError] = useState("");
   const rule = rules.find((item) => item.id === country) ?? firstRule;
 
+  const append = useCallback(
+    (action: string, ruleText: string, actor: string): Promise<LedgerEvent> => {
+      const task = queue.current.then(async () => {
+        const payload = {
+          id: `EVT-${String(ledgerRef.current.length + 1).padStart(5, "0")}`,
+          timestamp: new Date().toISOString(),
+          actor,
+          action,
+          rule: ruleText,
+          previousHash: ledgerRef.current.at(-1)?.hash ?? "0".repeat(64),
+        };
+        const hash = await hashPayload(payload);
+        const event = { payload, hash };
+        ledgerRef.current = [...ledgerRef.current, event];
+        setLedger(ledgerRef.current);
+        return event;
+      });
+      queue.current = task.catch(() => {
+        setError("Não foi possível registrar a auditoria. Tente novamente.");
+        return null;
+      });
+      return task;
+    },
+    [],
+  );
+
   function log(
     action: string,
     ruleText = rule.country,
     actor = selected.name,
   ): Promise<LedgerEvent> {
-    const task = queue.current.then(async () => {
-      const payload = {
-        id: `EVT-${String(ledgerRef.current.length + 1).padStart(5, "0")}`,
-        timestamp: new Date().toISOString(),
-        actor,
-        action,
-        rule: ruleText,
-        previousHash: ledgerRef.current.at(-1)?.hash ?? "0".repeat(64),
-      };
-      const hash = await hashPayload(payload);
-      const event = { payload, hash };
-      ledgerRef.current = [...ledgerRef.current, event];
-      setLedger(ledgerRef.current);
-      return event;
-    });
-    queue.current = task.catch(() => {
-      setError("Não foi possível registrar a auditoria. Tente novamente.");
-      return null;
-    });
-    return task;
+    return append(action, ruleText, actor);
   }
+
+  const initialLogged = useRef(false);
+  useEffect(() => {
+    if (initialLogged.current) {
+      return;
+    }
+    initialLogged.current = true;
+    void append(
+      "Caso inicial carregado · varredura de abertura",
+      firstCase.country,
+      firstCase.name,
+    );
+  }, [append]);
 
   async function scan(document: string): Promise<void> {
     if (scanBusy.current) {
@@ -107,12 +127,12 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     const person = familyCases.find(
       (item) => item.document.replaceAll(/[.\s-]/gu, "").toUpperCase() === normalized,
     );
+    setError("");
     if (person === undefined) {
       setError("Documento não encontrado. Use um dos três casos fictícios disponíveis.");
       return;
     }
     scanBusy.current = true;
-    setError("");
     setScanning(true);
     setScanned(false);
     setSelected(person);

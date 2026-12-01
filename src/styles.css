@@ -535,6 +535,9 @@
   right: 25px;
   z-index: 40;
 }
+.page-content.dock-clearance {
+  padding-bottom: 104px;
+}
 .lina-dialog {
   width: 310px;
   max-width: calc(100vw - 32px);

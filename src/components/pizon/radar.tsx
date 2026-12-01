@@ -108,7 +108,7 @@ export function RadarPage(): ReactElement {
   const state = usePizon();
   const [document, setDocument] = useState("");
   return (
-    <main className="page-content">
+    <main className="page-content dock-clearance">
       <PageHeading
         eyebrow="INTELIGÊNCIA SUCESSÓRIA & RASTREAMENTO PATRIMONIAL"
         title="PizoN T-Scan"
