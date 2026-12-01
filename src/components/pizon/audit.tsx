@@ -50,7 +50,7 @@ export function AuditPage(): ReactElement {
     }
   }
   return (
-    <main className="page-content">
+    <main className="page-content dock-clearance">
       <PageHeading
         eyebrow="CRYPTOGRAPHIC AUDIT / SHA-256 LEDGER"
         title="Trilha de Auditoria"

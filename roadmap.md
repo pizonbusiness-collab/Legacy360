@@ -8,3 +8,4 @@
 - [x] App instalável no celular (ícone e manifesto, sem modo offline) com botão discreto "Baixe App".
 - [x] Dados da pessoa fechados por padrão: abrem ao clicar no nome da árvore e fecham sozinhos; o ativo sinalizado fica sempre visível.
 - [x] Perfis de acesso simulados (Herdeiro, Titular em Vida, Tabelião) com bloqueio LGPD, janela Identidade & Acesso, Planejamento em Vida e registros na auditoria.
+- [x] Lina como assistente de IA conversacional com contexto da tela, selo de IA, 3 sugestões e lembrete obrigatório.

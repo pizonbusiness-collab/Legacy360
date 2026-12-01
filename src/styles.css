@@ -582,7 +582,7 @@
   padding-bottom: 104px;
 }
 .lina-dialog {
-  width: 350px;
+  width: 380px;
   max-width: calc(100vw - 32px);
   margin-bottom: 12px;
   animation: lina-rise 0.25s ease-out;
@@ -605,6 +605,19 @@
   font-size: 11px;
   line-height: 1.6;
   color: var(--muted-foreground);
+  white-space: pre-line;
+}
+.lina-ai-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
+  padding: 5px 12px;
+  font-family: var(--font-technical);
+  font-size: 9px;
+  color: var(--primary);
 }
 .lina-message.from-user {
   align-self: flex-end;

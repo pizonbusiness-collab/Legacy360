@@ -2,56 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { SendHorizontal, X } from "lucide-react";
+import { SendHorizontal, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { askLina } from "@/lib/lina.functions";
-import { canViewCase } from "@/lib/access";
+import { useLocation } from "@tanstack/react-router";
+import { canViewCase, roleLabels } from "@/lib/access";
 import { getOpinion } from "@/lib/pizon";
 import { usePizon } from "./store";
 
 const linaImage = "/lina-ola.png";
-const disclaimer =
-  "Lembre: eu explico como o processo funciona. Não substituo um advogado nem um cartório oficial.";
-
-const quickReplies = [
-  {
-    id: "lucas",
-    label: "Caso Lucas Almeida",
-    question: "O que acontece no caso do Lucas Almeida?",
-    answer:
-      "O Lucas mora no Brasil e o scanner encontrou uma conta parada do bisavô dele em um banco da Suíça. Só que outra pessoa da família também reclama esse patrimônio. Por isso o status fica em bloqueio cautelar: nada é liberado até existir um acordo de partilha ou uma decisão arbitral.",
-  },
-  {
-    id: "sofia",
-    label: "Caso Sofia Mendes",
-    question: "O que acontece no caso da Sofia Mendes?",
-    answer:
-      "A Sofia tem 14 anos e herdou cotas digitais guardadas nos Estados Unidos. Como ela é menor de idade, o resgate em dinheiro fica bloqueado. O caminho permitido é assumir a posição sob a custódia de um tutor legal, até ela completar a idade mínima da regra do país.",
-  },
-  {
-    id: "kenji",
-    label: "Caso Kenji Takahashi",
-    question: "O que acontece no caso do Kenji Takahashi?",
-    answer:
-      "O Kenji tem um fundo imobiliário da família no Japão. Nesta simulação, a regra japonesa exige pagar o imposto sobre a herança antes de qualquer transferência. Enquanto o imposto não for quitado, o status mostra pendência e a liberação não avança.",
-  },
-  {
-    id: "status",
-    label: "Status do scanner",
-    question: "O que significam os status do scanner?",
-    answer:
-      '"SCANNING LINEAGE" quer dizer que a árvore da família está sendo percorrida. "TARGET LOCKED · ASSET FLAGGED" quer dizer que um patrimônio foi localizado e sinalizado. Encontrar não é liberar: o bem só segue adiante depois da validação legal.',
-  },
-  {
-    id: "sha",
-    label: "Código SHA-256",
-    question: "O que é o código SHA-256?",
-    answer:
-      "É como uma impressão digital de cada registro. Se alguém mudar uma vírgula, o código muda inteiro, e a Trilha de Auditoria mostra que houve alteração. Assim dá para conferir se nada foi adulterado.",
-  },
-];
-
 interface ChatMessage {
   id: number;
   from: "lina" | "user";
@@ -66,8 +26,11 @@ export function LinaDock(): ReactElement {
   const endRef = useRef<HTMLDivElement>(null);
   const ask = useServerFn(askLina);
   const generated = useMutation({
-    mutationFn: (payload: { question: string; history: Array<Omit<ChatMessage, "id">> }) =>
-      ask({ data: payload }),
+    mutationFn: (payload: {
+      question: string;
+      history: Array<Omit<ChatMessage, "id">>;
+      screen: string;
+    }) => ask({ data: payload }),
     onSuccess: (reply, variables) => {
       const text = reply.answer ?? reply.error ?? "Não consegui responder agora.";
       setMessages((current) => [...current, { id: current.length + 1, from: "lina", text }]);
@@ -81,18 +44,41 @@ export function LinaDock(): ReactElement {
         {
           id: current.length + 1,
           from: "lina",
-          text: "Não consegui responder agora. Tente de novo em instantes ou use as respostas rápidas.",
+          text: "Não consegui responder agora. Tente de novo em instantes.",
         },
       ]);
       setDraft(variables.question);
     },
   });
-  const sendQuestion = (): void => {
-    const question = draft.trim();
+  const location = useLocation();
+  const opinion = getOpinion(state.selected, state.rule, state);
+  const viewable = canViewCase(state.profile, state.selected);
+  const screen = [
+    `Página aberta: ${location.pathname}.`,
+    `Perfil ativo: ${state.profile.name} (${roleLabels[state.profile.role]}).`,
+    viewable
+      ? `Caso selecionado: ${state.selected.name}, ${String(state.selected.age)} anos. Ativo: ${state.selected.asset}, em ${state.selected.institution}. Titular de origem: ${state.selected.ancestor} (${state.selected.death}). País em análise: ${state.rule.country}. Varredura ${state.scanned ? "concluída" : "ainda não concluída"}. Conflito sucessório ${state.conflict ? "ATIVO" : "inexistente"}. Situação atual: ${opinion.title} (${opinion.blocked ? "há bloqueio ativo" : "sem bloqueio"}). ${opinion.explanation}`
+      : "Nenhum caso visível para este perfil (restrição LGPD): ele só acompanha a própria linhagem documental.",
+    `Países cadastrados no Motor de Jurisdições: ${state.rules
+      .map(
+        (item) =>
+          `${item.country} (imposto ${String(item.tax)}%, maioridade ${String(item.minimumAge)} anos, apostila de Haia ${item.apostille ? "exigida" : "não exigida"}, imposto antes da transferência ${item.prepayment ? "sim" : "não"}, resgate em dinheiro ${item.cash ? "permitido" : "não permitido"})`,
+      )
+      .join("; ")}.`,
+  ].join("\n");
+  const suggestions = [
+    viewable
+      ? `O que está acontecendo no caso de ${state.selected.name}?`
+      : "Como funciona o rastreamento de três gerações?",
+    `Quais são as regras de ${state.rule.country} nesta simulação?`,
+    "O que é o código SHA-256 da auditoria?",
+  ];
+  const sendQuestion = (typed: string): void => {
+    const question = typed.trim();
     if (question.length < 2 || generated.isPending) {
       return;
     }
-    const history = messages.slice(-8).map((message) => ({
+    const history = messages.slice(-20).map((message) => ({
       from: message.from,
       text: message.text,
     }));
@@ -101,12 +87,11 @@ export function LinaDock(): ReactElement {
       { id: current.length + 1, from: "user", text: question },
     ]);
     setDraft("");
-    generated.mutate({ question, history });
+    generated.mutate({ question, history, screen });
   };
-  const opinion = getOpinion(state.selected, state.rule, state);
   const context =
     state.certificate === null
-      ? state.scanned && canViewCase(state.profile, state.selected)
+      ? state.scanned && viewable
         ? `Sobre o caso aberto agora (${state.selected.name}): ${opinion.explanation}`
         : "Os três exemplos mostram como uma família pode encontrar um patrimônio de seus bisavós. Tudo aqui é fictício: encontrar um ativo não significa que ele já pode ser transferido."
       : "Seu certificado de demonstração está pronto. O código e o hash permitem conferir se o documento mudou. Ele não realiza uma transferência real.";
@@ -139,6 +124,10 @@ export function LinaDock(): ReactElement {
               <X />
             </Button>
           </div>
+          <p className="lina-ai-badge">
+            <Sparkles size={11} />
+            IA Generativa Educativa · Pode conter imprecisões
+          </p>
           <div className="lina-messages" aria-live="polite">
             <p className="lina-message">
               Olá, eu sou a Lina! 👋 Escreva sua dúvida ou escolha uma das perguntas abaixo e eu
@@ -159,27 +148,20 @@ export function LinaDock(): ReactElement {
             <div ref={endRef} />
           </div>
           <div className="border-t border-border p-3">
-            <p className="eyebrow mb-2">RESPOSTAS RÁPIDAS</p>
+            <p className="eyebrow mb-2">SUGESTÕES DE PERGUNTAS</p>
             <div className="flex flex-wrap gap-1.5">
-              {quickReplies.map((reply) => (
+              {suggestions.map((suggestion) => (
                 <Button
-                  key={reply.id}
+                  key={suggestion}
                   variant="outline"
                   size="sm"
-                  className="h-7 px-2.5 text-[10px]"
+                  disabled={generated.isPending}
+                  className="h-auto min-h-7 whitespace-normal px-2.5 py-1 text-left text-[10px]"
                   onClick={() => {
-                    setMessages((current) => [
-                      ...current,
-                      { id: current.length + 1, from: "user", text: reply.question },
-                      {
-                        id: current.length + 2,
-                        from: "lina",
-                        text: `${reply.answer} ${disclaimer}`,
-                      },
-                    ]);
+                    sendQuestion(suggestion);
                   }}
                 >
-                  {reply.label}
+                  {suggestion}
                 </Button>
               ))}
             </div>
@@ -187,12 +169,12 @@ export function LinaDock(): ReactElement {
               className="mt-3 flex gap-2"
               onSubmit={(event) => {
                 event.preventDefault();
-                sendQuestion();
+                sendQuestion(draft);
               }}
             >
               <Input
                 value={draft}
-                maxLength={400}
+                maxLength={600}
                 aria-label="Sua pergunta para a Lina"
                 placeholder="Pergunte o que quiser"
                 className="h-9 text-xs"
@@ -211,9 +193,9 @@ export function LinaDock(): ReactElement {
               </Button>
             </form>
             <p className="mt-3 text-[10px] leading-4 text-muted-foreground">
-              Demonstração sem validade cartorial. As respostas digitadas são geradas por IA e podem
-              conter erros. Não é aconselhamento jurídico e não substitui advogado ou cartório
-              oficial.
+              Demonstração sem validade cartorial. As respostas são geradas por IA e podem conter
+              erros. Não é aconselhamento jurídico ou financeiro e não substitui tabelião, advogado
+              ou especialista oficial.
             </p>
           </div>
         </div>

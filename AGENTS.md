@@ -58,7 +58,7 @@ them unused.
 - Keep the four simulator modules in leaf routes with a shared root provider, so case and audit state survive client navigation.
 - Evaluate jurisdiction decisions with the pure data-driven legal engine, so newly added rules work without country-specific branches.
 - The prototype is session-only and uses browser Web Crypto with chained audit hashes; never claim persistence, legal authentication, or actual financial execution.
-- Generate Lina's free-text answers only in `src/lib/lina.server.ts` through the Lovable AI Gateway SDK, appending the fixed demo notice in code, so the disclaimer never depends on the model.
+- Generate Lina's answers only in `src/lib/lina.server.ts` through the Lovable AI Gateway SDK, sending the screen summary built in `lina.tsx`; `finishLinaAnswer` in `src/lib/lina.ts` appends the fixed AI reminder in code unless the model marks the reply as casual, so the reminder never depends on the model writing it.
 - Generate AI Gateway model types with `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway`, because generated declarations cannot meet the strict lint and that folder is already lint-exempt.
 - Installability is manifest-only (`public/manifest.webmanifest` + icons); add no service worker unless the user asks for offline use, because cached shells break previews.
 - Derive clickable lineage profiles from the active family case and generation; mark ancestors beyond the known chain as unavailable to avoid inventing relationships or personal inheritance shares.
