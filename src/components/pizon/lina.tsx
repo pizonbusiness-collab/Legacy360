@@ -151,7 +151,10 @@ export function LinaDock(): ReactElement {
               posso ajudar? Pergunte o que quiser.
             </p>
           </div>
-          <img src={linaImage} alt="" width={105} height={180} className="lina-mascot" />
+          <div className="lina-mascot">
+            <img src="/lina-corpo.png" alt="" width={105} height={180} />
+            <img src="/lina-mao.png" alt="" width={105} height={180} className="lina-hand" />
+          </div>
         </div>
       )}
       <Button
