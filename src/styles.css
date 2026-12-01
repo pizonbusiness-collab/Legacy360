@@ -537,6 +537,47 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  pointer-events: none;
+}
+.lina-dock .lina-trigger,
+.lina-dock .lina-dialog {
+  pointer-events: auto;
+}
+.install-dock {
+  position: fixed;
+  bottom: 24px;
+  left: calc(244px + 24px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.install-trigger {
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 80%, transparent);
+  color: var(--muted-foreground);
+  opacity: 0.75;
+}
+.install-trigger:hover,
+.install-trigger:focus-visible {
+  opacity: 1;
+}
+.install-help {
+  width: 260px;
+  max-width: calc(100vw - 32px);
+  padding: 12px 14px;
+}
+@media (max-width: 1050px) {
+  .install-dock {
+    left: calc(204px + 24px);
+  }
+}
+@media (max-width: 767px) {
+  .install-dock {
+    bottom: 14px;
+    left: 16px;
+  }
 }
 .page-content.dock-clearance {
   padding-bottom: 104px;

@@ -1,0 +1,93 @@
+import { useEffect, useState } from "react";
+import type { ReactElement } from "react";
+import { Download, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+}
+
+declare global {
+  interface WindowEventMap {
+    beforeinstallprompt: InstallPromptEvent;
+  }
+}
+
+export function InstallAppButton(): ReactElement | null {
+  const [installed, setInstalled] = useState(true);
+  const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
+  const [help, setHelp] = useState(false);
+
+  useEffect(() => {
+    setInstalled(window.matchMedia("(display-mode: standalone)").matches);
+    const onPrompt = (event: InstallPromptEvent): void => {
+      event.preventDefault();
+      setPromptEvent(event);
+    };
+    const onInstalled = (): void => {
+      setInstalled(true);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return (): void => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  if (installed) {
+    return null;
+  }
+
+  return (
+    <div className="install-dock">
+      {help ? (
+        <div className="install-help panel" role="dialog" aria-label="Como baixar o app">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-xs font-medium">Baixe o PizoN T-Scan no celular</p>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-6"
+              aria-label="Fechar instruções"
+              onClick={() => {
+                setHelp(false);
+              }}
+            >
+              <X />
+            </Button>
+          </div>
+          <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+            <strong className="text-foreground">iPhone (Safari):</strong> toque em Compartilhar e
+            depois em “Adicionar à Tela de Início”.
+          </p>
+          <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+            <strong className="text-foreground">Android (Chrome):</strong> abra o menu ⋮ e toque em
+            “Instalar app” ou “Adicionar à tela inicial”.
+          </p>
+          <p className="mt-2 text-[10px] leading-4 text-muted-foreground">
+            Funciona no endereço publicado do site. O app é a mesma demonstração, sem validade
+            cartorial, e precisa de internet.
+          </p>
+        </div>
+      ) : null}
+      <Button
+        variant="ghost"
+        size="sm"
+        className="install-trigger h-7 gap-1.5 px-2.5 text-[10px]"
+        aria-expanded={help}
+        onClick={() => {
+          if (promptEvent === null) {
+            setHelp(!help);
+            return;
+          }
+          void promptEvent.prompt();
+          setPromptEvent(null);
+        }}
+      >
+        <Download />
+        Baixe App
+      </Button>
+    </div>
+  );
+}

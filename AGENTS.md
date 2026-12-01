@@ -60,3 +60,4 @@ them unused.
 - The prototype is session-only and uses browser Web Crypto with chained audit hashes; never claim persistence, legal authentication, or actual financial execution.
 - Generate Lina's free-text answers only in `src/lib/lina.server.ts` through the Lovable AI Gateway SDK, appending the fixed demo notice in code, so the disclaimer never depends on the model.
 - Generate AI Gateway model types with `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway`, because generated declarations cannot meet the strict lint and that folder is already lint-exempt.
+- Installability is manifest-only (`public/manifest.webmanifest` + icons); add no service worker unless the user asks for offline use, because cached shells break previews.

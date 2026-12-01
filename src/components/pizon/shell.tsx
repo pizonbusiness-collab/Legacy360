@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePizon } from "./store";
+import { InstallAppButton } from "./install";
 import { LinaDock } from "./lina";
 
 const navigation = [
@@ -183,6 +184,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           </p>
         </footer>
       </div>
+      <InstallAppButton />
       <LinaDock />
     </div>
   );
