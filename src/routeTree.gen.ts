@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuditoriaRouteImport } from './routes/auditoria'
 import { Route as JurisdicoesRouteImport } from './routes/jurisdicoes'
+import { Route as PlanejamentoRouteImport } from './routes/planejamento'
 import { Route as ValidacaoRouteImport } from './routes/validacao'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const JurisdicoesRoute = JurisdicoesRouteImport.update({
   path: '/jurisdicoes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlanejamentoRoute = PlanejamentoRouteImport.update({
+  id: '/planejamento',
+  path: '/planejamento',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ValidacaoRoute = ValidacaoRouteImport.update({
   id: '/validacao',
   path: '/validacao',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auditoria': typeof AuditoriaRoute
   '/jurisdicoes': typeof JurisdicoesRoute
+  '/planejamento': typeof PlanejamentoRoute
   '/validacao': typeof ValidacaoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auditoria': typeof AuditoriaRoute
   '/jurisdicoes': typeof JurisdicoesRoute
+  '/planejamento': typeof PlanejamentoRoute
   '/validacao': typeof ValidacaoRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,29 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auditoria': typeof AuditoriaRoute
   '/jurisdicoes': typeof JurisdicoesRoute
+  '/planejamento': typeof PlanejamentoRoute
   '/validacao': typeof ValidacaoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auditoria' | '/jurisdicoes' | '/validacao'
+  fullPaths:
+    '/' | '/auditoria' | '/jurisdicoes' | '/planejamento' | '/validacao'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auditoria' | '/jurisdicoes' | '/validacao'
-  id: '__root__' | '/' | '/auditoria' | '/jurisdicoes' | '/validacao'
+  to: '/' | '/auditoria' | '/jurisdicoes' | '/planejamento' | '/validacao'
+  id:
+    | '__root__'
+    | '/'
+    | '/auditoria'
+    | '/jurisdicoes'
+    | '/planejamento'
+    | '/validacao'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuditoriaRoute: typeof AuditoriaRoute
   JurisdicoesRoute: typeof JurisdicoesRoute
+  PlanejamentoRoute: typeof PlanejamentoRoute
   ValidacaoRoute: typeof ValidacaoRoute
 }
 
@@ -92,6 +109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JurisdicoesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/planejamento': {
+      id: '/planejamento'
+      path: '/planejamento'
+      fullPath: '/planejamento'
+      preLoaderRoute: typeof PlanejamentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/validacao': {
       id: '/validacao'
       path: '/validacao'
@@ -106,6 +130,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuditoriaRoute: AuditoriaRoute,
   JurisdicoesRoute: JurisdicoesRoute,
+  PlanejamentoRoute: PlanejamentoRoute,
   ValidacaoRoute: ValidacaoRoute,
 }
 export const routeTree = rootRouteImport

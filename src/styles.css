@@ -871,3 +871,17 @@
     animation-duration: 3s !important;
   }
 }
+.access-denied {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  border: 1px solid var(--destructive);
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--destructive) 14%, transparent);
+  padding: 12px 14px;
+  font-family: var(--font-technical);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--destructive);
+}

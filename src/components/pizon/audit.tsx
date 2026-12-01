@@ -2,13 +2,16 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { Check, Copy, Fingerprint, ShieldCheck, ShieldX, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { can, visibleEvents } from "@/lib/access";
 import { hashPayload } from "@/lib/pizon";
 import type { LedgerEvent } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { Metrics, PageHeading } from "./shell";
 
 export function AuditPage(): ReactElement {
-  const { ledger, log } = usePizon();
+  const { ledger, log, profile } = usePizon();
+  const events = visibleEvents(profile, ledger);
+  const global = can(profile, "globalAudit");
   const [results, setResults] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState("");
   const [tampered, setTampered] = useState<Record<string, string>>({});
@@ -68,6 +71,12 @@ export function AuditPage(): ReactElement {
           não equivale a autenticação cartorial.
         </p>
       </div>
+      {!global && (
+        <p className="mb-5 border-l-2 border-gold bg-gold/5 p-3 text-xs leading-5 text-gold">
+          Você vê apenas os seus próprios registros (LGPD). A auditoria global de todos os registros
+          é exclusiva do Tabelião / Auditor Oficial.
+        </p>
+      )}
       {feedback !== "" && (
         <p role="alert" className="mb-3 text-xs text-destructive">
           {feedback}
@@ -77,10 +86,10 @@ export function AuditPage(): ReactElement {
         <div className="flex items-center justify-between p-5">
           <h2 className="text-sm font-medium">Registro de eventos</h2>
           <span className="font-mono text-[10px] text-muted-foreground">
-            {String(ledger.length)} EVENTOS
+            {String(events.length)} EVENTOS
           </span>
         </div>
-        {ledger.length === 0 ? (
+        {events.length === 0 ? (
           <div className="border-t border-border py-16 text-center">
             <Fingerprint size={32} className="mx-auto text-primary" />
             <p className="mt-4 text-sm">A trilha começa com a primeira varredura</p>
@@ -102,7 +111,7 @@ export function AuditPage(): ReactElement {
                 </tr>
               </thead>
               <tbody>
-                {ledger.toReversed().map((event) => (
+                {events.toReversed().map((event) => (
                   <tr key={event.payload.id}>
                     <td className="font-mono text-[9px]">
                       <p className="text-primary">{event.payload.id}</p>

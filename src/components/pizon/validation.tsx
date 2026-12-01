@@ -15,9 +15,11 @@ import {
   UserCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { can, canViewCase } from "@/lib/access";
 import { calculateRedemption, getOpinion, money, sha256 } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { EmptyDossier, PageHeading } from "./shell";
+import { RestrictedNotice } from "./identity";
 
 export function ValidationPage(): ReactElement {
   const state = usePizon();
@@ -29,6 +31,10 @@ export function ValidationPage(): ReactElement {
   const [generating, setGenerating] = useState(false);
   const [feedback, setFeedback] = useState("");
   const opinion = getOpinion(state.selected, state.rule, state);
+  const allowed = canViewCase(state.profile, state.selected);
+  const restricted = !allowed;
+  const mediator = can(state.profile, "mediateConflicts");
+  const validator = can(state.profile, "validateWitnesses");
   const financial = calculateRedemption(state.selected, state.rule);
   const proofReady =
     state.identity &&
@@ -108,7 +114,7 @@ export function ValidationPage(): ReactElement {
         title="Validação & Reivindicação"
         description="Da prova de identidade ao certificado digital, com cada etapa registrada."
         action={
-          state.dossier ? (
+          state.dossier && allowed ? (
             <span className="technical-pill">
               <FileCheck2 size={12} />
               DOSSIÊ · {state.selected.initials}
@@ -116,7 +122,12 @@ export function ValidationPage(): ReactElement {
           ) : undefined
         }
       />
-      {state.dossier ? (
+      {restricted ? (
+        <RestrictedNotice
+          title="Dossiê restrito a outro perfil"
+          text="Por proteção de dados (LGPD), este perfil só acompanha a reivindicação da própria linhagem documental."
+        />
+      ) : state.dossier ? (
         <>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-border py-4">
             <div className="flex items-center gap-3">
@@ -207,6 +218,12 @@ export function ValidationPage(): ReactElement {
                   ))}
                 </div>
                 <h3 className="mb-4 mt-7 text-sm font-medium">Duas pessoas de confiança</h3>
+                {!validator && (
+                  <p className="mb-4 border-l-2 border-gold bg-gold/5 p-3 text-xs leading-5 text-gold">
+                    Você indica as pessoas; a confirmação é feita pelo Tabelião / Auditor Oficial.
+                    Use “Trocar Perfil / Criar Conta” no topo para entrar como Tabelião em 1 clique.
+                  </p>
+                )}
                 <div className="space-y-3">
                   {[0, 1].map((index) => (
                     <div
@@ -254,6 +271,7 @@ export function ValidationPage(): ReactElement {
                       <Button
                         variant={state.witnesses[index] === true ? "success" : "outline"}
                         disabled={
+                          !validator ||
                           (witnessNames[index] ?? "").trim() === "" ||
                           (witnessDocs[index] ?? "").trim() === "" ||
                           (index === 1 &&
@@ -277,32 +295,34 @@ export function ValidationPage(): ReactElement {
                     </div>
                   ))}
                 </div>
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <input
-                      type="checkbox"
-                      checked={state.living}
-                      onChange={(event) => {
-                        state.setLiving(event.target.checked);
-                        void state.log(
-                          `Titular vivo/ativo simulado: ${String(event.target.checked)}`,
-                        );
+                {mediator && (
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <input
+                        type="checkbox"
+                        checked={state.living}
+                        onChange={(event) => {
+                          state.setLiving(event.target.checked);
+                          void state.log(
+                            `Titular vivo/ativo simulado: ${String(event.target.checked)}`,
+                          );
+                        }}
+                      />
+                      Simular titular vivo / ativo
+                    </label>
+                    <Button
+                      variant="destructive"
+                      disabled={!state.living || state.revoked}
+                      onClick={() => {
+                        state.setRevoked(true);
+                        state.setCertificate(null);
+                        void state.log("Revogação pelo titular vivo");
                       }}
-                    />
-                    Simular titular vivo / ativo
-                  </label>
-                  <Button
-                    variant="destructive"
-                    disabled={!state.living || state.revoked}
-                    onClick={() => {
-                      state.setRevoked(true);
-                      state.setCertificate(null);
-                      void state.log("Revogação pelo titular vivo");
-                    }}
-                  >
-                    Revogação pelo titular
-                  </Button>
-                </div>
+                    >
+                      Revogação pelo titular
+                    </Button>
+                  </div>
+                )}
                 {state.revoked && (
                   <p role="alert" className="mt-4 text-xs text-destructive">
                     Autorização revogada. Inicie uma nova varredura para reiniciar o caso.
@@ -359,9 +379,15 @@ export function ValidationPage(): ReactElement {
                     <p className="mt-2 text-xs text-muted-foreground">
                       A liberação depende de termo de partilha ou decisão arbitral.
                     </p>
+                    {!mediator && (
+                      <p className="mt-2 text-xs text-gold">
+                        A mediação é conduzida pelo Tabelião / Auditor Oficial.
+                      </p>
+                    )}
                     <Button
                       variant="outline"
                       className="mt-4"
+                      disabled={!mediator}
                       onClick={() => {
                         state.setConflict(false);
                         void state.log(
@@ -377,7 +403,7 @@ export function ValidationPage(): ReactElement {
                 <div className="flex flex-wrap gap-3">
                   <Button
                     variant="outline"
-                    disabled={state.conflict}
+                    disabled={state.conflict || !mediator}
                     onClick={() => {
                       state.setConflict(true);
                       state.setCertificate(null);

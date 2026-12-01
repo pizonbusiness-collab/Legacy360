@@ -2,6 +2,20 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import type { ReactNode, ReactElement } from "react";
 import { familyCases, jurisdictions, hashPayload } from "@/lib/pizon";
 import type { FamilyCase, Jurisdiction, LedgerEvent } from "@/lib/pizon";
+import {
+  ACCESS_RULE,
+  LGPD_DENIED,
+  LGPD_RULE,
+  actorLabel,
+  canTrackDocument,
+  demoProfiles,
+  maskDocument,
+  normalizeDocument,
+  roleLabels,
+} from "@/lib/access";
+import type { Profile, ProfileDraft } from "@/lib/access";
+import { emptyPlan } from "@/lib/estate";
+import type { EstatePlan } from "@/lib/estate";
 
 interface Certificate {
   id: string;
@@ -26,6 +40,15 @@ interface PizonState {
   dossier: boolean;
   certificate: Certificate | null;
   error: string;
+  accessDenied: boolean;
+  profile: Profile;
+  customProfiles: Array<Profile>;
+  identityOpen: boolean;
+  plan: EstatePlan;
+  setIdentityOpen: (value: boolean) => void;
+  switchProfile: (next: Profile) => void;
+  createProfile: (draft: ProfileDraft) => void;
+  savePlan: (next: EstatePlan, action: string) => void;
   scan: (document: string) => Promise<void>;
   log: (action: string, ruleText?: string) => Promise<LedgerEvent>;
   setCountry: (id: string) => void;
@@ -42,12 +65,36 @@ interface PizonState {
   setCertificate: (value: Certificate | null) => void;
 }
 
+interface OwnedPlan {
+  owner: string;
+  plan: EstatePlan;
+}
+
 const PizonContext = createContext<PizonState | null>(null);
 const firstCase = familyCases[0];
 const firstRule = jurisdictions[1];
+const firstProfile = demoProfiles.find((item) => item.role === "notary");
+const PLAN_RULE = "Planejamento sucessório · disposição em vida";
+const starterPlans: Array<OwnedPlan> = [
+  {
+    owner: "antonio",
+    plan: {
+      assets: [
+        { id: 1, name: "Cotas fictícias · Fundo patrimonial Helvetia", value: 1_580_250 },
+        { id: 2, name: "Cotas tokenizadas Glina (simuladas)", value: 420_000 },
+      ],
+      beneficiaries: [
+        { id: 1, name: "José Almeida", share: 60 },
+        { id: 2, name: "Roberto Almeida", share: 40 },
+      ],
+      version: 0,
+      status: "draft",
+    },
+  },
+];
 
 export function PizonProvider({ children }: { children: ReactNode }): ReactElement {
-  if (firstCase === undefined || firstRule === undefined) {
+  if (firstCase === undefined || firstRule === undefined || firstProfile === undefined) {
     throw new Error("Casos de demonstração indisponíveis");
   }
   const [selected, setSelected] = useState(firstCase);
@@ -70,6 +117,12 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const [dossier, setDossier] = useState(false);
   const [certificate, setCertificate] = useState<Certificate | null>(null);
   const [error, setError] = useState("");
+  const [accessDenied, setAccessDenied] = useState(false);
+  const [profile, setProfile] = useState(firstProfile);
+  const [customProfiles, setCustomProfiles] = useState<Array<Profile>>([]);
+  const [identityOpen, setIdentityOpen] = useState(false);
+  const [plans, setPlans] = useState(starterPlans);
+  const plan = plans.find((item) => item.owner === profile.id)?.plan ?? emptyPlan;
   const rule = rules.find((item) => item.id === country) ?? firstRule;
 
   const append = useCallback(
@@ -101,7 +154,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   function log(
     action: string,
     ruleText = rule.country,
-    actor = selected.name,
+    actor = actorLabel(profile),
   ): Promise<LedgerEvent> {
     return append(action, ruleText, actor);
   }
@@ -115,19 +168,29 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     void append(
       "Caso inicial carregado · varredura de abertura",
       firstCase.country,
-      firstCase.name,
+      actorLabel(firstProfile),
     );
-  }, [append]);
+  }, [append, firstCase, firstProfile]);
 
-  async function scan(document: string): Promise<void> {
+  async function runScan(document: string, acting: Profile): Promise<void> {
     if (scanBusy.current) {
       return;
     }
-    const normalized = document.replaceAll(/[.\s-]/gu, "").toUpperCase();
-    const person = familyCases.find(
-      (item) => item.document.replaceAll(/[.\s-]/gu, "").toUpperCase() === normalized,
-    );
+    const normalized = normalizeDocument(document);
+    const actor = actorLabel(acting);
     setError("");
+    setAccessDenied(false);
+    if (!canTrackDocument(acting, document)) {
+      setAccessDenied(true);
+      setError(LGPD_DENIED);
+      void append(
+        `ACESSO NEGADO (LGPD) · tentativa de rastrear documento de terceiro ${maskDocument(document)}`,
+        LGPD_RULE,
+        actor,
+      );
+      return;
+    }
+    const person = familyCases.find((item) => normalizeDocument(item.document) === normalized);
     if (person === undefined) {
       setError("Documento não encontrado. Use um dos três casos fictícios disponíveis.");
       return;
@@ -149,12 +212,12 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     setCertificate(null);
     try {
       await Promise.all([
-        log("Varredura genealógica iniciada", person.country, person.name),
+        append("Varredura genealógica iniciada", person.country, actor),
         new Promise<void>((resolve) => {
           setTimeout(resolve, 1800);
         }),
       ]);
-      await log("TARGET LOCKED · ASSET FLAGGED · 3ª geração", person.country, person.name);
+      await append("TARGET LOCKED · ASSET FLAGGED · 3ª geração", person.country, actor);
       setScanned(true);
     } catch {
       setError("A varredura não foi concluída. Tente novamente.");
@@ -162,6 +225,55 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       setScanning(false);
       scanBusy.current = false;
     }
+  }
+
+  function scan(document: string): Promise<void> {
+    return runScan(document, profile);
+  }
+
+  function switchProfile(next: Profile): void {
+    if (next.id === profile.id) {
+      return;
+    }
+    setProfile(next);
+    setError("");
+    setAccessDenied(false);
+    void append(
+      `Troca de perfil: ${actorLabel(profile)} → ${actorLabel(next)}`,
+      ACCESS_RULE,
+      actorLabel(next),
+    );
+    const own = familyCases.find(
+      (item) => normalizeDocument(item.document) === normalizeDocument(next.document),
+    );
+    if (next.role === "heir" && own !== undefined && own.id !== selected.id) {
+      void runScan(next.document, next);
+    }
+  }
+
+  function createProfile(draft: ProfileDraft): void {
+    const created: Profile = {
+      id: `custom-${String(customProfiles.length + 1)}`,
+      name: draft.name.trim(),
+      document: draft.document.trim(),
+      role: draft.role,
+      quickLabel: `${draft.name.trim()} (${roleLabels[draft.role]})`,
+    };
+    setCustomProfiles((current) => [...current, created]);
+    void append(
+      `Novo usuário criado: ${created.name} · ${roleLabels[created.role]} · documento ${maskDocument(created.document)} · Gov.br simulado (nível Ouro)`,
+      ACCESS_RULE,
+      actorLabel(created),
+    );
+    switchProfile(created);
+  }
+
+  function savePlan(next: EstatePlan, action: string): void {
+    setPlans((current) => [
+      ...current.filter((item) => item.owner !== profile.id),
+      { owner: profile.id, plan: next },
+    ]);
+    void log(action, PLAN_RULE);
   }
 
   function setCountry(id: string): void {
@@ -195,6 +307,15 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         dossier,
         certificate,
         error,
+        accessDenied,
+        profile,
+        customProfiles,
+        identityOpen,
+        plan,
+        setIdentityOpen,
+        switchProfile,
+        createProfile,
+        savePlan,
         scan,
         log,
         setCountry,

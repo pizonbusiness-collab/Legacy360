@@ -15,14 +15,17 @@ import {
   Radar,
   Search,
   ShieldCheck,
+  ShieldX,
   UserRound,
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { canViewCase } from "@/lib/access";
 import { familyCases, money } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { Metrics, PageHeading } from "./shell";
 import { LineageDetails } from "./lineage-details";
+import { RestrictedNotice } from "./identity";
 
 function Lineage({
   generation,
@@ -201,7 +204,11 @@ export function RadarPage(): ReactElement {
           </Button>
         </form>
         {state.error !== "" && (
-          <p role="alert" className="mt-2 text-xs text-destructive">
+          <p
+            role="alert"
+            className={state.accessDenied ? "access-denied" : "mt-2 text-xs text-destructive"}
+          >
+            {state.accessDenied && <ShieldX size={18} className="shrink-0" />}
             {state.error}
           </p>
         )}
@@ -244,103 +251,110 @@ export function RadarPage(): ReactElement {
           </Button>
         ))}
       </div>
-      <div className="grid items-stretch gap-5 xl:grid-cols-[1.35fr_1fr]">
-        <section className="panel overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-4">
-            <h2 className="flex items-center gap-2 text-xs font-medium">
-              <Users size={16} className="text-primary" />
-              Árvore genealógica rastreada
-            </h2>
-            <span className="font-mono text-[9px] text-muted-foreground">T-SCAN / 03</span>
-          </div>
-          <Lineage
-            generation={generation}
-            onSelect={(nextGeneration) => {
-              setPersonSelection({ caseId: state.selected.id, generation: nextGeneration });
-            }}
-          />
-        </section>
-        <section className="panel asset-panel flex flex-col p-5">
-          {generation !== null && (
-            <LineageDetails person={state.selected} generation={generation} />
-          )}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-xs font-medium">
-              <Crosshair size={16} className="text-destructive" />
-              Ativo sinalizado
-            </span>
-            <span className="technical-pill danger">
-              <span className="size-1 rounded-full bg-destructive" />
-              TARGET LOCKED · ASSET FLAGGED
-            </span>
-          </div>
-          <div className="mb-3 mt-5 flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-md border border-border bg-background text-lg">
-              {state.rule.flag}
-            </span>
-            <div>
-              <p className="text-sm font-medium">{state.selected.institution.split(" · ")[0]}</p>
-              <p className="mt-1 text-[10px] text-muted-foreground">
-                {state.rule.country} · Jurisdição do ativo
-              </p>
+      {canViewCase(state.profile, state.selected) ? (
+        <div className="grid items-stretch gap-5 xl:grid-cols-[1.35fr_1fr]">
+          <section className="panel overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4">
+              <h2 className="flex items-center gap-2 text-xs font-medium">
+                <Users size={16} className="text-primary" />
+                Árvore genealógica rastreada
+              </h2>
+              <span className="font-mono text-[9px] text-muted-foreground">T-SCAN / 03</span>
             </div>
-            <Globe2 size={20} className="ml-auto text-muted-foreground" />
-          </div>
-          <div className="data-row">
-            <span className="text-muted-foreground">Tipo de ativo</span>
-            <span className="text-right">{state.selected.asset}</span>
-          </div>
-          <div className="data-row">
-            <span className="text-muted-foreground">Vínculo sucessório</span>
-            <span>Bisavô(ó) · 3ª geração</span>
-          </div>
-          <div className="data-row">
-            <span className="text-muted-foreground">Titular de origem</span>
-            <span>{state.selected.ancestor}</span>
-          </div>
-          <div className="mt-4 flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[10px] text-muted-foreground">Valor estimado simulado</p>
-              <p className="mt-1 font-mono text-xl font-medium">
-                {money(state.selected.value, state.selected.currency)}
-              </p>
-            </div>
-            <span className="eyebrow pb-1">NÃO DISPONÍVEL</span>
-          </div>
-          <div className="my-4 flex gap-2 rounded-md border border-border bg-background p-3 text-[10px] leading-5 text-muted-foreground">
-            <LockKeyhole size={13} className="mt-1 shrink-0 text-gold" />
-            <span>
-              Ativo bloqueado por sigilo legal — pronto para reivindicação judicial/cartorial.
-            </span>
-          </div>
-          <Button
-            variant="success"
-            disabled={!state.scanned || state.scanning}
-            asChild={state.scanned && !state.scanning}
-            className="mt-auto h-11 w-full font-mono text-[10px]"
-          >
-            {state.scanned && !state.scanning ? (
-              <Link
-                to="/validacao"
-                onClick={() => {
-                  state.setDossier(true);
-                  void state.log("Dossiê legal gerado");
-                }}
-              >
-                <FileCheck2 />
-                GENERATE LEGAL DOSSIER
-                <ArrowRight />
-              </Link>
-            ) : (
-              <span className="flex items-center gap-2">
-                <FileCheck2 />
-                GENERATE LEGAL DOSSIER
-                <ArrowRight />
-              </span>
+            <Lineage
+              generation={generation}
+              onSelect={(nextGeneration) => {
+                setPersonSelection({ caseId: state.selected.id, generation: nextGeneration });
+              }}
+            />
+          </section>
+          <section className="panel asset-panel flex flex-col p-5">
+            {generation !== null && (
+              <LineageDetails person={state.selected} generation={generation} />
             )}
-          </Button>
-        </section>
-      </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-2 text-xs font-medium">
+                <Crosshair size={16} className="text-destructive" />
+                Ativo sinalizado
+              </span>
+              <span className="technical-pill danger">
+                <span className="size-1 rounded-full bg-destructive" />
+                TARGET LOCKED · ASSET FLAGGED
+              </span>
+            </div>
+            <div className="mb-3 mt-5 flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-md border border-border bg-background text-lg">
+                {state.rule.flag}
+              </span>
+              <div>
+                <p className="text-sm font-medium">{state.selected.institution.split(" · ")[0]}</p>
+                <p className="mt-1 text-[10px] text-muted-foreground">
+                  {state.rule.country} · Jurisdição do ativo
+                </p>
+              </div>
+              <Globe2 size={20} className="ml-auto text-muted-foreground" />
+            </div>
+            <div className="data-row">
+              <span className="text-muted-foreground">Tipo de ativo</span>
+              <span className="text-right">{state.selected.asset}</span>
+            </div>
+            <div className="data-row">
+              <span className="text-muted-foreground">Vínculo sucessório</span>
+              <span>Bisavô(ó) · 3ª geração</span>
+            </div>
+            <div className="data-row">
+              <span className="text-muted-foreground">Titular de origem</span>
+              <span>{state.selected.ancestor}</span>
+            </div>
+            <div className="mt-4 flex items-end justify-between gap-3">
+              <div>
+                <p className="text-[10px] text-muted-foreground">Valor estimado simulado</p>
+                <p className="mt-1 font-mono text-xl font-medium">
+                  {money(state.selected.value, state.selected.currency)}
+                </p>
+              </div>
+              <span className="eyebrow pb-1">NÃO DISPONÍVEL</span>
+            </div>
+            <div className="my-4 flex gap-2 rounded-md border border-border bg-background p-3 text-[10px] leading-5 text-muted-foreground">
+              <LockKeyhole size={13} className="mt-1 shrink-0 text-gold" />
+              <span>
+                Ativo bloqueado por sigilo legal — pronto para reivindicação judicial/cartorial.
+              </span>
+            </div>
+            <Button
+              variant="success"
+              disabled={!state.scanned || state.scanning}
+              asChild={state.scanned && !state.scanning}
+              className="mt-auto h-11 w-full font-mono text-[10px]"
+            >
+              {state.scanned && !state.scanning ? (
+                <Link
+                  to="/validacao"
+                  onClick={() => {
+                    state.setDossier(true);
+                    void state.log("Dossiê legal gerado");
+                  }}
+                >
+                  <FileCheck2 />
+                  GENERATE LEGAL DOSSIER
+                  <ArrowRight />
+                </Link>
+              ) : (
+                <span className="flex items-center gap-2">
+                  <FileCheck2 />
+                  GENERATE LEGAL DOSSIER
+                  <ArrowRight />
+                </span>
+              )}
+            </Button>
+          </section>
+        </div>
+      ) : (
+        <RestrictedNotice
+          title="Nenhuma linhagem liberada para este perfil"
+          text="Por proteção de dados (LGPD), este perfil só visualiza a própria linhagem documental. Digite o seu próprio documento ou troque de perfil."
+        />
+      )}
       <div className="mt-4 flex items-center gap-2 text-[10px] text-muted-foreground">
         <Info size={12} className="text-primary" />O rastreamento identifica vínculos e sinaliza
         ativos. A liberação depende da validação legal.

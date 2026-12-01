@@ -9,13 +9,17 @@ import {
   ChevronRight,
   Fingerprint,
   Globe2,
+  HandCoins,
+  KeyRound,
   LockKeyhole,
   Radar,
   Scale,
   ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { can, roleLabels } from "@/lib/access";
 import { usePizon } from "./store";
+import { IdentityDialog } from "./identity";
 import { InstallAppButton } from "./install";
 import { LinaDock } from "./lina";
 import logoPizon from "@/assets/logo-pizon-tscan.png.asset.json";
@@ -26,6 +30,7 @@ const navigation = [
   { to: "/jurisdicoes", label: "Motor de Jurisdições", icon: Globe2 },
   { to: "/auditoria", label: "Trilha de Auditoria", icon: Fingerprint },
 ];
+const planningLink = { to: "/planejamento", label: "Planejamento em Vida", icon: HandCoins };
 
 const legalNotices = [
   {
@@ -59,6 +64,13 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const state = usePizon();
   const [notifications, setNotifications] = useState(false);
   const current = navigation.find((item) => item.to === location.pathname);
+  const links = can(state.profile, "planEstate") ? [...navigation, planningLink] : navigation;
+  const initials = state.profile.name
+    .split(" ")
+    .map((part) => part.slice(0, 1))
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -71,7 +83,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         </Link>
         <p className="sidebar-label eyebrow px-7 pb-3 pt-6">Workspace / Cartório digital</p>
         <nav className="space-y-2 px-4">
-          {navigation.map((item) => (
+          {links.map((item) => (
             <Link
               key={item.to}
               to={item.to}
@@ -96,15 +108,25 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
               Sigilo por princípio.
             </p>
           </div>
-          <div className="mt-5 flex items-center gap-3">
-            <div className="grid size-9 place-items-center rounded-md bg-secondary text-xs text-primary">
-              AD
-            </div>
-            <div>
-              <p className="text-xs">Operador de demonstração</p>
-              <p className="mt-1 text-[10px] text-muted-foreground">Hacklab Glina 2026</p>
-            </div>
-          </div>
+          <Button
+            variant="ghost"
+            className="mt-4 h-auto w-full justify-start gap-3 whitespace-normal px-2 py-2 text-left"
+            aria-label="Identidade e acesso: trocar perfil ou criar conta"
+            onClick={() => {
+              state.setIdentityOpen(true);
+            }}
+          >
+            <span className="grid size-9 shrink-0 place-items-center rounded-md bg-secondary text-xs text-primary">
+              {initials}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-xs">{state.profile.name}</span>
+              <span className="mt-1 block text-[10px] text-muted-foreground">
+                {roleLabels[state.profile.role]}
+              </span>
+              <span className="mt-1 block text-[10px] text-primary">Trocar perfil</span>
+            </span>
+          </Button>
         </div>
       </aside>
       <div className="app-body">
@@ -126,10 +148,21 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             <ChevronRight size={13} className="hidden text-muted-foreground md:block" />
             <span className="hidden sm:inline">{current?.label ?? "Cartório digital"}</span>
           </div>
-          <div className="flex items-center gap-5">
-            <span className="flex items-center gap-2 font-mono text-[9px] text-success">
+          <div className="flex items-center gap-3 md:gap-5">
+            <span className="hidden items-center gap-2 font-mono text-[9px] text-success lg:flex">
               <span className="status-dot" /> SISTEMA OPERACIONAL
             </span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 gap-2 text-[11px]"
+              onClick={() => {
+                state.setIdentityOpen(true);
+              }}
+            >
+              <KeyRound />
+              Trocar Perfil / Criar Conta
+            </Button>
             <div className="relative">
               <Button
                 variant="ghost"
@@ -180,6 +213,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           </p>
         </footer>
       </div>
+      <IdentityDialog />
       <InstallAppButton />
       <LinaDock />
     </div>

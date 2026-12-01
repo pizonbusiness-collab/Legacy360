@@ -6,6 +6,7 @@ import { SendHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { askLina } from "@/lib/lina.functions";
+import { canViewCase } from "@/lib/access";
 import { getOpinion } from "@/lib/pizon";
 import { usePizon } from "./store";
 
@@ -105,7 +106,7 @@ export function LinaDock(): ReactElement {
   const opinion = getOpinion(state.selected, state.rule, state);
   const context =
     state.certificate === null
-      ? state.scanned
+      ? state.scanned && canViewCase(state.profile, state.selected)
         ? `Sobre o caso aberto agora (${state.selected.name}): ${opinion.explanation}`
         : "Os três exemplos mostram como uma família pode encontrar um patrimônio de seus bisavós. Tudo aqui é fictício: encontrar um ativo não significa que ele já pode ser transferido."
       : "Seu certificado de demonstração está pronto. O código e o hash permitem conferir se o documento mudou. Ele não realiza uma transferência real.";

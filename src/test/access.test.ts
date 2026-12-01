@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import {
+  LGPD_DENIED,
+  actorLabel,
+  can,
+  canTrackDocument,
+  canViewCase,
+  demoProfiles,
+  visibleEvents,
+} from "@/lib/access";
+import type { Profile } from "@/lib/access";
+import {
+  allocatedShare,
+  canAddBeneficiary,
+  canRegister,
+  registerPlan,
+  revokePlan,
+} from "@/lib/estate";
+import type { EstatePlan } from "@/lib/estate";
+import { familyCases } from "@/lib/pizon";
+import type { FamilyCase, LedgerEvent } from "@/lib/pizon";
+
+function profile(id: string): Profile {
+  const found = demoProfiles.find((item) => item.id === id);
+  if (found === undefined) {
+    throw new Error(`Perfil ausente: ${id}`);
+  }
+  return found;
+}
+
+function familyCase(id: string): FamilyCase {
+  const found = familyCases.find((item) => item.id === id);
+  if (found === undefined) {
+    throw new Error(`Caso ausente: ${id}`);
+  }
+  return found;
+}
+
+function eventBy(actor: string, id: string): LedgerEvent {
+  return {
+    payload: { id, timestamp: "", actor, action: "", rule: "", previousHash: "" },
+    hash: id,
+  };
+}
+
+describe("Perfis de acesso (RBAC + LGPD)", () => {
+  it("herdeiro rastreia apenas o próprio documento, com ou sem pontuação", () => {
+    const lucas = profile("lucas");
+    expect(canTrackDocument(lucas, "348.912.400-11")).toBe(true);
+    expect(canTrackDocument(lucas, "34891240011")).toBe(true);
+    expect(canTrackDocument(lucas, "519.204.880-05")).toBe(false);
+    expect(canTrackDocument(profile("sofia"), "348.912.400-11")).toBe(false);
+  });
+  it("mensagem de bloqueio LGPD é exatamente a definida", () => {
+    expect(LGPD_DENIED).toBe(
+      "ACESSO NEGADO (LGPD) — Você só tem permissão para rastrear a sua própria linhagem documental.",
+    );
+  });
+  it("herdeiro vê somente o próprio caso; titular não vê casos de herdeiros", () => {
+    expect(canViewCase(profile("lucas"), familyCase("lucas"))).toBe(true);
+    expect(canViewCase(profile("lucas"), familyCase("sofia"))).toBe(false);
+    expect(canViewCase(profile("antonio"), familyCase("lucas"))).toBe(false);
+  });
+  it("tabelião tem acesso completo a rastreio, mediação, testemunhas e auditoria global", () => {
+    const notary = profile("tabeliao");
+    expect(canTrackDocument(notary, "JP-8849201")).toBe(true);
+    expect(canViewCase(notary, familyCase("kenji"))).toBe(true);
+    expect(can(notary, "mediateConflicts")).toBe(true);
+    expect(can(notary, "validateWitnesses")).toBe(true);
+    expect(can(notary, "globalAudit")).toBe(true);
+  });
+  it("herdeiro e titular não mediam conflitos, não validam testemunhas nem auditam tudo", () => {
+    for (const id of ["lucas", "sofia", "antonio"]) {
+      expect(can(profile(id), "mediateConflicts")).toBe(false);
+      expect(can(profile(id), "validateWitnesses")).toBe(false);
+      expect(can(profile(id), "globalAudit")).toBe(false);
+    }
+  });
+  it("somente o titular em vida planeja a sucessão", () => {
+    expect(can(profile("antonio"), "planEstate")).toBe(true);
+    expect(can(profile("lucas"), "planEstate")).toBe(false);
+    expect(can(profile("tabeliao"), "planEstate")).toBe(false);
+  });
+  it("auditoria mostra tudo ao tabelião e só os próprios registros aos demais", () => {
+    const lucas = profile("lucas");
+    const ledger = [
+      eventBy(actorLabel(lucas), "EVT-1"),
+      eventBy(actorLabel(profile("sofia")), "EVT-2"),
+    ];
+    expect(visibleEvents(profile("tabeliao"), ledger)).toHaveLength(2);
+    expect(visibleEvents(lucas, ledger).map((event) => event.payload.id)).toEqual(["EVT-1"]);
+  });
+});
+
+describe("Disposição em vida", () => {
+  const draft: EstatePlan = {
+    assets: [{ id: 1, name: "Cotas fictícias", value: 1000 }],
+    beneficiaries: [{ id: 1, name: "José", share: 60 }],
+    version: 0,
+    status: "draft",
+  };
+  it("percentuais dos beneficiários nunca passam de 100%", () => {
+    expect(canAddBeneficiary(draft, 40)).toBe(true);
+    expect(canAddBeneficiary(draft, 41)).toBe(false);
+    expect(canAddBeneficiary(draft, 0)).toBe(false);
+  });
+  it("registro exige ao menos um ativo e exatamente 100% distribuído", () => {
+    expect(canRegister(draft)).toBe(false);
+    const full = {
+      ...draft,
+      beneficiaries: [...draft.beneficiaries, { id: 2, name: "Ana", share: 40 }],
+    };
+    expect(allocatedShare(full)).toBe(100);
+    expect(canRegister(full)).toBe(true);
+    expect(canRegister({ ...full, assets: [] })).toBe(false);
+  });
+  it("disposição vigente fica travada até ser revogada, e a nova versão sobe o número", () => {
+    const full = {
+      ...draft,
+      beneficiaries: [...draft.beneficiaries, { id: 2, name: "Ana", share: 40 }],
+    };
+    const active = registerPlan(full);
+    expect(active.status).toBe("active");
+    expect(active.version).toBe(1);
+    expect(canAddBeneficiary({ ...active, beneficiaries: [] }, 10)).toBe(false);
+    const revoked = revokePlan(active);
+    expect(revoked.status).toBe("revoked");
+    expect(registerPlan(revoked).version).toBe(2);
+  });
+});
