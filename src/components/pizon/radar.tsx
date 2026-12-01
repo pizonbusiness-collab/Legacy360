@@ -1,0 +1,300 @@
+import { useState } from "react";
+import type { ReactElement } from "react";
+import { Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronRight,
+  Crosshair,
+  FileCheck2,
+  Fingerprint,
+  Globe2,
+  Info,
+  LockKeyhole,
+  Radar,
+  Search,
+  ShieldCheck,
+  UserRound,
+  Users,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { familyCases, money } from "@/lib/pizon";
+import { usePizon } from "./store";
+import { Metrics, PageHeading } from "./shell";
+
+function Lineage(): ReactElement {
+  const { selected, scanning, scanned } = usePizon();
+  const nodes = [
+    { name: selected.name, detail: "REQUERENTE · BRASIL", kind: "requester", icon: UserRound },
+    { name: selected.parent, detail: "1ª GERAÇÃO · ASCENDENTE", kind: "parent", icon: Users },
+    {
+      name: selected.grandparent,
+      detail: "2ª GERAÇÃO · ASCENDENTE",
+      kind: "grandparent",
+      icon: Users,
+    },
+    {
+      name: selected.ancestor,
+      detail: selected.death.toUpperCase(),
+      kind: "greatgrandparent",
+      icon: Crosshair,
+    },
+  ];
+  return (
+    <div className="radar-surface border-t border-border">
+      <span className="radar-corner left-4 top-4 border-l border-t" />
+      <span className="radar-corner right-4 top-4 border-r border-t" />
+      <span className="radar-corner bottom-4 left-4 border-b border-l" />
+      <span className="radar-corner bottom-4 right-4 border-b border-r" />
+      {scanning && <div className="scan-line" />}
+      <div className="flex items-center justify-between px-6 pt-5">
+        <span className="font-mono text-[9px] text-primary">
+          {scanning
+            ? "SCANNING LINEAGE..."
+            : scanned
+              ? "LINEAGE MAPPED · 3 GENERATIONS"
+              : "PRÉVIA DO CASO · 3 GERAÇÕES"}
+        </span>
+        <Crosshair size={14} className="text-primary" />
+      </div>
+      <div className="lineage">
+        <svg
+          className="lineage-lines"
+          viewBox="0 0 600 330"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M300 65 V280 M90 45 H205 M90 125 H205 M90 204 H205 M90 282 H205"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeDasharray="4 4"
+          />
+        </svg>
+        <span className="generation-label g0">REQUERENTE</span>
+        <span className="generation-label g1">GERAÇÃO 01</span>
+        <span className="generation-label g2">GERAÇÃO 02</span>
+        <span className="generation-label g3">GERAÇÃO 03</span>
+        {nodes.map((node) => (
+          <div key={node.kind} className={`ancestor ${node.kind}`}>
+            <span className="ancestor-icon">
+              <node.icon size={15} />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[11px] font-medium">{node.name}</p>
+              <p className="mt-1 font-mono text-[7px] text-muted-foreground">{node.detail}</p>
+            </div>
+            {node.kind === "requester" && (
+              <Check size={11} className="ml-auto shrink-0 text-primary" />
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center justify-center gap-5 pb-5 text-[9px] text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <span className="size-1.5 rounded-full bg-primary" /> Vínculo rastreado
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="size-1.5 rounded-full bg-destructive" /> Ativo localizado
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function RadarPage(): ReactElement {
+  const state = usePizon();
+  const [document, setDocument] = useState("");
+  return (
+    <main className="page-content">
+      <PageHeading
+        eyebrow="INTELIGÊNCIA SUCESSÓRIA & RASTREAMENTO PATRIMONIAL"
+        title="PizoN T-Scan"
+        description="Um documento. Três gerações. Uma nova conexão com o seu patrimônio."
+        action={
+          <span className="technical-pill mt-2">
+            <ShieldCheck size={12} /> PROTOCOLO SEGURO · v1.0
+          </span>
+        }
+      />
+      <Metrics />
+      <section className="mb-6">
+        <div className="mb-3 flex items-center gap-2">
+          <Search size={16} className="text-primary" />
+          <h2 className="text-sm font-medium">Iniciar rastreamento patrimonial</h2>
+          <span className="ml-auto hidden font-mono text-[9px] text-muted-foreground sm:inline">
+            BUSCA POR DOCUMENTO OFICIAL
+          </span>
+        </div>
+        <form
+          className="flex flex-col gap-3 sm:flex-row"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void state.scan(document);
+          }}
+        >
+          <div className="relative flex-1">
+            <Fingerprint size={18} className="absolute left-4 top-3.5 text-muted-foreground" />
+            <input
+              aria-label="CPF ou passaporte do requerente"
+              className="field scanner-input h-12 font-mono"
+              placeholder="Digite o CPF ou passaporte do requerente"
+              value={document}
+              onChange={(event) => {
+                setDocument(event.target.value);
+              }}
+            />
+          </div>
+          <Button
+            variant="scanner"
+            type="submit"
+            disabled={state.scanning || document.trim() === ""}
+            className="h-12 px-6 text-[11px]"
+          >
+            <Radar size={17} />
+            {state.scanning ? "SCANNING LINEAGE..." : "INITIATE T-SCAN"}
+            <ArrowRight size={15} />
+          </Button>
+        </form>
+        {state.error !== "" && (
+          <p role="alert" className="mt-2 text-xs text-destructive">
+            {state.error}
+          </p>
+        )}
+        <div className="mt-3 flex items-center gap-2 text-[10px] text-muted-foreground">
+          <LockKeyhole size={11} /> Consulta simulada. Nenhum dado pessoal real é acessado.
+        </div>
+      </section>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="eyebrow">CASOS DE DEMONSTRAÇÃO</h2>
+        <span className="text-[10px] text-muted-foreground">
+          Selecione para rastrear <ChevronRight size={10} className="inline" />
+        </span>
+      </div>
+      <div className="mb-7 grid gap-3 md:grid-cols-3">
+        {familyCases.map((person, index) => (
+          <Button
+            key={person.id}
+            variant="outline"
+            disabled={state.scanning}
+            className={`case-button ${state.selected.id === person.id ? "selected" : ""}`}
+            onClick={() => {
+              setDocument(person.document);
+              void state.scan(person.document);
+            }}
+          >
+            <div className="flex w-full items-center gap-2">
+              <span className="grid size-6 shrink-0 place-items-center rounded bg-secondary font-mono text-[9px] text-primary">
+                0{index + 1}
+              </span>
+              <span className="text-xs font-medium">{person.name}</span>
+              <ArrowUpRight size={13} className="ml-auto text-muted-foreground" />
+            </div>
+            <span className="font-mono text-[10px] text-muted-foreground">{person.document}</span>
+            <span className="flex w-full items-center justify-between gap-1 text-[9px] text-muted-foreground">
+              {person.description}
+              <span className={person.id === "lucas" ? "text-destructive" : "text-gold"}>
+                {person.id === "lucas" ? "DISPUTA" : person.id === "sofia" ? "MENOR" : "IMPOSTO"}
+              </span>
+            </span>
+          </Button>
+        ))}
+      </div>
+      <div className="grid items-stretch gap-5 xl:grid-cols-[1.35fr_1fr]">
+        <section className="panel overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-4">
+            <h2 className="flex items-center gap-2 text-xs font-medium">
+              <Users size={16} className="text-primary" />
+              Árvore genealógica rastreada
+            </h2>
+            <span className="font-mono text-[9px] text-muted-foreground">T-SCAN / 03</span>
+          </div>
+          <Lineage />
+        </section>
+        <section className="panel asset-panel flex flex-col p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2 text-xs font-medium">
+              <Crosshair size={16} className="text-destructive" />
+              Ativo sinalizado
+            </span>
+            <span className="technical-pill danger">
+              <span className="size-1 rounded-full bg-destructive" />
+              TARGET LOCKED · ASSET FLAGGED
+            </span>
+          </div>
+          <div className="mb-3 mt-5 flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-md border border-border bg-background text-lg">
+              {state.rule.flag}
+            </span>
+            <div>
+              <p className="text-sm font-medium">{state.selected.institution.split(" · ")[0]}</p>
+              <p className="mt-1 text-[10px] text-muted-foreground">
+                {state.rule.country} · Jurisdição do ativo
+              </p>
+            </div>
+            <Globe2 size={20} className="ml-auto text-muted-foreground" />
+          </div>
+          <div className="data-row">
+            <span className="text-muted-foreground">Tipo de ativo</span>
+            <span className="text-right">{state.selected.asset}</span>
+          </div>
+          <div className="data-row">
+            <span className="text-muted-foreground">Vínculo sucessório</span>
+            <span>Bisavô(ó) · 3ª geração</span>
+          </div>
+          <div className="data-row">
+            <span className="text-muted-foreground">Titular de origem</span>
+            <span>{state.selected.ancestor}</span>
+          </div>
+          <div className="mt-4 flex items-end justify-between gap-3">
+            <div>
+              <p className="text-[10px] text-muted-foreground">Valor estimado simulado</p>
+              <p className="mt-1 font-mono text-xl font-medium">
+                {money(state.selected.value, state.selected.currency)}
+              </p>
+            </div>
+            <span className="eyebrow pb-1">NÃO DISPONÍVEL</span>
+          </div>
+          <div className="my-4 flex gap-2 rounded-md border border-border bg-background p-3 text-[10px] leading-5 text-muted-foreground">
+            <LockKeyhole size={13} className="mt-1 shrink-0 text-gold" />
+            <span>
+              Ativo bloqueado por sigilo legal — pronto para reivindicação judicial/cartorial.
+            </span>
+          </div>
+          <Button
+            variant="success"
+            disabled={!state.scanned || state.scanning}
+            asChild={state.scanned && !state.scanning}
+            className="mt-auto h-11 w-full font-mono text-[10px]"
+          >
+            {state.scanned && !state.scanning ? (
+              <Link
+                to="/validacao"
+                onClick={() => {
+                  state.setDossier(true);
+                  void state.log("Dossiê legal gerado");
+                }}
+              >
+                <FileCheck2 />
+                GENERATE LEGAL DOSSIER
+                <ArrowRight />
+              </Link>
+            ) : (
+              <span className="flex items-center gap-2">
+                <FileCheck2 />
+                GENERATE LEGAL DOSSIER
+                <ArrowRight />
+              </span>
+            )}
+          </Button>
+        </section>
+      </div>
+      <div className="mt-4 flex items-center gap-2 text-[10px] text-muted-foreground">
+        <Info size={12} className="text-primary" />O rastreamento identifica vínculos e sinaliza
+        ativos. A liberação depende da validação legal.
+      </div>
+    </main>
+  );
+}

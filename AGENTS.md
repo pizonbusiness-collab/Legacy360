@@ -52,3 +52,9 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+
+## Application structure
+
+- Keep the four simulator modules in leaf routes with a shared root provider, so case and audit state survive client navigation.
+- Evaluate jurisdiction decisions with the pure data-driven legal engine, so newly added rules work without country-specific branches.
+- The prototype is session-only and uses browser Web Crypto with chained audit hashes; never claim persistence, legal authentication, or actual financial execution.
