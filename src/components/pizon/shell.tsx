@@ -28,6 +28,33 @@ const navigation = [
   { to: "/auditoria", label: "Trilha de Auditoria", icon: Fingerprint },
 ];
 
+const legalNotices = [
+  {
+    title: "Direitos autorais",
+    text: "Textos, layout, identidade visual, ícones, fluxos, código-fonte e documentação do PizoN T-Scan são obras protegidas pela Lei nº 9.610/1998 (Direitos Autorais) e pela Lei nº 9.609/1998 (Lei do Software). É proibido copiar, reproduzir, modificar, distribuir ou explorar comercialmente qualquer parte sem autorização prévia e por escrito dos titulares.",
+  },
+  {
+    title: "Proteção da marca PizoN",
+    text: "O nome PizoN, a expressão PizoN T-Scan, o símbolo hexagonal, as cores e a apresentação visual identificam este projeto e não podem ser usados, imitados ou associados a produtos e serviços de terceiros sem autorização, nos termos da Lei nº 9.279/1996 (Propriedade Industrial), inclusive quanto à concorrência desleal e à confusão do público.",
+  },
+  {
+    title: "Uso permitido",
+    text: "O acesso é concedido apenas para demonstração e avaliação. Não é permitido fazer engenharia reversa, extrair dados de forma automatizada, criar obras derivadas, remover avisos de autoria ou apresentar o PizoN como serviço próprio. Citações são permitidas com indicação clara da fonte.",
+  },
+  {
+    title: "Regras e regulamento",
+    text: "Use somente dados fictícios: não insira dados pessoais, bancários ou documentos reais. Os resultados, pareceres e certificados são simulados, não têm fé pública nem substituem cartório, advogado ou instituição financeira. O uso indevido é de responsabilidade exclusiva de quem o praticar.",
+  },
+  {
+    title: "Privacidade e dados",
+    text: "A demonstração segue os princípios da Lei nº 13.709/2018 (LGPD). As informações digitadas ficam apenas nesta sessão do navegador e são descartadas ao fechar ou recarregar a página.",
+  },
+  {
+    title: "Limitação de responsabilidade",
+    text: "O PizoN T-Scan é fornecido no estado em que se encontra, sem garantias. Nenhuma operação financeira, transferência de bens ou ato jurídico real é realizado. Estas regras podem ser atualizadas a qualquer momento e seguem a legislação brasileira.",
+  },
+];
+
 export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const location = useLocation();
   const state = usePizon();
@@ -140,10 +167,24 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             <LockKeyhole size={11} />
             <span>PizoN T-Scan · Digital Probate & Multi-Jurisdiction Notary Engine</span>
           </div>
-          AMBIENTE DE SIMULAÇÃO (HACKLAB GLINA 2026) — Dados 100% fictícios. O sistema sinaliza
-          ativos e gera dossiês probatórios respeitando o sigilo bancário e a legislação vigente.
-          Regras ilustrativas, sem validade cartorial. Dados desta demonstração duram apenas nesta
-          sessão.
+          <p>
+            AMBIENTE DE SIMULAÇÃO (HACKLAB GLINA 2026) — Dados 100% fictícios. O sistema sinaliza
+            ativos e gera dossiês probatórios respeitando o sigilo bancário e a legislação vigente.
+            Regras ilustrativas, sem validade cartorial. Dados desta demonstração duram apenas nesta
+            sessão.
+          </p>
+          <section aria-label="Avisos legais e proteção da marca" className="legal-grid">
+            {legalNotices.map((notice) => (
+              <div key={notice.title}>
+                <h2 className="legal-title">{notice.title}</h2>
+                <p>{notice.text}</p>
+              </div>
+            ))}
+          </section>
+          <p className="legal-copyright">
+            © 2026 PizoN T-Scan. Todos os direitos reservados. PizoN™ e PizoN T-Scan™ são sinais
+            distintivos de seus titulares.
+          </p>
         </footer>
       </div>
       <div className="lina-dock">
