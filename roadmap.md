@@ -11,3 +11,4 @@
 - [x] Lina como assistente de IA conversacional com contexto da tela, selo de IA, 3 sugestões e lembrete obrigatório.
 - [x] Respostas da Lina letra por letra em ritmo confortável para leitura.
 - [x] Login gov.br simulado (Nível Ouro) e aba Balcão Express com 4 serviços, selo com QR Code, auditoria e Lina.
+- [x] Lina com busca na web, cotações em tempo real e qualquer assunto.

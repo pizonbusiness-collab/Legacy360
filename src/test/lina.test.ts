@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { finishLinaAnswer, linaAiReminder } from "@/lib/lina";
+import { describeRates, finishLinaAnswer, linaAiReminder, needsLiveRates } from "@/lib/lina";
 
 describe("Lembrete de IA da Lina", () => {
   it("usa exatamente o texto definido", () => {
@@ -22,7 +22,31 @@ describe("Lembrete de IA da Lina", () => {
       "De nada! Estou por aqui.",
     );
   });
+  it("mostra a fonte da busca na web como texto simples, sem link em markdown", () => {
+    expect(
+      finishLinaAnswer("[CONVERSA]\nFonte: ([x-rates.com](https://www.x-rates.com/table/?a=1))."),
+    ).toBe("Fonte: (x-rates.com).");
+  });
   it("devolve vazio quando o modelo não escreve nada além do marcador", () => {
     expect(finishLinaAnswer("[TECNICA]")).toBe("");
+  });
+});
+
+describe("Cotações em tempo real da Lina", () => {
+  it("consulta o câmbio em perguntas sobre moedas e valores dos casos", () => {
+    expect(needsLiveRates("Quanto está o dólar hoje?")).toBe(true);
+    expect(needsLiveRates("Converte 245 mil francos suíços")).toBe(true);
+    expect(needsLiveRates("E o iene, subiu?")).toBe(true);
+    expect(needsLiveRates("Quanto é 100 CHF em BRL?")).toBe(true);
+    expect(needsLiveRates("Qual o valor do caso do Kenji?")).toBe(true);
+  });
+  it("não consulta o câmbio em perguntas de outros assuntos", () => {
+    expect(needsLiveRates("Por que o céu é azul?")).toBe(false);
+    expect(needsLiveRates("O que é SHA-256?")).toBe(false);
+  });
+  it("entrega as cotações recebidas e avisa quando não há nenhuma", () => {
+    const text = describeRates([{ code: "USD", bid: 5.4321, quotedAt: "2026-12-01 20:40:00" }]);
+    expect(text).toContain("1 USD = R$ 5,4321");
+    expect(describeRates([])).toContain("indisponíveis");
   });
 });
