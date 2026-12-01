@@ -66,3 +66,5 @@ them unused.
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents, because non-notary profiles see only their own audit rows.
 - Living-holder planning rules (share totals, register, revoke) live in `src/lib/estate.ts`; plans are kept per profile in the root provider.
 - Reveal completed Lina answers progressively in the chat without changing Gateway calls; keep the timer in the dock so closing the dialog does not restart a reply.
+- Balcão Express services, document templates and their legal force (Gov.br signature vs notarial) are data in `src/lib/express.ts`; issued seals live in the root provider and every issue goes through `issueExpress`, so each one gets an audit entry and a new service is one data change.
+- The simulated gov.br login is per-profile state in the root provider (`startGov`); the shared `GovButton` opens it everywhere, so the verified badge and the audit entry never diverge between screens.

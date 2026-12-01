@@ -14,6 +14,8 @@ import {
   roleLabels,
 } from "@/lib/access";
 import type { Profile, ProfileDraft } from "@/lib/access";
+import { EXPRESS_RULE, GOV_RULE, sealCode } from "@/lib/express";
+import type { ExpressDraft, ExpressRecord } from "@/lib/express";
 import { emptyPlan } from "@/lib/estate";
 import type { EstatePlan } from "@/lib/estate";
 
@@ -45,6 +47,13 @@ interface PizonState {
   customProfiles: Array<Profile>;
   identityOpen: boolean;
   plan: EstatePlan;
+  govOpen: boolean;
+  govPhase: GovPhase;
+  govVerified: boolean;
+  expressRecords: Array<ExpressRecord>;
+  setGovOpen: (value: boolean) => void;
+  startGov: () => void;
+  issueExpress: (draft: ExpressDraft) => Promise<ExpressRecord>;
   setIdentityOpen: (value: boolean) => void;
   switchProfile: (next: Profile) => void;
   createProfile: (draft: ProfileDraft) => void;
@@ -64,6 +73,8 @@ interface PizonState {
   setDossier: (value: boolean) => void;
   setCertificate: (value: Certificate | null) => void;
 }
+
+export type GovPhase = "verifying" | "done";
 
 interface OwnedPlan {
   owner: string;
@@ -122,6 +133,12 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const [customProfiles, setCustomProfiles] = useState<Array<Profile>>([]);
   const [identityOpen, setIdentityOpen] = useState(false);
   const [plans, setPlans] = useState(starterPlans);
+  const [govOpen, setGovOpen] = useState(false);
+  const [govBusy, setGovBusy] = useState(false);
+  const [verifiedIds, setVerifiedIds] = useState<Array<string>>([]);
+  const [expressRecords, setExpressRecords] = useState<Array<ExpressRecord>>([]);
+  const govVerified = verifiedIds.includes(profile.id);
+  const govPhase: GovPhase = govBusy ? "verifying" : "done";
   const plan = plans.find((item) => item.owner === profile.id)?.plan ?? emptyPlan;
   const rule = rules.find((item) => item.id === country) ?? firstRule;
 
@@ -260,12 +277,63 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       quickLabel: `${draft.name.trim()} (${roleLabels[draft.role]})`,
     };
     setCustomProfiles((current) => [...current, created]);
+    setVerifiedIds((current) => [...current, created.id]);
     void append(
       `Novo usuário criado: ${created.name} · ${roleLabels[created.role]} · documento ${maskDocument(created.document)} · Gov.br simulado (nível Ouro)`,
       ACCESS_RULE,
       actorLabel(created),
     );
     switchProfile(created);
+  }
+
+  async function openOwnCase(acting: Profile): Promise<void> {
+    const own = familyCases.find(
+      (item) => normalizeDocument(item.document) === normalizeDocument(acting.document),
+    );
+    if (own === undefined) {
+      return;
+    }
+    if (own.id !== selected.id || !scanned) {
+      await runScan(own.document, acting);
+    }
+    setIdentity(true);
+    setBiometric(true);
+  }
+
+  function startGov(): void {
+    setGovOpen(true);
+    if (govVerified || govBusy) {
+      return;
+    }
+    const acting = profile;
+    setGovBusy(true);
+    setTimeout(() => {
+      setGovBusy(false);
+      setVerifiedIds((current) => [...current, acting.id]);
+      void append(
+        `Login gov.br concluído · Nível Ouro (simulado) · biometria facial simulada · documento ${maskDocument(acting.document)}`,
+        GOV_RULE,
+        actorLabel(acting),
+      );
+      void openOwnCase(acting);
+    }, 2000);
+  }
+
+  async function issueExpress(draft: ExpressDraft): Promise<ExpressRecord> {
+    const seal = sealCode(draft.service, draft.hash);
+    const event = await log(
+      `Balcão Express · ${draft.title} · selo ${seal} · SHA-256 ${draft.hash}`,
+      draft.rule === "" ? EXPRESS_RULE : draft.rule,
+    );
+    const record: ExpressRecord = {
+      ...draft,
+      id: event.payload.id,
+      seal,
+      issuedAt: event.payload.timestamp,
+      actor: event.payload.actor,
+    };
+    setExpressRecords((current) => [record, ...current]);
+    return record;
   }
 
   function savePlan(next: EstatePlan, action: string): void {
@@ -312,6 +380,13 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         customProfiles,
         identityOpen,
         plan,
+        govOpen,
+        govPhase,
+        govVerified,
+        expressRecords,
+        setGovOpen,
+        startGov,
+        issueExpress,
         setIdentityOpen,
         switchProfile,
         createProfile,

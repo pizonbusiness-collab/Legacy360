@@ -20,6 +20,8 @@ import { calculateRedemption, getOpinion, money, sha256 } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { EmptyDossier, PageHeading } from "./shell";
 import { RestrictedNotice } from "./identity";
+import { GovButton } from "./govbr";
+import { apostilleFor } from "@/lib/express";
 
 export function ValidationPage(): ReactElement {
   const state = usePizon();
@@ -33,6 +35,7 @@ export function ValidationPage(): ReactElement {
   const opinion = getOpinion(state.selected, state.rule, state);
   const allowed = canViewCase(state.profile, state.selected);
   const restricted = !allowed;
+  const apostille = apostilleFor(state.expressRecords, state.selected.id);
   const mediator = can(state.profile, "mediateConflicts");
   const validator = can(state.profile, "validateWitnesses");
   const financial = calculateRedemption(state.selected, state.rule);
@@ -186,6 +189,19 @@ export function ValidationPage(): ReactElement {
                   <Fingerprint size={19} className="text-primary" />
                   Prova de identidade
                 </h2>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <GovButton />
+                  <span className="text-[11px] text-muted-foreground">
+                    {state.govVerified
+                      ? "Identidade gov.br Ouro verificada (simulação)."
+                      : "Entre com gov.br para preencher sua identidade em 1 clique."}
+                  </span>
+                </div>
+                {apostille !== null && (
+                  <p className="technical-pill verified mt-3 whitespace-normal">
+                    APOSTILA DE HAIA EXPRESS VINCULADA · {apostille.seal}
+                  </p>
+                )}
                 <div className="my-5 grid gap-3 md:grid-cols-2">
                   {[
                     {

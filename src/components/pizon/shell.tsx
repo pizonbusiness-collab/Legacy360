@@ -15,11 +15,13 @@ import {
   Radar,
   Scale,
   ShieldCheck,
+  Stamp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { can, roleLabels } from "@/lib/access";
 import { usePizon } from "./store";
 import { IdentityDialog } from "./identity";
+import { GOV_BADGE, GovButton, GovDialog } from "./govbr";
 import { InstallAppButton } from "./install";
 import { LinaDock } from "./lina";
 import logoPizon from "@/assets/logo-pizon-tscan.png.asset.json";
@@ -29,6 +31,7 @@ const navigation = [
   { to: "/validacao", label: "Validação & Reivindicação", icon: Scale },
   { to: "/jurisdicoes", label: "Motor de Jurisdições", icon: Globe2 },
   { to: "/auditoria", label: "Trilha de Auditoria", icon: Fingerprint },
+  { to: "/balcao", label: "Balcão Express", icon: Stamp },
 ];
 const planningLink = { to: "/planejamento", label: "Planejamento em Vida", icon: HandCoins };
 
@@ -63,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const location = useLocation();
   const state = usePizon();
   const [notifications, setNotifications] = useState(false);
-  const current = navigation.find((item) => item.to === location.pathname);
+  const current = [...navigation, planningLink].find((item) => item.to === location.pathname);
   const links = can(state.profile, "planEstate") ? [...navigation, planningLink] : navigation;
   const initials = state.profile.name
     .split(" ")
@@ -124,6 +127,11 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
               <span className="mt-1 block text-[10px] text-muted-foreground">
                 {roleLabels[state.profile.role]}
               </span>
+              {state.govVerified && (
+                <span className="mt-1 block font-mono text-[9px] leading-4 text-success">
+                  {GOV_BADGE}
+                </span>
+              )}
               <span className="mt-1 block text-[10px] text-primary">Trocar perfil</span>
             </span>
           </Button>
@@ -152,6 +160,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             <span className="hidden items-center gap-2 font-mono text-[9px] text-success lg:flex">
               <span className="status-dot" /> SISTEMA OPERACIONAL
             </span>
+            <GovButton compact />
             <Button
               variant="outline"
               size="sm"
@@ -214,6 +223,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         </footer>
       </div>
       <IdentityDialog />
+      <GovDialog />
       <InstallAppButton />
       <LinaDock />
     </div>

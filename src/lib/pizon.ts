@@ -241,6 +241,11 @@ export async function sha256(value: string): Promise<string> {
   return Array.from(new Uint8Array(result), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+export async function sha256Bytes(value: ArrayBuffer): Promise<string> {
+  const result = await crypto.subtle.digest("SHA-256", value);
+  return Array.from(new Uint8Array(result), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 export function hashPayload(payload: LedgerPayload): Promise<string> {
   return sha256(JSON.stringify(payload));
 }

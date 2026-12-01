@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuditoriaRouteImport } from './routes/auditoria'
+import { Route as BalcaoRouteImport } from './routes/balcao'
 import { Route as JurisdicoesRouteImport } from './routes/jurisdicoes'
 import { Route as PlanejamentoRouteImport } from './routes/planejamento'
 import { Route as ValidacaoRouteImport } from './routes/validacao'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const AuditoriaRoute = AuditoriaRouteImport.update({
   id: '/auditoria',
   path: '/auditoria',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BalcaoRoute = BalcaoRouteImport.update({
+  id: '/balcao',
+  path: '/balcao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JurisdicoesRoute = JurisdicoesRouteImport.update({
@@ -44,6 +50,7 @@ const ValidacaoRoute = ValidacaoRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auditoria': typeof AuditoriaRoute
+  '/balcao': typeof BalcaoRoute
   '/jurisdicoes': typeof JurisdicoesRoute
   '/planejamento': typeof PlanejamentoRoute
   '/validacao': typeof ValidacaoRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auditoria': typeof AuditoriaRoute
+  '/balcao': typeof BalcaoRoute
   '/jurisdicoes': typeof JurisdicoesRoute
   '/planejamento': typeof PlanejamentoRoute
   '/validacao': typeof ValidacaoRoute
@@ -59,6 +67,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auditoria': typeof AuditoriaRoute
+  '/balcao': typeof BalcaoRoute
   '/jurisdicoes': typeof JurisdicoesRoute
   '/planejamento': typeof PlanejamentoRoute
   '/validacao': typeof ValidacaoRoute
@@ -66,13 +75,25 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auditoria' | '/jurisdicoes' | '/planejamento' | '/validacao'
+    | '/'
+    | '/auditoria'
+    | '/balcao'
+    | '/jurisdicoes'
+    | '/planejamento'
+    | '/validacao'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auditoria' | '/jurisdicoes' | '/planejamento' | '/validacao'
+  to:
+    | '/'
+    | '/auditoria'
+    | '/balcao'
+    | '/jurisdicoes'
+    | '/planejamento'
+    | '/validacao'
   id:
     | '__root__'
     | '/'
     | '/auditoria'
+    | '/balcao'
     | '/jurisdicoes'
     | '/planejamento'
     | '/validacao'
@@ -81,6 +102,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuditoriaRoute: typeof AuditoriaRoute
+  BalcaoRoute: typeof BalcaoRoute
   JurisdicoesRoute: typeof JurisdicoesRoute
   PlanejamentoRoute: typeof PlanejamentoRoute
   ValidacaoRoute: typeof ValidacaoRoute
@@ -100,6 +122,13 @@ declare module '@tanstack/react-router' {
       path: '/auditoria'
       fullPath: '/auditoria'
       preLoaderRoute: typeof AuditoriaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/balcao': {
+      id: '/balcao'
+      path: '/balcao'
+      fullPath: '/balcao'
+      preLoaderRoute: typeof BalcaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jurisdicoes': {
@@ -129,6 +158,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuditoriaRoute: AuditoriaRoute,
+  BalcaoRoute: BalcaoRoute,
   JurisdicoesRoute: JurisdicoesRoute,
   PlanejamentoRoute: PlanejamentoRoute,
   ValidacaoRoute: ValidacaoRoute,

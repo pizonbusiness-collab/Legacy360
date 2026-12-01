@@ -6,6 +6,7 @@ import { SendHorizontal, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { askLina } from "@/lib/lina.functions";
+import { visibleRecords } from "@/lib/express";
 import { useLocation } from "@tanstack/react-router";
 import { canViewCase, roleLabels } from "@/lib/access";
 import { getOpinion } from "@/lib/pizon";
@@ -57,10 +58,19 @@ export function LinaDock(): ReactElement {
   });
   const location = useLocation();
   const opinion = getOpinion(state.selected, state.rule, state);
+  const issued = visibleRecords(state.profile, state.expressRecords);
   const viewable = canViewCase(state.profile, state.selected);
   const screen = [
     `Página aberta: ${location.pathname}.`,
-    `Perfil ativo: ${state.profile.name} (${roleLabels[state.profile.role]}).`,
+    `Perfil ativo: ${state.profile.name} (${roleLabels[state.profile.role]}). Login gov.br Nível Ouro simulado: ${state.govVerified ? "feito" : "não feito"}.`,
+    `Documentos emitidos no Balcão Express por este perfil: ${
+      issued.length === 0
+        ? "nenhum"
+        : issued
+            .slice(0, 6)
+            .map((record) => record.title)
+            .join("; ")
+    }.`,
     viewable
       ? `Caso selecionado: ${state.selected.name}, ${String(state.selected.age)} anos. Ativo: ${state.selected.asset}, em ${state.selected.institution}. Titular de origem: ${state.selected.ancestor} (${state.selected.death}). País em análise: ${state.rule.country}. Varredura ${state.scanned ? "concluída" : "ainda não concluída"}. Conflito sucessório ${state.conflict ? "ATIVO" : "inexistente"}. Situação atual: ${opinion.title} (${opinion.blocked ? "há bloqueio ativo" : "sem bloqueio"}). ${opinion.explanation}`
       : "Nenhum caso visível para este perfil (restrição LGPD): ele só acompanha a própria linhagem documental.",
@@ -72,7 +82,9 @@ export function LinaDock(): ReactElement {
       .join("; ")}.`,
   ].join("\n");
   const suggestions = [
-    viewable
+    location.pathname === "/balcao"
+      ? "Meu documento precisa só de assinatura Gov.br ou de selo cartorial?"
+      : viewable
       ? `O que está acontecendo no caso de ${state.selected.name}?`
       : "Como funciona o rastreamento de três gerações?",
     `Quais são as regras do país em análise (${state.rule.country})?`,
