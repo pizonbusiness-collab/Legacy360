@@ -232,7 +232,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           <span className="lina-face">
             <MessageCircle size={16} />
           </span>
-          <span className="lina-label">Fale com a Lina</span>
+          <span className="lina-label">Fale com PizoN T-Scan</span>
           <span className="status-dot" />
         </Button>
       </div>
