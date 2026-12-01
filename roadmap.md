@@ -6,4 +6,4 @@
 - [x] Testes de regras, lint e verificação desktop/mobile.
 - [x] Lina: lente limpa, aceno e piscada a cada 3 s, botão "Fale Com PizoN T-Scan" e respostas geradas por IA.
 - [x] App instalável no celular (ícone e manifesto, sem modo offline) com botão discreto "Baixe App".
-- [x] Seleção dos nomes da árvore com parentesco, herança e valor estimado ao lado; conferido nos três casos e no celular.
+- [x] Dados da pessoa fechados por padrão: abrem ao clicar no nome da árvore e fecham sozinhos; o ativo sinalizado fica sempre visível.

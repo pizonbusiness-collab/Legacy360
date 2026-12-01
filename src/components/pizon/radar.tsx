@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -28,7 +28,7 @@ function Lineage({
   generation,
   onSelect,
 }: {
-  generation: number;
+  generation: number | null;
   onSelect: (generation: number) => void;
 }): ReactElement {
   const { selected, scanning, scanned } = usePizon();
@@ -121,14 +121,34 @@ function Lineage({
   );
 }
 
+interface PersonSelection {
+  caseId: string;
+  generation: number;
+}
+
+const DETAILS_OPEN_MS = 5000;
+
 export function RadarPage(): ReactElement {
   const state = usePizon();
   const [document, setDocument] = useState("");
-  const [personSelection, setPersonSelection] = useState({
-    caseId: state.selected.id,
-    generation: 0,
-  });
-  const generation = personSelection.caseId === state.selected.id ? personSelection.generation : 0;
+  const [personSelection, setPersonSelection] = useState<PersonSelection | null>(null);
+  const generation =
+    personSelection !== null && personSelection.caseId === state.selected.id
+      ? personSelection.generation
+      : null;
+  useEffect(() => {
+    const timer =
+      personSelection === null
+        ? null
+        : window.setTimeout(() => {
+            setPersonSelection(null);
+          }, DETAILS_OPEN_MS);
+    return (): void => {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [personSelection]);
   return (
     <main className="page-content dock-clearance">
       <PageHeading
@@ -241,7 +261,9 @@ export function RadarPage(): ReactElement {
           />
         </section>
         <section className="panel asset-panel flex flex-col p-5">
-          <LineageDetails person={state.selected} generation={generation} />
+          {generation !== null && (
+            <LineageDetails person={state.selected} generation={generation} />
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-xs font-medium">
               <Crosshair size={16} className="text-destructive" />
