@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   CARD_COUNT,
+  EDITION_LIMIT,
+  PER_SOURCE,
+  assignPhotos,
   composeEdition,
   curatedNews,
   editionFrom,
@@ -9,8 +12,13 @@ import {
   linaQuestion,
   minutesToNextSync,
   parseFeed,
+  themeOf,
 } from "@/lib/boletim";
-import type { FeedSource, NewsItem } from "@/lib/boletim";
+import type { FeedSource, NewsItem, NewsTheme } from "@/lib/boletim";
+
+function themeOfName(name: string): NewsTheme {
+  return themeOf(name === "imoveis" ? "imóvel" : name === "financas" ? "imposto" : name === "notarial" ? "testamento" : "julgamento");
+}
 
 const general: FeedSource = { tag: "CONJUR", url: "https://example.com/rss", always: false };
 
@@ -63,29 +71,51 @@ describe("Boletim Oficial & Gazeta Cartorial", () => {
 
   it("usa a base curada quando os feeds estão indisponíveis", () => {
     const edition = composeEdition([]);
-    expect(edition).toHaveLength(CARD_COUNT);
+    expect(edition).toHaveLength(curatedNews.length);
+    expect(edition.length).toBeGreaterThanOrEqual(CARD_COUNT);
     expect(edition.every((item) => item.curated)).toBe(true);
     expect(edition[0]?.url).toBe(curatedNews[0]?.url);
   });
 
-  it("completa os quatro cards com a base curada quando chegam poucas notícias", () => {
+  it("completa o carrossel com a base curada quando chegam poucas notícias", () => {
     const edition = composeEdition([fresh("CONJUR", 1)]);
-    expect(edition).toHaveLength(CARD_COUNT);
     expect(edition[0]?.curated).toBe(false);
-    expect(edition.filter((item) => item.curated)).toHaveLength(CARD_COUNT - 1);
+    expect(edition.filter((item) => item.curated)).toHaveLength(curatedNews.length);
   });
 
-  it("mostra no máximo duas notícias por fonte, da mais nova para a mais antiga", () => {
-    const edition = composeEdition([1, 2, 3, 4].map((index) => fresh("CONJUR", index)));
-    expect(edition.filter((item) => !item.curated).map((item) => item.title)).toEqual([
-      "Notícia CONJUR 4",
-      "Notícia CONJUR 3",
-    ]);
+  it("o carrossel nunca passa do limite de cartões", () => {
+    const many = ["A", "B", "C", "D"].flatMap((source) =>
+      [1, 2, 3, 4, 5, 6, 7].map((index) => fresh(source, index)),
+    );
+    expect(composeEdition(many)).toHaveLength(EDITION_LIMIT);
+  });
+
+  it("nunca repete a ilustração entre os cartões", () => {
+    const pool = ["notarial", "justica", "imoveis", "financas"].flatMap((theme) =>
+      [1, 2, 3, 4].map((index) => ({
+        theme: themeOfName(theme),
+        url: `/${theme}-${String(index)}.jpg`,
+        alt: "",
+      })),
+    );
+    const items = Array.from({ length: EDITION_LIMIT }, (_, index) => fresh("CONJUR", index));
+    const photos = assignPhotos(items, pool).map((photo) => photo?.url);
+    expect(photos).not.toContain(undefined);
+    expect(new Set(photos).size).toBe(EDITION_LIMIT);
+    expect(photos[0]).toBe("/justica-1.jpg");
+  });
+
+  it("limita as notícias por fonte, da mais nova para a mais antiga", () => {
+    const edition = composeEdition([1, 2, 3, 4, 5, 6, 7, 8].map((index) => fresh("CONJUR", index)));
+    const live = edition.filter((item) => !item.curated).map((item) => item.title);
+    expect(live).toHaveLength(PER_SOURCE);
+    expect(live[0]).toBe("Notícia CONJUR 8");
+    expect(live[1]).toBe("Notícia CONJUR 7");
   });
 
   it("mostra a base curada enquanto não há leitura automática guardada", () => {
     expect(editionFrom(null).syncedAt).toBeNull();
-    expect(editionFrom(null).items).toHaveLength(CARD_COUNT);
+    expect(editionFrom(null).items).toHaveLength(curatedNews.length);
     const stored = editionFrom({
       synced_at: "2026-12-02T17:00:04.000Z",
       items: composeEdition([fresh("CONJUR", 1)]),

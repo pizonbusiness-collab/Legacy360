@@ -1077,6 +1077,29 @@
   margin: 0 auto;
   padding: 16px 32px 96px;
 }
+.gazette-carousel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.gazette-carousel > * {
+  scroll-snap-align: start;
+}
+@media (min-width: 768px) {
+  .gazette-carousel {
+    grid-auto-columns: calc((100% - 20px) / 2);
+  }
+}
+@media (min-width: 1280px) {
+  .gazette-carousel {
+    grid-auto-columns: calc((100% - 60px) / 4);
+  }
+}
 .boletim-tag {
   border: 1px solid color-mix(in oklab, var(--primary) 45%, transparent);
   color: var(--primary);

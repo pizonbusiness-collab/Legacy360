@@ -67,7 +67,7 @@ them unused.
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents, because non-notary profiles see only their own audit rows.
 - Living-holder planning rules: `src/lib/estate.ts`; plans are per profile in the provider.
 - Lina's typing timer lives in the dock, so closing the dialog keeps the reply.
-- Balcão Express services, document templates and their legal force (Gov.br signature vs notarial) are data in `src/lib/express.ts`; issued seals live in the root provider and every issue goes through `issueExpress`, so each one gets an audit entry and a new service is one data change.
+- Balcão Express services, templates and legal force are data in `src/lib/express.ts`; every issue goes through provider `issueExpress`, so each gets an audit entry.
 - The simulated gov.br login is per-profile state in the root provider (`startGov`), opened only by the shared `GovButton`, so badge and audit entry never diverge.
 - Lina keeps her existing Gateway model and gets real-time data from the Responses `web_search` tool plus a server-side exchange-rate lookup gated by `needsLiveRates` in `src/lib/lina.ts`; a failed lookup yields an "unavailable" note, never a thrown error or an estimated rate.
 - Google sign-in (Lovable Cloud, `lovable.auth.signInWithOAuth`) is the only real account: the single `onAuthStateChange` listener in the root provider maps it to a simulated profile via `googleProfile` (`src/lib/access.ts`).
@@ -81,5 +81,5 @@ them unused.
 - Demo case cards call `openDemoCase` (switches to `demoHeir` when blocked, audited); typed searches keep the LGPD block.
 - Dossier lifecycle (states, transitions, guards, 2-of-3 trusted rule, event channels, jury scenarios) is data in `src/lib/lifecycle.ts`; Validation derives eligibility from `dossierState`/`canTransition`, and the Estados page runs the same `scenarios` the vitest suite asserts, so the on-screen PASS is never hardcoded.
 - Holder plan versions come from `versionKind`/`amendPlan` (`src/lib/estate.ts`) and are recorded only in provider `savePlan`, so every timeline entry carries a real audit hash; a case shows a holder only via `caseHolder`.
-- The Gazeta cards (`BoletimSection`) and the slow headline ticker render once in the shell, above the legal footer, so every page ends with them; never mount the section inside a page.
+- Gazeta carousel (`BoletimSection`) and ticker render once in the shell, above the legal footer; never mount them in a page. Photos come only from `assignPhotos` (pool ≥ `EDITION_LIMIT`), so none repeats.
 - Document types and cross-keys are data in `src/lib/documents.ts`; `runScan` resolves searches via `findKey`/`canTrackKey`.

@@ -6,8 +6,8 @@ import { z } from "zod";
 export const BOLETIM_TITLE = "Gazeta Cartorial & Boletim Jurídico";
 export const BOLETIM_BADGE = "ATUALIZAÇÃO HORÁRIA · FONTES OFICIAIS";
 export const CARD_COUNT = 4;
-export const EDITION_LIMIT = 8;
-const PER_SOURCE = 2;
+export const EDITION_LIMIT = 16;
+export const PER_SOURCE = 6;
 const SUMMARY_LIMIT = 220;
 const QUESTION_LIMIT = 600;
 
@@ -53,7 +53,7 @@ export const feedSources: Array<FeedSource> = [
   },
 ];
 
-// Reserve used when the feeds bring fewer than four items. Every entry was checked against
+// Reserve that completes the carousel after the feed items. Every entry was checked against
 // its official page; untimed entries carry noon (Brasília) so the day never shifts.
 export const curatedNews: Array<NewsItem> = [
   {
@@ -257,8 +257,8 @@ function newestFirst(items: Array<NewsItem>): Array<NewsItem> {
   return items.toSorted((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
 
-// Newest feed items first, at most two per source; the curated reserve completes the four
-// cards whenever the feeds are down or bring too little.
+// Newest feed items first, with a cap per source; the curated reserve then completes the
+// carousel, so it stays full when the feeds are down or bring too little.
 export function composeEdition(found: Array<NewsItem>): Array<NewsItem> {
   const edition: Array<NewsItem> = [];
   const perSource = new Map<string, number>();
@@ -271,7 +271,7 @@ export function composeEdition(found: Array<NewsItem>): Array<NewsItem> {
     }
   }
   for (const item of newestFirst(curatedNews)) {
-    if (edition.length < CARD_COUNT && !edition.some((other) => other.url === item.url)) {
+    if (edition.length < EDITION_LIMIT && !edition.some((other) => other.url === item.url)) {
       edition.push(item);
     }
   }
@@ -335,4 +335,27 @@ export function syncTime(iso: string): string {
 export function linaQuestion(item: NewsItem): string {
   const question = `Explique em linguagem simples como esta notícia afeta o cidadão: "${item.title}" (${item.source}, ${newsDate(item)}). Resumo da fonte: ${item.summary}`;
   return question.slice(0, QUESTION_LIMIT);
+}
+
+export interface ThemedPhoto {
+  theme: NewsTheme;
+  url: string;
+  alt: string;
+}
+
+// One illustration per card and never the same one twice: the first unused photo of the
+// item's theme, then any unused photo; null only when the pool is smaller than the edition.
+export function assignPhotos(
+  items: Array<NewsItem>,
+  pool: Array<ThemedPhoto>,
+): Array<ThemedPhoto | null> {
+  const used = new Set<string>();
+  return items.map((item) => {
+    const free = pool.filter((photo) => !used.has(photo.url));
+    const chosen = free.find((photo) => photo.theme === item.theme) ?? free[0] ?? null;
+    if (chosen !== null) {
+      used.add(chosen.url);
+    }
+    return chosen;
+  });
 }
