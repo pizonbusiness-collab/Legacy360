@@ -62,24 +62,6 @@ function useMinutesToSync(): number | null {
   );
 }
 
-const reducedMotion = "(prefers-reduced-motion: reduce)";
-
-function watchMotion(notify: () => void): () => void {
-  const media = window.matchMedia(reducedMotion);
-  media.addEventListener("change", notify);
-  return () => {
-    media.removeEventListener("change", notify);
-  };
-}
-
-function usePrefersStill(): boolean {
-  return useSyncExternalStore(
-    watchMotion,
-    () => window.matchMedia(reducedMotion).matches,
-    () => true,
-  );
-}
-
 export function BoletimSection(): ReactElement {
   const edition = useEdition();
   const minutes = useMinutesToSync();
@@ -171,9 +153,9 @@ export function BoletimSection(): ReactElement {
 
 export function BoletimTicker(): ReactElement | null {
   const edition = useEdition();
-  const still = usePrefersStill();
   const [choice, setChoice] = useState<boolean | null>(null);
-  const playing = choice ?? !still;
+  // Starts on its own at the user's request; the pause button stays for whoever wants it still.
+  const playing = choice ?? true;
   const items = edition.data?.items ?? [];
   if (items.length === 0) {
     return null;

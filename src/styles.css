@@ -956,6 +956,9 @@
   .lina-dock .lina-blink {
     animation-duration: 3s !important;
   }
+  .gazette-window[data-playing="true"] .gazette-track {
+    animation-duration: 150s !important;
+  }
 }
 .access-denied {
   display: flex;
