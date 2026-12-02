@@ -10,7 +10,6 @@ import {
   Fingerprint,
   Globe2,
   HandCoins,
-  KeyRound,
   LockKeyhole,
   Radar,
   Scale,
@@ -169,17 +168,23 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             <Button
               variant="outline"
               size="sm"
-              className="h-9 gap-2 px-2.5 text-[11px] sm:px-3"
+              className="h-9 min-w-0 gap-2 px-2 text-[11px] sm:px-3"
               aria-label="Trocar Perfil / Criar Conta"
+              title="Trocar Perfil / Criar Conta"
               onClick={() => {
                 state.setIdentityOpen(true);
               }}
             >
-              <KeyRound />
-              <span className="sm:hidden">
-                Perfil<span className="max-[359px]:hidden"> / Conta</span>
+              {state.profile.photo === undefined ? (
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-[9px] text-primary">
+                  {initials}
+                </span>
+              ) : (
+                <ProfilePhoto src={state.profile.photo} className="size-6" />
+              )}
+              <span className="min-w-0 max-w-[5.5rem] truncate sm:max-w-40 lg:max-w-56">
+                {state.profile.name}
               </span>
-              <span className="hidden sm:inline">Trocar Perfil / Criar Conta</span>
             </Button>
             <div className="relative">
               <Button
