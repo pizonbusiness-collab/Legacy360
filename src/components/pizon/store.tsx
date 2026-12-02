@@ -33,6 +33,8 @@ import {
   settlementOf,
 } from "@/lib/billing";
 import type { Receipt, Settlement } from "@/lib/billing";
+import { downloadText } from "@/lib/download";
+import { firstDownload, receiptEvent, receiptFileName, receiptHtml } from "@/lib/receipt";
 import type { ExpressDraft, ExpressRecord } from "@/lib/express";
 import { emptyPlan } from "@/lib/estate";
 import type { EstatePlan } from "@/lib/estate";
@@ -77,6 +79,7 @@ interface PizonState {
   setGovOpen: (value: boolean) => void;
   startGov: () => void;
   issueExpress: (draft: ExpressDraft) => Promise<ExpressRecord>;
+  downloadReceipt: (record: ExpressRecord) => void;
   setIdentityOpen: (value: boolean) => void;
   switchProfile: (next: Profile) => void;
   createProfile: (draft: ProfileDraft) => void;
@@ -172,6 +175,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const [expressRecords, setExpressRecords] = useState<Array<ExpressRecord>>([]);
   const [paidScopes, setPaidScopes] = useState<Array<string>>([]);
   const [receipts, setReceipts] = useState<Array<Receipt>>([]);
+  const receiptDownloads = useRef<Array<string>>([]);
   const [exemptIds, setExemptIds] = useState<Array<string>>([]);
   const feeWaived = exemptIds.includes(profile.id);
   const govVerified = verifiedIds.includes(profile.id);
@@ -481,6 +485,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       `Balcão Express · ${draft.title} · selo ${seal} · emolumento simulado ${charge} · SHA-256 ${draft.hash}`,
       draft.rule === "" ? EXPRESS_RULE : draft.rule,
     );
+    const paper = findReceipt(receipts, profile.id, EXPRESS_SCOPE);
     const record: ExpressRecord = {
       ...draft,
       id: event.payload.id,
@@ -488,10 +493,25 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       issuedAt: event.payload.timestamp,
       actor: event.payload.actor,
       charge,
-      receipt: receiptLines(findReceipt(receipts, profile.id, EXPRESS_SCOPE), price),
+      receipt: receiptLines(paper, price),
+      requester: profile.name,
+      requesterDocument: maskDocument(profile.document),
+      auditHash: event.hash,
+      price,
+      settled: feeWaived ? "exempt" : "paid",
+      proof: paper?.proof ?? "",
     };
     setExpressRecords((current) => [record, ...current]);
     return record;
+  }
+
+  function downloadReceipt(record: ExpressRecord): void {
+    downloadText(receiptHtml(record), receiptFileName(record), "text/html;charset=utf-8");
+    if (!firstDownload(receiptDownloads.current, record.id)) {
+      return;
+    }
+    receiptDownloads.current = [...receiptDownloads.current, record.id];
+    void log(receiptEvent(record), EXPRESS_RULE);
   }
 
   function savePlan(next: EstatePlan, action: string): void {
@@ -550,6 +570,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         setGovOpen,
         startGov,
         issueExpress,
+        downloadReceipt,
         setIdentityOpen,
         switchProfile,
         createProfile,

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { FileCheck2, FileSignature, Globe2, PenLine, SearchCheck, Stamp } from "lucide-react";
+import { Download, FileCheck2, FileSignature, Globe2, PenLine, SearchCheck, Stamp } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +20,7 @@ import {
 } from "@/lib/express";
 import type { ExpressDraft, ExpressRecord, ServiceId } from "@/lib/express";
 import { EXPRESS_SCOPE, SIMPLE_FEE, chargeLabel } from "@/lib/billing";
+import { RECEIPT_BUTTON } from "@/lib/receipt";
 import { familyCases, money, sha256, sha256Bytes } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { PageHeading } from "./shell";
@@ -367,6 +368,22 @@ export function ExpressPage(): ReactElement {
   );
 }
 
+function ReceiptButton({ record }: { record: ExpressRecord }): ReactElement {
+  const { downloadReceipt } = usePizon();
+  return (
+    <Button
+      variant="success"
+      className="min-h-11 w-full font-semibold sm:w-auto"
+      onClick={() => {
+        downloadReceipt(record);
+      }}
+    >
+      <Download />
+      {RECEIPT_BUTTON}
+    </Button>
+  );
+}
+
 function SealRow({ record }: { record: ExpressRecord }): ReactElement {
   const service = expressServices.find((item) => item.id === record.service);
   return (
@@ -395,9 +412,12 @@ function SealRow({ record }: { record: ExpressRecord }): ReactElement {
               </li>
             ))}
           </ul>
+          <div className="px-3 pb-3">
+            <ReceiptButton record={record} />
+          </div>
         </details>
       </div>
-      <div className="shrink-0 rounded bg-foreground p-1.5">
+      <div className="shrink-0 self-start rounded bg-foreground p-1.5">
         <QRCodeSVG
           value={sealPayload(record)}
           size={84}
@@ -405,6 +425,9 @@ function SealRow({ record }: { record: ExpressRecord }): ReactElement {
           fgColor="var(--background)"
           title={`QR Code do selo ${record.seal}`}
         />
+      </div>
+      <div className="col-span-2">
+        <ReceiptButton record={record} />
       </div>
     </li>
   );

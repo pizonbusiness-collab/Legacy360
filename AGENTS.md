@@ -75,3 +75,4 @@ them unused.
 - Custom-profile rules live in `draftReady`/`customProfile` (`src/lib/access.ts`); photos stay in session state, no storage bucket.
 - Portal do Cartório shows only live web-search results (`src/lib/portal.server.ts`); never hard-code news or law changes.
 - Simulated fees and waiver rules live in `src/lib/billing.ts`; state goes through the root provider and the shared `Checkout`, so every charge or waiver is audited. Never add a real payment provider.
+- Balcão Express receipts are built by the pure `receiptHtml` in `src/lib/receipt.ts` from data stored on the issued record, and downloaded only through the provider's `downloadReceipt`, so the first download per document is audited once and never charges again.

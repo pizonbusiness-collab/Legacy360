@@ -32,6 +32,12 @@ const record: ExpressRecord = {
   actor: "Lucas Almeida · Herdeiro / Requerente",
   charge: "R$ 14,90",
   receipt: [],
+  requester: "Lucas Almeida",
+  requesterDocument: "•••11",
+  auditHash: "b".repeat(64),
+  price: 14.9,
+  settled: "paid",
+  proof: "",
 };
 
 describe("Balcão Express", () => {
