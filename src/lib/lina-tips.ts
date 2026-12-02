@@ -41,6 +41,34 @@ export const linaTips = {
     pose: "/lina/ola.png",
     text: "Identifique-se com segurança ou alterne entre perfis de Herdeiro, Titular e Tabelião para testar todas as permissões.",
   },
+  metrics: {
+    pose: "/lina/explicando.png",
+    text: "Um resumo rápido: ativos sinalizados, países com regras ativas e registros já gravados na auditoria.",
+  },
+  cases: {
+    pose: "/lina/comparando.png",
+    text: "Escolha um dos três casos fictícios para ver uma varredura completa — cada um termina de um jeito diferente.",
+  },
+  lineage: {
+    pose: "/lina/pensando.png",
+    text: "Esta é a linhagem rastreada em três gerações. Clique em um nome para ver os parentescos e a herança simulada.",
+  },
+  protection: {
+    pose: "/lina/bracos-cruzados.png",
+    text: "Suas provas digitais ficam protegidas: cada registro tem integridade verificável e o sigilo vem em primeiro lugar.",
+  },
+  simulation: {
+    pose: "/lina/alerta.png",
+    text: "Tudo aqui é uma simulação com dados fictícios: nenhuma operação financeira ou ato cartorial real acontece.",
+  },
+  topbar: {
+    pose: "/lina/explicando.png",
+    text: "No topo você entra com o gov.br simulado, troca de perfil, vê as notificações e liga ou desliga as minhas dicas.",
+  },
+  legal: {
+    pose: "/lina/prancheta.png",
+    text: "Aqui ficam os avisos legais, as regras de uso e a proteção da marca PizoN. Clique no título para abrir e ler.",
+  },
 } satisfies Record<string, LinaTip>;
 
 export type LinaTipId = keyof typeof linaTips;
@@ -48,6 +76,8 @@ export type LinaTipId = keyof typeof linaTips;
 export const TIP_DELAY_MS = 1000;
 export const TIP_WIDTH = 440;
 export const TIP_HEIGHT = 124;
+// Areas bigger than this get the card next to the pointer instead of next to their edge.
+export const LARGE_AREA = { width: 520, height: 220 };
 const GAP = 10;
 const EDGE = 8;
 
@@ -62,6 +92,13 @@ export function parseTipId(value: string | undefined): LinaTipId | null {
     "alert",
     "fees",
     "identity",
+    "metrics",
+    "cases",
+    "lineage",
+    "protection",
+    "simulation",
+    "topbar",
+    "legal",
   ];
   return ids.find((id) => id === value) ?? null;
 }
@@ -81,6 +118,13 @@ export interface TipSpot {
 
 function clamp(value: number, low: number, high: number): number {
   return Math.min(Math.max(value, low), Math.max(low, high));
+}
+
+export function tipAnchor(target: TipBox, pointer: { x: number; y: number }): TipBox {
+  if (target.width <= LARGE_AREA.width && target.height <= LARGE_AREA.height) {
+    return target;
+  }
+  return { left: pointer.x - 14, top: pointer.y - 14, width: 28, height: 28 };
 }
 
 // Places the card next to its target without covering it and always inside the screen:

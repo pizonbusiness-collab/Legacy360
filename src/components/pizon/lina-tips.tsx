@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
-import { TIP_DELAY_MS, linaTips, parseTipId, placeTip } from "@/lib/lina-tips";
+import { TIP_DELAY_MS, linaTips, parseTipId, placeTip, tipAnchor } from "@/lib/lina-tips";
 import type { LinaTipId } from "@/lib/lina-tips";
 
 interface ShownTip {
@@ -41,7 +41,7 @@ export function LinaSmartTooltip({ enabled }: { enabled: boolean }): ReactElemen
       }
       current = target;
       timer = window.setTimeout(() => {
-        const box = target.getBoundingClientRect();
+        const box = tipAnchor(target.getBoundingClientRect(), pointer);
         const beside = window.innerWidth >= 768 && target.closest(".sidebar") !== null;
         setShown({
           id,

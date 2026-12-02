@@ -159,7 +159,7 @@ export function RadarPage(): ReactElement {
     };
   }, [personSelection]);
   return (
-    <main className="page-content dock-clearance">
+    <main className="page-content dock-clearance" data-lina-tip="scan">
       <PageHeading
         eyebrow="INTELIGÊNCIA SUCESSÓRIA & RASTREAMENTO PATRIMONIAL"
         title="PizoN T-Scan"
@@ -231,7 +231,7 @@ export function RadarPage(): ReactElement {
           Selecione para rastrear <ChevronRight size={10} className="inline" />
         </span>
       </div>
-      <div className="mb-7 grid gap-3 md:grid-cols-3">
+      <div className="mb-7 grid gap-3 md:grid-cols-3" data-lina-tip="cases">
         {familyCases.map((person, index) => (
           <Button
             key={person.id}
@@ -262,7 +262,7 @@ export function RadarPage(): ReactElement {
       </div>
       {canViewCase(state.profile, state.selected) ? (
         <div className="grid items-stretch gap-5 xl:grid-cols-[1.35fr_1fr]">
-          <section className="panel overflow-hidden">
+          <section className="panel overflow-hidden" data-lina-tip="lineage">
             <div className="flex items-center justify-between px-5 py-4">
               <h2 className="flex items-center gap-2 text-xs font-medium">
                 <Users size={16} className="text-primary" />
@@ -277,7 +277,7 @@ export function RadarPage(): ReactElement {
               }}
             />
           </section>
-          <section className="panel asset-panel flex flex-col p-5">
+          <section className="panel asset-panel flex flex-col p-5" data-lina-tip="alert">
             {generation !== null && (
               <LineageDetails person={state.selected} generation={generation} />
             )}
@@ -286,7 +286,7 @@ export function RadarPage(): ReactElement {
                 <Crosshair size={16} className="text-destructive" />
                 Ativo sinalizado
               </span>
-              <span className="technical-pill danger" data-lina-tip="alert">
+              <span className="technical-pill danger">
                 <span className="size-1 rounded-full bg-destructive" />
                 TARGET LOCKED · ASSET FLAGGED
               </span>

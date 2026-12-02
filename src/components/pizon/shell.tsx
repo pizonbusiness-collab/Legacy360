@@ -111,7 +111,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           ))}
         </nav>
         <div className="sidebar-bottom mt-auto px-5 pb-5">
-          <div className="border-b border-border pb-5">
+          <div className="border-b border-border pb-5" data-lina-tip="protection">
             <div className="flex items-center gap-2 text-xs text-gold">
               <ShieldCheck size={16} /> Ambiente protegido
             </div>
@@ -153,7 +153,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         </div>
       </aside>
       <div className="app-body">
-        <div className="simulation-banner">
+        <div className="simulation-banner" data-lina-tip="simulation">
           <ShieldCheck size={12} className="shrink-0" />
           <span>
             AMBIENTE DE SIMULAÇÃO (HACKLAB GLINA 2026){" "}
@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             </span>
           </span>
         </div>
-        <header className="topbar">
+        <header className="topbar" data-lina-tip="topbar">
           <div className="flex shrink-0 items-center gap-2 text-xs">
             <span className="mobile-brand text-lg font-semibold">
               PizoN<span className="text-primary">.</span>
@@ -242,7 +242,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           </div>
         </header>
         {children}
-        <footer className="legal-footer">
+        <footer className="legal-footer" data-lina-tip="legal">
           <div className="mb-2 flex items-center gap-2 text-gold">
             <LockKeyhole size={11} />
             <span>PizoN T-Scan · Digital Probate & Multi-Jurisdiction Notary Engine</span>
@@ -311,7 +311,7 @@ export function PageHeading({
 export function Metrics(): ReactElement {
   const { rules, ledger } = usePizon();
   return (
-    <div className="mb-7 grid grid-cols-3 gap-3 md:gap-4">
+    <div className="mb-7 grid grid-cols-3 gap-3 md:gap-4" data-lina-tip="metrics">
       {[
         {
           label: "Ativos sinalizados",

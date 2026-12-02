@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { TIP_DELAY_MS, TIP_HEIGHT, linaTips, parseTipId, placeTip } from "@/lib/lina-tips";
+import {
+  TIP_DELAY_MS,
+  TIP_HEIGHT,
+  linaTips,
+  parseTipId,
+  placeTip,
+  tipAnchor,
+} from "@/lib/lina-tips";
 
 const screen = { width: 1364, height: 951 };
 
@@ -47,6 +54,18 @@ describe("Lina hover tips", () => {
         expect(clear).toBe(true);
       }
     }
+  });
+
+  it("anchors a large area at the pointer and a small one at its edge", () => {
+    const small = { left: 10, top: 10, width: 200, height: 44 };
+    expect(tipAnchor(small, { x: 50, y: 20 })).toEqual(small);
+    const large = { left: 0, top: 0, width: 1100, height: 900 };
+    expect(tipAnchor(large, { x: 500, y: 400 })).toEqual({
+      left: 486,
+      top: 386,
+      width: 28,
+      height: 28,
+    });
   });
 
   it("fits a narrow phone screen", () => {
