@@ -4,6 +4,7 @@ import { Check, Copy, Fingerprint, ShieldCheck, ShieldX, TriangleAlert } from "l
 import { Button } from "@/components/ui/button";
 import { can, visibleEvents } from "@/lib/access";
 import { hashPayload } from "@/lib/pizon";
+import { initialLedger } from "@/lib/ledger";
 import type { LedgerEvent } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { Metrics, PageHeading } from "./shell";
@@ -66,9 +67,12 @@ export function AuditPage(): ReactElement {
       <div className="mb-5 flex items-start gap-3 border-y border-border py-4 text-xs leading-6 text-muted-foreground">
         <Fingerprint size={19} className="mt-1 shrink-0 text-primary" />
         <p>
-          Registros encadeados e preservados nesta sessão. A tentativa de adulteração modifica
-          apenas uma cópia de teste do hash, nunca o registro original. Verificação criptográfica
-          não equivale a autenticação cartorial.
+          A sessão começa com três cadastros demonstrativos pré-auditados: Lucas Almeida, Sofia
+          Mendes e Kenji Takahashi. Os timestamps desses cadastros são fixos; novas ações recebem o
+          horário da sessão. Os hashes são SHA-256 válidos, sem validade cartorial. Registros
+          encadeados e preservados nesta sessão. A tentativa de adulteração modifica apenas uma
+          cópia de teste do hash, nunca o registro original. Verificação criptográfica não equivale
+          a autenticação cartorial.
         </p>
       </div>
       {!global && (
@@ -83,7 +87,7 @@ export function AuditPage(): ReactElement {
         </p>
       )}
       <div className="panel overflow-hidden">
-        <div className="flex items-center justify-between p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <h2 className="text-sm font-medium">Registro de eventos</h2>
           <span className="font-mono text-xs text-muted-foreground">
             {String(events.length)} EVENTOS
@@ -94,13 +98,13 @@ export function AuditPage(): ReactElement {
             <Fingerprint size={32} className="mx-auto text-primary" />
             <p className="mt-4 text-sm">Nenhum registro disponível para este perfil</p>
             <p className="mt-2 text-xs text-muted-foreground">
-              Os registros demonstrativos iniciais estão na auditoria global do Tabelião. Suas
-              novas ações serão registradas nesta sessão.
+              Os registros demonstrativos iniciais estão na auditoria global do Tabelião. Suas novas
+              ações serão registradas nesta sessão.
             </p>
           </div>
         ) : (
           <div className="table-wrap">
-            <table className="data-table min-w-[1100px]">
+            <table className="data-table audit-table">
               <thead>
                 <tr>
                   <th>Timestamp / ID</th>
@@ -113,27 +117,38 @@ export function AuditPage(): ReactElement {
               <tbody>
                 {events.toReversed().map((event) => (
                   <tr key={event.payload.id}>
-                    <td className="font-mono text-[11px]">
+                    <td data-label="Timestamp / ID" className="font-mono text-xs">
                       <p className="text-primary">{event.payload.id}</p>
-                      <p className="mt-2 text-muted-foreground">{event.payload.timestamp}</p>
+                      {initialLedger.some((initial) => initial.payload.id === event.payload.id) && (
+                        <span className="mt-2 inline-block rounded border border-gold/40 px-2 py-1 text-xs text-gold">
+                          DEMONSTRATIVO INICIAL
+                        </span>
+                      )}
+                      <p className="mt-2 break-all text-muted-foreground">
+                        {event.payload.timestamp}
+                      </p>
                     </td>
-                    <td className="max-w-72">
+                    <td data-label="Ator & ação executada" className="max-w-72">
                       <p className="text-xs">{event.payload.actor}</p>
                       <p className="mt-2 break-words text-xs leading-5 text-muted-foreground">
                         {event.payload.action}
                       </p>
                     </td>
-                    <td className="max-w-36 break-words text-xs leading-5 text-muted-foreground">
+                    <td
+                      data-label="Regra aplicada"
+                      className="max-w-36 break-words text-xs leading-5 text-muted-foreground"
+                    >
                       {event.payload.rule}
                     </td>
-                    <td className="min-w-64 max-w-80">
+                    <td data-label="Hash SHA-256 / integridade" className="min-w-64 max-w-80">
                       <div className="flex items-start gap-2">
-                        <code className="break-all font-mono text-[11px] leading-5 text-primary">
+                        <code className="min-w-0 break-all font-mono text-xs leading-5 text-primary">
                           {tampered[event.payload.id] ?? event.hash}
                         </code>
                         <Button
                           size="icon"
                           variant="ghost"
+                          className="shrink-0"
                           aria-label={`Copiar hash ${event.payload.id}`}
                           title="Copiar hash original"
                           onClick={() => {
@@ -148,21 +163,22 @@ export function AuditPage(): ReactElement {
                         </Button>
                       </div>
                       {results[event.payload.id] === "verified" && (
-                        <span className="technical-pill verified mt-3">
+                        <span className="technical-pill verified mt-3 max-w-full whitespace-normal">
                           HASH VERIFIED — INTEGRITY 100%
                         </span>
                       )}
                       {results[event.payload.id] === "mismatch" && (
-                        <span className="technical-pill danger mt-3">
+                        <span className="technical-pill danger mt-3 max-w-full whitespace-normal">
                           TAMPERING DETECTED — HASH MISMATCH
                         </span>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Verificação">
                       <div className="flex flex-col items-start gap-2">
                         <Button
                           size="sm"
                           variant="outline"
+                          className="h-auto min-h-9 max-w-full whitespace-normal text-left"
                           onClick={() => {
                             void verify(event, false);
                           }}
@@ -173,7 +189,7 @@ export function AuditPage(): ReactElement {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="text-destructive"
+                          className="h-auto min-h-9 max-w-full whitespace-normal text-left text-destructive"
                           onClick={() => {
                             void verify(event, true);
                           }}
@@ -185,6 +201,7 @@ export function AuditPage(): ReactElement {
                           <Button
                             size="sm"
                             variant="ghost"
+                            className="h-auto min-h-9 max-w-full whitespace-normal text-left"
                             onClick={() => {
                               setTampered((current) => {
                                 return Object.fromEntries(

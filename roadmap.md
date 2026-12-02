@@ -1,4 +1,5 @@
 # PizoN T-Scan
+- [x] Identificar contador e três registros iniciais como demonstrativos e conferir a auditoria em telas pequenas sem alterar hashes.
 - [x] Atualizar o termo do brasão nos avisos de marca e iniciar a auditoria em 03 com três cadastros demonstrativos SHA-256 válidos.
 - [x] Radar com três famílias, árvore até bisavós e scanner de 1,8 segundos.
 - [x] Validação, testemunhas, contestação, jurisdição e certificado simulado.

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { can, roleLabels } from "@/lib/access";
+import { initialLedger } from "@/lib/ledger";
 import { ProfilePhoto } from "./photo-field";
 import { usePizon } from "./store";
 import { IdentityDialog } from "./identity";
@@ -321,7 +322,7 @@ export function PageHeading({
 export function Metrics(): ReactElement {
   const { rules, ledger } = usePizon();
   return (
-    <div className="mb-7 grid grid-cols-3 gap-3 md:gap-4" data-lina-tip="metrics">
+    <div className="mb-7 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4" data-lina-tip="metrics">
       {[
         {
           label: "Ativos sinalizados",
@@ -341,11 +342,14 @@ export function Metrics(): ReactElement {
           label: "Registros auditados",
           value: String(ledger.length).padStart(2, "0"),
           icon: Fingerprint,
-          note: "SHA-256 · integridade real",
+          note: "SHA-256 · sessão demonstrativa",
           color: "text-success",
         },
       ].map((metric) => (
-        <div key={metric.label} className="metric">
+        <div
+          key={metric.label}
+          className={`metric ${metric.label === "Registros auditados" ? "col-span-2 sm:col-span-1" : ""}`}
+        >
           <div className={`metric-icon ${metric.color}`}>
             <metric.icon size={21} strokeWidth={1.6} />
           </div>
@@ -357,6 +361,12 @@ export function Metrics(): ReactElement {
                 {metric.note}
               </span>
             </div>
+            {metric.label === "Registros auditados" && (
+              <span className="mt-2 block text-xs leading-5 text-muted-foreground">
+                {String(initialLedger.length).padStart(2, "0")} iniciais demonstrativos ·{" "}
+                {String(ledger.length - initialLedger.length).padStart(2, "0")} ações da sessão
+              </span>
+            )}
           </div>
         </div>
       ))}

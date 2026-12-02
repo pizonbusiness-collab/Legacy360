@@ -602,6 +602,47 @@
   border-top: 1px solid var(--border);
   vertical-align: top;
 }
+.audit-table {
+  min-width: 1100px;
+}
+@media (max-width: 1023px) {
+  .audit-table,
+  .audit-table tbody {
+    display: block;
+    min-width: 0;
+  }
+  .audit-table thead {
+    display: none;
+  }
+  .audit-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--border);
+    padding: 16px;
+    gap: 18px;
+  }
+  .audit-table td {
+    display: block;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    border-top: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .audit-table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted-foreground);
+    font-family: var(--font-interface);
+    font-size: 12px;
+  }
+  .audit-table td p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
 .lina-dock {
   position: fixed;
   bottom: 24px;
