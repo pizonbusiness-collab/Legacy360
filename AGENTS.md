@@ -55,11 +55,11 @@ them unused.
 
 ## Application structure
 
-- Keep the four simulator modules in leaf routes with a shared root provider, so case and audit state survive client navigation.
+- Keep simulator modules in leaf routes under one root provider, so case and audit state survive navigation.
 - Evaluate jurisdiction decisions with the pure data-driven legal engine, so newly added rules work without country-specific branches.
 - Cases, billing, seals and audit are session-only (Web Crypto, chained hashes); never claim persistence, legal authentication or financial execution.
 - Generate Lina's answers only in `src/lib/lina.server.ts` through the Lovable AI Gateway SDK, sending the screen summary built in `lina.tsx`; `finishLinaAnswer` in `src/lib/lina.ts` appends the fixed AI reminder in code unless the model marks the reply as casual, so the reminder never depends on the model writing it.
-- Generate AI Gateway model types with `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway`: that folder is lint-exempt.
+- AI Gateway model types: `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway` (lint-exempt).
 - Installable by manifest only; no service worker unless asked (cached shells break previews).
 - App icons are CDN asset pointers; the favicon stays in public.
 - Derive lineage profiles from the active case; mark ancestors beyond the known chain as unavailable, never inventing relationships or shares.
@@ -82,4 +82,4 @@ them unused.
 - Dossier lifecycle (states, transitions, guards, 2-of-3 trusted rule, event channels, jury scenarios) is data in `src/lib/lifecycle.ts`; Validation derives eligibility from `dossierState`/`canTransition`, and the Estados page runs the same `scenarios` the vitest suite asserts, so the on-screen PASS is never hardcoded.
 - Holder plan versions come from `versionKind`/`amendPlan` (`src/lib/estate.ts`) and are recorded only in provider `savePlan`, so every timeline entry carries a real audit hash; a case shows a holder only via `caseHolder`.
 - The Gazeta cards (`BoletimSection`) and the slow headline ticker render once in the shell, above the legal footer, so every page ends with them; never mount the section inside a page.
-- Document types, historic cross-keys and the `CHAVE:` tag/audit wording are data in `src/lib/documents.ts`; `runScan` resolves every search through `findKey`/`canTrackKey`, so a new document type or key is one data change and LGPD still applies.
+- Document types and cross-keys are data in `src/lib/documents.ts`; `runScan` resolves searches via `findKey`/`canTrackKey`.
