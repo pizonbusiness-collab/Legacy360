@@ -31,7 +31,7 @@ export function LineageDetails({ person, generation }: LineageDetailsProps): Rea
           <UserRound size={18} />
         </span>
         <div className="min-w-0">
-          <p className="mb-1 text-[10px] text-primary">{roles[generation]}</p>
+          <p className="mb-1 text-xs text-primary">{roles[generation]}</p>
           <h3 className="break-words text-base font-medium">{names[generation]}</h3>
         </div>
       </div>
@@ -77,7 +77,7 @@ export function LineageDetails({ person, generation }: LineageDetailsProps): Rea
           </dd>
         </div>
       </dl>
-      <p className="mt-3 text-[10px] leading-5 text-muted-foreground">
+      <p className="mt-3 text-xs leading-5 text-muted-foreground">
         Dados fictícios, sem validade cartorial. O valor é do patrimônio do caso, não uma cota
         individual garantida.
       </p>

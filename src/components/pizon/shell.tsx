@@ -11,6 +11,7 @@ import {
   Globe2,
   HandCoins,
   LockKeyhole,
+  Newspaper,
   Radar,
   Scale,
   ShieldCheck,
@@ -32,6 +33,7 @@ const navigation = [
   { to: "/jurisdicoes", label: "Motor de Jurisdições", icon: Globe2 },
   { to: "/auditoria", label: "Trilha de Auditoria", icon: Fingerprint },
   { to: "/balcao", label: "Balcão Express", icon: Stamp },
+  { to: "/portal", label: "Portal do Cartório", icon: Newspaper },
 ];
 const planningLink = { to: "/planejamento", label: "Planejamento em Vida", icon: HandCoins };
 
@@ -105,7 +107,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             <div className="flex items-center gap-2 text-xs text-gold">
               <ShieldCheck size={16} /> Ambiente protegido
             </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               Provas digitais. Integridade verificável.
               <br />
               Sigilo por princípio.
@@ -128,15 +130,15 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             )}
             <span className="min-w-0">
               <span className="block truncate text-xs">{state.profile.name}</span>
-              <span className="mt-1 block text-[10px] text-muted-foreground">
+              <span className="mt-1 block text-xs text-muted-foreground">
                 {roleLabels[state.profile.role]}
               </span>
               {state.govVerified && (
-                <span className="mt-1 block font-mono text-[9px] leading-4 text-success">
+                <span className="mt-1 block font-mono text-[11px] leading-4 text-success">
                   {GOV_BADGE}
                 </span>
               )}
-              <span className="mt-1 block text-[10px] text-primary">Trocar perfil</span>
+              <span className="mt-1 block text-xs text-primary">Trocar perfil</span>
             </span>
           </Button>
         </div>
@@ -161,14 +163,14 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             <span className="hidden sm:inline">{current?.label ?? "Cartório digital"}</span>
           </div>
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3 md:gap-5">
-            <span className="hidden items-center gap-2 font-mono text-[9px] text-success lg:flex">
+            <span className="hidden items-center gap-2 font-mono text-[11px] text-success lg:flex">
               <span className="status-dot" /> SISTEMA OPERACIONAL
             </span>
             <GovButton compact />
             <Button
               variant="outline"
               size="sm"
-              className="h-9 min-w-0 gap-2 px-2 text-[11px] sm:px-3"
+              className="h-9 min-w-0 gap-2 px-2 text-xs sm:px-3"
               aria-label="Trocar Perfil / Criar Conta"
               title="Trocar Perfil / Criar Conta"
               onClick={() => {
@@ -176,7 +178,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
               }}
             >
               {state.profile.photo === undefined ? (
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-[9px] text-primary">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-[11px] text-primary">
                   {initials}
                 </span>
               ) : (
@@ -205,6 +207,15 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
                       ? `${String(state.ledger.length)} eventos registrados nesta sessão. Consulte a trilha de auditoria.`
                       : "Nenhuma notificação. Os casos fictícios estão prontos para consulta."}
                   </p>
+                  <Link
+                    to="/portal"
+                    className="mt-3 block text-xs text-primary underline-offset-4 hover:underline"
+                    onClick={() => {
+                      setNotifications(false);
+                    }}
+                  >
+                    Ver notícias e mudanças na lei
+                  </Link>
                 </div>
               )}
             </div>
@@ -269,7 +280,7 @@ export function PageHeading({
           {eyebrow}
         </p>
         <h1 className="text-2xl font-semibold md:text-[28px]">{title}</h1>
-        <p className="mt-2 text-xs leading-5 text-muted-foreground">{description}</p>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
       </div>
       {action}
     </div>
@@ -308,10 +319,10 @@ export function Metrics(): ReactElement {
             <metric.icon size={21} strokeWidth={1.6} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] text-muted-foreground">{metric.label}</p>
+            <p className="text-xs text-muted-foreground">{metric.label}</p>
             <div className="mt-1 flex items-baseline justify-between gap-2">
               <strong className="font-mono text-2xl font-medium">{metric.value}</strong>
-              <span className="hidden font-mono text-[9px] text-muted-foreground xl:inline">
+              <span className="hidden font-mono text-[11px] text-muted-foreground xl:inline">
                 {metric.note}
               </span>
             </div>

@@ -218,9 +218,7 @@ export function JurisdictionsPage(): ReactElement {
                       {rule.cash ? "Sim" : "Não"}
                     </span>
                   </td>
-                  <td className="max-w-80 text-[11px] leading-6 text-muted-foreground">
-                    {rule.note}
-                  </td>
+                  <td className="max-w-80 text-xs leading-6 text-muted-foreground">{rule.note}</td>
                 </tr>
               ))}
             </tbody>

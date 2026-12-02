@@ -139,7 +139,7 @@ export function ValidationPage(): ReactElement {
               </span>
               <div>
                 <p className="text-sm font-medium">{state.selected.name}</p>
-                <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+                <p className="mt-1 font-mono text-xs text-muted-foreground">
                   {state.selected.document} · {String(state.selected.age)} anos
                 </p>
               </div>
@@ -178,7 +178,7 @@ export function ValidationPage(): ReactElement {
                 }}
               >
                 <span className="step-number">{String(index + 1).padStart(2, "0")}</span>
-                <span className="text-left text-[11px]">{label}</span>
+                <span className="text-left text-xs">{label}</span>
               </Button>
             ))}
           </div>
@@ -191,7 +191,7 @@ export function ValidationPage(): ReactElement {
                 </h2>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   <GovButton />
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {state.govVerified
                       ? "Identidade gov.br Ouro verificada (simulação)."
                       : "Entre com gov.br para preencher sua identidade em 1 clique."}
@@ -246,7 +246,7 @@ export function ValidationPage(): ReactElement {
                       key={index}
                       className="grid items-end gap-3 border-b border-border pb-4 md:grid-cols-[1fr_1fr_auto]"
                     >
-                      <label className="text-[10px] text-muted-foreground">
+                      <label className="text-xs text-muted-foreground">
                         Nome da testemunha {index + 1}
                         <input
                           className="field mt-2"
@@ -265,7 +265,7 @@ export function ValidationPage(): ReactElement {
                           }}
                         />
                       </label>
-                      <label className="text-[10px] text-muted-foreground">
+                      <label className="text-xs text-muted-foreground">
                         Documento fictício
                         <input
                           className="field mt-2 font-mono"
@@ -445,7 +445,7 @@ export function ValidationPage(): ReactElement {
                   <Gavel size={19} className="text-primary" />
                   Parecer da máquina de jurisdição
                 </h2>
-                <p className="mt-3 font-mono text-[10px] text-muted-foreground">
+                <p className="mt-3 font-mono text-xs text-muted-foreground">
                   {state.rule.country.toUpperCase()} → BRASIL · {String(state.selected.age)} ANOS ·
                   REGRA {state.rule.id.toUpperCase()}
                 </p>
@@ -655,10 +655,10 @@ export function ValidationPage(): ReactElement {
                       <Check size={18} />
                       Certificado notarial digital simulado gerado
                     </h3>
-                    <p className="mt-3 break-all font-mono text-[10px] text-muted-foreground">
+                    <p className="mt-3 break-all font-mono text-xs text-muted-foreground">
                       {state.certificate.id}
                     </p>
-                    <p className="mt-3 break-all font-mono text-[10px] text-success">
+                    <p className="mt-3 break-all font-mono text-xs text-success">
                       SHA-256: {state.certificate.hash}
                     </p>
                     <div className="mt-5 flex flex-wrap gap-3">
@@ -673,7 +673,7 @@ export function ValidationPage(): ReactElement {
                         </Link>
                       </Button>
                     </div>
-                    <p className="mt-4 text-[10px] text-muted-foreground">
+                    <p className="mt-4 text-xs text-muted-foreground">
                       Sem validade jurídica. Nenhuma transferência real foi efetuada.
                     </p>
                   </div>

@@ -22,7 +22,7 @@ export function GovButton({ compact = false }: { compact?: boolean }): ReactElem
       variant={state.govVerified ? "outline" : "success"}
       size="sm"
       aria-label={label}
-      className={`h-9 gap-2 text-[11px] ${compact ? "px-2.5 sm:px-3" : ""} ${state.govVerified ? "border-success/40 text-success" : ""} ${compact ? "" : "h-auto min-h-9 whitespace-normal py-2"}`}
+      className={`h-9 gap-2 text-xs ${compact ? "px-2.5 sm:px-3" : ""} ${state.govVerified ? "border-success/40 text-success" : ""} ${compact ? "" : "h-auto min-h-9 whitespace-normal py-2"}`}
       onClick={state.startGov}
     >
       {state.govVerified ? <BadgeCheck /> : <ScanFace />}
@@ -61,7 +61,7 @@ export function GovDialog(): ReactElement {
           {verifying ? (
             <>
               <Loader2 size={34} className="mx-auto animate-spin text-primary" />
-              <p className="mt-4 font-mono text-[11px] text-primary">
+              <p className="mt-4 font-mono text-xs text-primary">
                 VERIFICAÇÃO BIOMÉTRICA SIMULADA…
               </p>
               <p className="mt-2 text-xs text-muted-foreground">
@@ -71,9 +71,9 @@ export function GovDialog(): ReactElement {
           ) : (
             <>
               <BadgeCheck size={34} className="mx-auto text-success" />
-              <p className="mt-4 font-mono text-[11px] text-success">{GOV_BADGE}</p>
+              <p className="mt-4 font-mono text-xs text-success">{GOV_BADGE}</p>
               <p className="mt-3 text-sm">{state.profile.name}</p>
-              <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+              <p className="mt-1 font-mono text-xs text-muted-foreground">
                 {maskDocument(state.profile.document)} · {roleLabels[state.profile.role]}
               </p>
               <p className="mt-3 text-xs leading-5 text-muted-foreground">
@@ -86,7 +86,7 @@ export function GovDialog(): ReactElement {
         <Button
           variant="outline"
           disabled={verifying}
-          className="h-auto min-h-10 w-full gap-2 whitespace-normal py-2 text-[11px]"
+          className="h-auto min-h-10 w-full gap-2 whitespace-normal py-2 text-xs"
           onClick={() => {
             state.setGovOpen(false);
             state.setIdentityOpen(true);

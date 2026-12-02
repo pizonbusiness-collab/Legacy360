@@ -85,7 +85,7 @@
   --secondary: oklch(0.265 0.049 263);
   --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
-  --muted-foreground: oklch(0.67 0.033 260);
+  --muted-foreground: oklch(0.76 0.033 260);
   --accent: oklch(0.285 0.065 250);
   --accent-foreground: var(--primary);
   --destructive-foreground: oklch(0.984 0.003 247.858);
@@ -128,7 +128,7 @@
   --secondary: oklch(0.279 0.041 260.031);
   --secondary-foreground: oklch(0.984 0.003 247.858);
   --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
+  --muted-foreground: oklch(0.76 0.04 256.788);
   --accent: oklch(0.279 0.041 260.031);
   --accent-foreground: oklch(0.984 0.003 247.858);
   --destructive: oklch(0.704 0.191 22.216);
@@ -229,7 +229,7 @@
   color: var(--gold);
   background: color-mix(in oklab, var(--gold) 6%, var(--background));
   border-bottom: 1px solid color-mix(in oklab, var(--gold) 16%, transparent);
-  font-size: 10px;
+  font-size: 12px;
 }
 .topbar {
   height: 72px;
@@ -247,7 +247,7 @@
 }
 .eyebrow {
   font-family: var(--font-technical);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0;
   color: var(--muted-foreground);
@@ -287,7 +287,7 @@
 }
 .technical-pill {
   font-family: var(--font-technical);
-  font-size: 9px;
+  font-size: 11px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -457,7 +457,7 @@
   display: flex;
   justify-content: space-between;
   gap: 14px;
-  font-size: 11px;
+  font-size: 12px;
   padding: 10px 0;
   border-bottom: 1px solid var(--border);
 }
@@ -521,7 +521,7 @@
   font-weight: 400;
   padding: 14px 18px;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 12px;
 }
 .data-table td {
   padding: 18px;
@@ -602,7 +602,7 @@
   border-radius: 10px 10px 10px 2px;
   background: var(--background);
   padding: 9px 11px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted-foreground);
   white-space: pre-line;
@@ -616,7 +616,7 @@
   background: color-mix(in oklab, var(--primary) 8%, transparent);
   padding: 5px 12px;
   font-family: var(--font-technical);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--primary);
 }
 .lina-message.from-user {
@@ -733,7 +733,7 @@
 }
 .legal-footer {
   color: var(--muted-foreground);
-  font-size: 9px;
+  font-size: 11px;
   border-top: 1px solid var(--border);
   padding: 18px 32px 104px;
   line-height: 1.7;
@@ -745,11 +745,11 @@
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--border);
-  font-size: 10px;
+  font-size: 12px;
 }
 .legal-title {
   color: var(--foreground);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -776,7 +776,7 @@
 .legal-copyright {
   margin-top: 16px;
   color: var(--gold, var(--muted-foreground));
-  font-size: 10px;
+  font-size: 12px;
 }
 .mobile-brand {
   display: none;
@@ -923,7 +923,7 @@
   background: color-mix(in oklab, var(--destructive) 14%, transparent);
   padding: 12px 14px;
   font-family: var(--font-technical);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--destructive);
 }

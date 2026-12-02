@@ -85,7 +85,7 @@ export function AuditPage(): ReactElement {
       <div className="panel overflow-hidden">
         <div className="flex items-center justify-between p-5">
           <h2 className="text-sm font-medium">Registro de eventos</h2>
-          <span className="font-mono text-[10px] text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground">
             {String(events.length)} EVENTOS
           </span>
         </div>
@@ -113,22 +113,22 @@ export function AuditPage(): ReactElement {
               <tbody>
                 {events.toReversed().map((event) => (
                   <tr key={event.payload.id}>
-                    <td className="font-mono text-[9px]">
+                    <td className="font-mono text-[11px]">
                       <p className="text-primary">{event.payload.id}</p>
                       <p className="mt-2 text-muted-foreground">{event.payload.timestamp}</p>
                     </td>
                     <td className="max-w-72">
                       <p className="text-xs">{event.payload.actor}</p>
-                      <p className="mt-2 break-words text-[10px] leading-5 text-muted-foreground">
+                      <p className="mt-2 break-words text-xs leading-5 text-muted-foreground">
                         {event.payload.action}
                       </p>
                     </td>
-                    <td className="max-w-36 break-words text-[10px] leading-5 text-muted-foreground">
+                    <td className="max-w-36 break-words text-xs leading-5 text-muted-foreground">
                       {event.payload.rule}
                     </td>
                     <td className="min-w-64 max-w-80">
                       <div className="flex items-start gap-2">
-                        <code className="break-all font-mono text-[9px] leading-5 text-primary">
+                        <code className="break-all font-mono text-[11px] leading-5 text-primary">
                           {tampered[event.payload.id] ?? event.hash}
                         </code>
                         <Button
@@ -206,7 +206,7 @@ export function AuditPage(): ReactElement {
           </div>
         )}
       </div>
-      <p className="mt-5 flex items-center gap-2 text-[10px] text-muted-foreground">
+      <p className="mt-5 flex items-center gap-2 text-xs text-muted-foreground">
         <TriangleAlert size={12} className="text-gold" />
         Auditoria de demonstração em memória: recarregar a página encerra a sessão.
       </p>

@@ -47,7 +47,7 @@ function ServiceCard({ id, children }: { id: ServiceId; children: ReactNode }): 
         {service?.title}
       </h2>
       <p className="mt-2 text-xs leading-5 text-muted-foreground">{service?.summary}</p>
-      <p className="mt-1 font-mono text-[9px] text-muted-foreground">{service?.basis}</p>
+      <p className="mt-1 font-mono text-[11px] text-muted-foreground">{service?.basis}</p>
       <div className="mt-4 flex flex-1 flex-col justify-end gap-3">{children}</div>
     </section>
   );
@@ -142,7 +142,7 @@ export function ExpressPage(): ReactElement {
       )}
       <div className="grid gap-5 xl:grid-cols-2">
         <ServiceCard id="signature">
-          <label className="text-[10px] text-muted-foreground">
+          <label className="text-xs text-muted-foreground">
             Modelo pronto
             <select
               className="field mt-2"
@@ -160,7 +160,7 @@ export function ExpressPage(): ReactElement {
           </label>
           {template !== undefined && (
             <p
-              className={`border-l-2 p-3 text-[11px] leading-5 ${template.enough === "govbr" ? "border-primary text-muted-foreground" : "border-gold bg-gold/5 text-gold"}`}
+              className={`border-l-2 p-3 text-xs leading-5 ${template.enough === "govbr" ? "border-primary text-muted-foreground" : "border-gold bg-gold/5 text-gold"}`}
             >
               {template.note}
             </p>
@@ -184,7 +184,7 @@ export function ExpressPage(): ReactElement {
             </Button>
           ) : (
             <>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Para assinar, entre primeiro com gov.br.
               </p>
               <GovButton />
@@ -192,13 +192,13 @@ export function ExpressPage(): ReactElement {
           )}
         </ServiceCard>
         <ServiceCard id="copy">
-          <label className="text-[10px] text-muted-foreground">
+          <label className="text-xs text-muted-foreground">
             Enviar PDF ou imagem
             <input
               type="file"
               accept="application/pdf,image/*"
               disabled={busy}
-              className="field mt-2 text-[11px]"
+              className="field mt-2 text-xs"
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 event.target.value = "";
@@ -222,7 +222,7 @@ export function ExpressPage(): ReactElement {
         </ServiceCard>
         <ServiceCard id="firma">
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-[10px] text-muted-foreground">
+            <label className="text-xs text-muted-foreground">
               Pessoa de confiança 1
               <input
                 className="field mt-2"
@@ -233,7 +233,7 @@ export function ExpressPage(): ReactElement {
                 }}
               />
             </label>
-            <label className="text-[10px] text-muted-foreground">
+            <label className="text-xs text-muted-foreground">
               Pessoa de confiança 2
               <input
                 className="field mt-2"
@@ -263,13 +263,13 @@ export function ExpressPage(): ReactElement {
         </ServiceCard>
         <ServiceCard id="apostille">
           {target === undefined || targetRule === undefined ? (
-            <p className="border-l-2 border-gold bg-gold/5 p-3 text-[11px] leading-5 text-gold">
+            <p className="border-l-2 border-gold bg-gold/5 p-3 text-xs leading-5 text-gold">
               Este perfil não tem dossiê transfronteiriço. Entre como herdeiro ou Tabelião em
               “Trocar Perfil / Criar Conta”.
             </p>
           ) : (
             <>
-              <label className="text-[10px] text-muted-foreground">
+              <label className="text-xs text-muted-foreground">
                 Dossiê do PizoN T-Scan
                 <select
                   className="field mt-2"
@@ -320,14 +320,14 @@ export function ExpressPage(): ReactElement {
                 <SealRow key={record.id} record={record} />
               ))}
             </ul>
-            <label className="mt-5 block text-[10px] text-muted-foreground">
+            <label className="mt-5 block text-xs text-muted-foreground">
               <span className="flex items-center gap-2">
                 <SearchCheck size={13} className="text-primary" />
                 Conferir um arquivo com os selos emitidos
               </span>
               <input
                 type="file"
-                className="field mt-2 text-[11px]"
+                className="field mt-2 text-xs"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   event.target.value = "";
@@ -358,11 +358,11 @@ function SealRow({ record }: { record: ExpressRecord }): ReactElement {
           {service === undefined ? "" : forceLabels[service.force]} · SIMULADO
         </span>
         <p className="mt-2 break-words text-xs">{record.title}</p>
-        <p className="mt-1 font-mono text-[10px] text-primary">{record.seal}</p>
-        <p className="mt-1 break-all font-mono text-[9px] text-muted-foreground">
+        <p className="mt-1 font-mono text-xs text-primary">{record.seal}</p>
+        <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground">
           SHA-256 {record.hash}
         </p>
-        <p className="mt-1 font-mono text-[9px] text-muted-foreground">
+        <p className="mt-1 font-mono text-[11px] text-muted-foreground">
           {record.id} · {new Date(record.issuedAt).toLocaleString("pt-BR")}
         </p>
       </div>

@@ -128,7 +128,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps): ReactElement {
         }
       }}
     >
-      <legend className="px-1 text-[10px] text-muted-foreground">Foto do perfil (opcional)</legend>
+      <legend className="px-1 text-xs text-muted-foreground">Foto do perfil (opcional)</legend>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
         {value === "" ? (
           <span
@@ -168,7 +168,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps): ReactElement {
             type="button"
             variant="outline"
             size="sm"
-            className="h-8 text-[11px]"
+            className="h-8 text-xs"
             onClick={() => {
               fileInput.current?.click();
             }}
@@ -180,7 +180,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps): ReactElement {
             type="button"
             variant="outline"
             size="sm"
-            className="h-8 text-[11px]"
+            className="h-8 text-xs"
             onClick={() => {
               void pasteFromClipboard();
             }}
@@ -193,7 +193,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps): ReactElement {
               type="button"
               variant="ghost"
               size="sm"
-              className="h-8 text-[11px] text-destructive"
+              className="h-8 text-xs text-destructive"
               onClick={remove}
             >
               <Trash2 />
@@ -203,7 +203,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps): ReactElement {
         </div>
       </div>
       {source !== null && value !== "" && (
-        <label className="mt-3 block text-[10px] text-muted-foreground">
+        <label className="mt-3 block text-xs text-muted-foreground">
           Ajustar zoom da foto
           <input
             type="range"
@@ -236,7 +236,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps): ReactElement {
         <Button
           type="button"
           variant="outline"
-          className="h-auto text-[11px]"
+          className="h-auto text-xs"
           disabled={link.trim() === ""}
           onClick={() => {
             applyLink(link);
@@ -247,7 +247,7 @@ export function PhotoField({ value, onChange }: PhotoFieldProps): ReactElement {
         </Button>
       </div>
       {message !== "" && (
-        <p role="alert" className="mt-2 text-[10px] leading-4 text-destructive">
+        <p role="alert" className="mt-2 text-xs leading-4 text-destructive">
           {message}
         </p>
       )}

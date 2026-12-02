@@ -59,7 +59,7 @@ function Lineage({
       <span className="radar-corner bottom-4 right-4 border-b border-r" />
       {scanning && <div className="scan-line" />}
       <div className="flex items-center justify-between px-6 pt-5">
-        <span className="font-mono text-[9px] text-primary">
+        <span className="font-mono text-[11px] text-primary">
           {scanning
             ? "SCANNING LINEAGE..."
             : scanned
@@ -103,7 +103,7 @@ function Lineage({
               <node.icon size={15} />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-medium">{node.name}</p>
+              <p className="truncate text-xs font-medium">{node.name}</p>
               <p className="mt-1 font-mono text-[7px] text-muted-foreground">{node.detail}</p>
             </div>
             {node.kind === "requester" && (
@@ -112,7 +112,7 @@ function Lineage({
           </Button>
         ))}
       </div>
-      <div className="flex items-center justify-center gap-5 pb-5 text-[9px] text-muted-foreground">
+      <div className="flex items-center justify-center gap-5 pb-5 text-[11px] text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <span className="size-1.5 rounded-full bg-primary" /> Vínculo rastreado
         </span>
@@ -169,7 +169,7 @@ export function RadarPage(): ReactElement {
         <div className="mb-3 flex items-center gap-2">
           <Search size={16} className="text-primary" />
           <h2 className="text-sm font-medium">Iniciar rastreamento patrimonial</h2>
-          <span className="ml-auto hidden font-mono text-[9px] text-muted-foreground sm:inline">
+          <span className="ml-auto hidden font-mono text-[11px] text-muted-foreground sm:inline">
             BUSCA POR DOCUMENTO OFICIAL
           </span>
         </div>
@@ -196,7 +196,7 @@ export function RadarPage(): ReactElement {
             variant="scanner"
             type="submit"
             disabled={state.scanning || document.trim() === ""}
-            className="h-12 px-6 text-[11px]"
+            className="h-12 px-6 text-xs"
           >
             <Radar size={17} />
             {state.scanning ? "SCANNING LINEAGE..." : "INITIATE T-SCAN"}
@@ -212,13 +212,13 @@ export function RadarPage(): ReactElement {
             {state.error}
           </p>
         )}
-        <div className="mt-3 flex items-center gap-2 text-[10px] text-muted-foreground">
+        <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
           <LockKeyhole size={11} /> Consulta simulada. Nenhum dado pessoal real é acessado.
         </div>
       </section>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="eyebrow">CASOS DE DEMONSTRAÇÃO</h2>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           Selecione para rastrear <ChevronRight size={10} className="inline" />
         </span>
       </div>
@@ -235,14 +235,14 @@ export function RadarPage(): ReactElement {
             }}
           >
             <div className="flex w-full items-center gap-2">
-              <span className="grid size-6 shrink-0 place-items-center rounded bg-secondary font-mono text-[9px] text-primary">
+              <span className="grid size-6 shrink-0 place-items-center rounded bg-secondary font-mono text-[11px] text-primary">
                 0{index + 1}
               </span>
               <span className="text-xs font-medium">{person.name}</span>
               <ArrowUpRight size={13} className="ml-auto text-muted-foreground" />
             </div>
-            <span className="font-mono text-[10px] text-muted-foreground">{person.document}</span>
-            <span className="flex w-full items-center justify-between gap-1 text-[9px] text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">{person.document}</span>
+            <span className="flex w-full items-center justify-between gap-1 text-[11px] text-muted-foreground">
               {person.description}
               <span className={person.id === "lucas" ? "text-destructive" : "text-gold"}>
                 {person.id === "lucas" ? "DISPUTA" : person.id === "sofia" ? "MENOR" : "IMPOSTO"}
@@ -259,7 +259,7 @@ export function RadarPage(): ReactElement {
                 <Users size={16} className="text-primary" />
                 Árvore genealógica rastreada
               </h2>
-              <span className="font-mono text-[9px] text-muted-foreground">T-SCAN / 03</span>
+              <span className="font-mono text-[11px] text-muted-foreground">T-SCAN / 03</span>
             </div>
             <Lineage
               generation={generation}
@@ -288,7 +288,7 @@ export function RadarPage(): ReactElement {
               </span>
               <div>
                 <p className="text-sm font-medium">{state.selected.institution.split(" · ")[0]}</p>
-                <p className="mt-1 text-[10px] text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {state.rule.country} · Jurisdição do ativo
                 </p>
               </div>
@@ -308,14 +308,14 @@ export function RadarPage(): ReactElement {
             </div>
             <div className="mt-4 flex items-end justify-between gap-3">
               <div>
-                <p className="text-[10px] text-muted-foreground">Valor estimado simulado</p>
+                <p className="text-xs text-muted-foreground">Valor estimado simulado</p>
                 <p className="mt-1 font-mono text-xl font-medium">
                   {money(state.selected.value, state.selected.currency)}
                 </p>
               </div>
               <span className="eyebrow pb-1">NÃO DISPONÍVEL</span>
             </div>
-            <div className="my-4 flex gap-2 rounded-md border border-border bg-background p-3 text-[10px] leading-5 text-muted-foreground">
+            <div className="my-4 flex gap-2 rounded-md border border-border bg-background p-3 text-xs leading-5 text-muted-foreground">
               <LockKeyhole size={13} className="mt-1 shrink-0 text-gold" />
               <span>
                 Ativo bloqueado por sigilo legal — pronto para reivindicação judicial/cartorial.
@@ -325,7 +325,7 @@ export function RadarPage(): ReactElement {
               variant="success"
               disabled={!state.scanned || state.scanning}
               asChild={state.scanned && !state.scanning}
-              className="mt-auto h-11 w-full font-mono text-[10px]"
+              className="mt-auto h-11 w-full font-mono text-xs"
             >
               {state.scanned && !state.scanning ? (
                 <Link
@@ -355,7 +355,7 @@ export function RadarPage(): ReactElement {
           text="Por proteção de dados (LGPD), este perfil só visualiza a própria linhagem documental. Digite o seu próprio documento ou troque de perfil."
         />
       )}
-      <div className="mt-4 flex items-center gap-2 text-[10px] text-muted-foreground">
+      <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
         <Info size={12} className="text-primary" />O rastreamento identifica vínculos e sinaliza
         ativos. A liberação depende da validação legal.
       </div>

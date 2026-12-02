@@ -102,7 +102,7 @@ export function PlanningPage(): ReactElement {
                   setAssetValue("");
                 }}
               >
-                <label className="text-[10px] text-muted-foreground">
+                <label className="text-xs text-muted-foreground">
                   Ativo ou cota
                   <input
                     className="field mt-2"
@@ -114,7 +114,7 @@ export function PlanningPage(): ReactElement {
                     }}
                   />
                 </label>
-                <label className="text-[10px] text-muted-foreground">
+                <label className="text-xs text-muted-foreground">
                   Valor simulado (R$)
                   <input
                     className="field mt-2 font-mono"
@@ -140,7 +140,7 @@ export function PlanningPage(): ReactElement {
                   Beneficiários nomeados
                 </h2>
                 <span
-                  className={`font-mono text-[11px] ${total === 100 ? "text-success" : "text-gold"}`}
+                  className={`font-mono text-xs ${total === 100 ? "text-success" : "text-gold"}`}
                 >
                   {String(total)}% DE 100% DISTRIBUÍDO
                 </span>
@@ -192,7 +192,7 @@ export function PlanningPage(): ReactElement {
                   setHeirShare("");
                 }}
               >
-                <label className="text-[10px] text-muted-foreground">
+                <label className="text-xs text-muted-foreground">
                   Nome do beneficiário
                   <input
                     className="field mt-2"
@@ -204,7 +204,7 @@ export function PlanningPage(): ReactElement {
                     }}
                   />
                 </label>
-                <label className="text-[10px] text-muted-foreground">
+                <label className="text-xs text-muted-foreground">
                   Percentual (%)
                   <input
                     className="field mt-2 font-mono"
@@ -224,7 +224,7 @@ export function PlanningPage(): ReactElement {
                 </Button>
               </form>
               {!locked && total < 100 && (
-                <p className="mt-3 text-[10px] text-muted-foreground">
+                <p className="mt-3 text-xs text-muted-foreground">
                   Faltam {String(100 - total)}% para completar a distribuição.
                 </p>
               )}
@@ -267,7 +267,7 @@ export function PlanningPage(): ReactElement {
               Revogar / Alterar Disposição em Vida
             </Button>
           </section>
-          <p className="mt-4 text-[10px] leading-5 text-muted-foreground">
+          <p className="mt-4 text-xs leading-5 text-muted-foreground">
             Simulação sem validade de testamento ou escritura. Cada alteração é registrada na Trilha
             de Auditoria SHA-256 e vale apenas nesta sessão.
           </p>

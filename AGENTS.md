@@ -66,10 +66,11 @@ them unused.
 - Profiles and access control are a session-only simulation: every permission check goes through the pure helpers in `src/lib/access.ts` (role → permission grants), never inline role comparisons in components, so a new role or permission is one data change. Never present it as real authentication or real Gov.br.
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents, because non-notary profiles see only their own audit rows.
 - Living-holder planning rules (share totals, register, revoke) live in `src/lib/estate.ts`; plans are kept per profile in the root provider.
-- Reveal completed Lina answers progressively in the chat without changing Gateway calls; keep the timer in the dock so closing the dialog does not restart a reply.
+- Lina answers are revealed letter by letter client-side; the timer lives in the dock so closing the dialog does not restart a reply.
 - Balcão Express services, document templates and their legal force (Gov.br signature vs notarial) are data in `src/lib/express.ts`; issued seals live in the root provider and every issue goes through `issueExpress`, so each one gets an audit entry and a new service is one data change.
 - The simulated gov.br login is per-profile state in the root provider (`startGov`); the shared `GovButton` opens it everywhere, so the verified badge and the audit entry never diverge between screens.
 - Lina keeps her existing Gateway model and gets real-time data from the Responses `web_search` tool plus a server-side exchange-rate lookup gated by `needsLiveRates` in `src/lib/lina.ts`; a failed lookup yields an "unavailable" note, never a thrown error or an estimated rate.
 - Google sign-in (Lovable Cloud, via `lovable.auth.signInWithOAuth`) is the only real account: the single `onAuthStateChange` listener in the root provider maps it to a simulated profile built by `googleProfile` in `src/lib/access.ts`, so permissions still go through the same helpers; no app tables store user data, and cases, documents and gov.br stay simulated.
 
-- Custom-profile rules (full name, e-mail, optional photo) live in `draftReady`/`customProfile` in `src/lib/access.ts`; photos stay in session state, so no storage bucket.
+- Custom-profile rules live in `draftReady`/`customProfile` (`src/lib/access.ts`); photos stay in session state, no storage bucket.
+- Portal do Cartório shows only live web-search results (`src/lib/portal.server.ts`); never hard-code news or law changes.

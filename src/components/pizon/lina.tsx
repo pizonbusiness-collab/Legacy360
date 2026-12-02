@@ -159,7 +159,7 @@ export function LinaDock(): ReactElement {
             <img src={linaImage} alt="" width={36} height={36} className="lina-avatar" />
             <div>
               <p className="text-sm font-medium">Lina</p>
-              <p className="text-[10px] text-primary">Guia educativa · PizoN T-Scan</p>
+              <p className="text-xs text-primary">Guia educativa · PizoN T-Scan</p>
             </div>
             <Button
               className="ml-auto"
@@ -212,7 +212,7 @@ export function LinaDock(): ReactElement {
                   variant="outline"
                   size="sm"
                   disabled={generated.isPending || writing !== null}
-                  className="h-auto min-h-7 whitespace-normal px-2.5 py-1 text-left text-[10px]"
+                  className="h-auto min-h-7 whitespace-normal px-2.5 py-1 text-left text-xs"
                   onClick={() => {
                     sendQuestion(suggestion);
                   }}
@@ -248,7 +248,7 @@ export function LinaDock(): ReactElement {
                 <SendHorizontal />
               </Button>
             </form>
-            <p className="mt-3 text-[10px] leading-4 text-muted-foreground">
+            <p className="mt-3 text-xs leading-4 text-muted-foreground">
               Demonstração sem validade cartorial. As respostas são geradas por IA e podem conter
               erros. Não é aconselhamento jurídico ou financeiro e não substitui tabelião, advogado
               ou especialista oficial.
@@ -259,7 +259,7 @@ export function LinaDock(): ReactElement {
         <div className="lina-greeting" aria-hidden="true">
           <div className="lina-balloon">
             <p className="text-sm font-semibold text-foreground">Olá, eu sou a Lina! 👋</p>
-            <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+            <p className="mt-2 text-xs leading-5 text-muted-foreground">
               Sou a guia educativa da PizoN T-Scan. Posso explicar em linguagem simples o que
               significam os status do scanner, as regras de cada país ou o código SHA-256. Como
               posso ajudar? Pergunte o que quiser.

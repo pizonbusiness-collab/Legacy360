@@ -75,19 +75,19 @@ export function InstallAppButton(): ReactElement | null {
               <X />
             </Button>
           </div>
-          <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
             O celular exige sua confirmação para adicionar o app; não é possível instalar
             automaticamente. Quando disponível, “Baixe App” abre essa confirmação diretamente.
           </p>
-          <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
             <strong className="text-foreground">iPhone (Safari):</strong> toque em Compartilhar e
             depois em “Adicionar à Tela de Início”.
           </p>
-          <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
             <strong className="text-foreground">Android (Chrome):</strong> abra o menu ⋮ e toque em
             “Instalar app” ou “Adicionar à tela inicial”.
           </p>
-          <p className="mt-2 text-[10px] leading-4 text-muted-foreground">
+          <p className="mt-2 text-xs leading-4 text-muted-foreground">
             Funciona no endereço publicado do site. O app é a mesma demonstração, sem validade
             cartorial, e precisa de internet.
           </p>
@@ -96,7 +96,7 @@ export function InstallAppButton(): ReactElement | null {
       <Button
         variant="ghost"
         size="sm"
-        className="install-trigger h-7 gap-1.5 px-2.5 text-[10px]"
+        className="install-trigger h-7 gap-1.5 px-2.5 text-xs"
         aria-expanded={help}
         disabled={installing}
         onClick={() => {

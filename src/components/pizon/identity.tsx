@@ -80,7 +80,7 @@ function GoogleAccess(): ReactElement {
       <h3 className="text-sm font-medium">Conta com Google</h3>
       {account === null ? (
         <>
-          <p className="mt-2 text-[10px] leading-4 text-muted-foreground">
+          <p className="mt-2 text-xs leading-4 text-muted-foreground">
             Crie sua conta ou entre com o Google. Guardamos apenas seu nome e e-mail para
             identificar você; casos, documentos e resultados continuam fictícios.
           </p>
@@ -96,7 +96,7 @@ function GoogleAccess(): ReactElement {
             Continuar com Google
           </Button>
           {failed && (
-            <p role="alert" className="mt-2 text-[10px] leading-4 text-destructive">
+            <p role="alert" className="mt-2 text-xs leading-4 text-destructive">
               Não foi possível entrar com o Google. Tente novamente.
             </p>
           )}
@@ -107,10 +107,10 @@ function GoogleAccess(): ReactElement {
             <GoogleLogo />
             <span className="min-w-0 break-words">
               {account.name}
-              <span className="block text-[10px] text-muted-foreground">{account.email}</span>
+              <span className="block text-xs text-muted-foreground">{account.email}</span>
             </span>
           </p>
-          <label className="mt-3 block text-[10px] text-muted-foreground">
+          <label className="mt-3 block text-xs text-muted-foreground">
             Perfil desta conta
             <select
               className="field mt-2"
@@ -133,7 +133,7 @@ function GoogleAccess(): ReactElement {
             type="button"
             variant="outline"
             size="sm"
-            className="mt-3 h-9 text-[11px]"
+            className="mt-3 h-9 text-xs"
             onClick={state.signOutGoogle}
           >
             <LogOut />
@@ -198,7 +198,7 @@ export function IdentityDialog(): ReactElement {
               Criar Meu Perfil Personalizado
             </h3>
             <PhotoField key={formRound} value={photo} onChange={setPhoto} />
-            <label className="mt-4 block text-[10px] text-muted-foreground">
+            <label className="mt-4 block text-xs text-muted-foreground">
               Nome completo
               <input
                 className="field mt-2"
@@ -212,9 +212,9 @@ export function IdentityDialog(): ReactElement {
               />
             </label>
             {name !== "" && !isFullName(name) && (
-              <p className="mt-1 text-[10px] text-muted-foreground">Informe nome e sobrenome.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Informe nome e sobrenome.</p>
             )}
-            <label className="mt-3 block text-[10px] text-muted-foreground">
+            <label className="mt-3 block text-xs text-muted-foreground">
               Endereço de e-mail
               <input
                 className="field mt-2"
@@ -230,9 +230,9 @@ export function IdentityDialog(): ReactElement {
               />
             </label>
             {email !== "" && !isValidEmail(email) && (
-              <p className="mt-1 text-[10px] text-destructive">Digite um e-mail válido.</p>
+              <p className="mt-1 text-xs text-destructive">Digite um e-mail válido.</p>
             )}
-            <label className="mt-3 block text-[10px] text-muted-foreground">
+            <label className="mt-3 block text-xs text-muted-foreground">
               CPF / Passaporte
               <input
                 className="field mt-2 font-mono"
@@ -244,7 +244,7 @@ export function IdentityDialog(): ReactElement {
                 }}
               />
             </label>
-            <label className="mt-3 block text-[10px] text-muted-foreground">
+            <label className="mt-3 block text-xs text-muted-foreground">
               Escolha de perfil
               <select
                 className="field mt-2"
@@ -263,11 +263,11 @@ export function IdentityDialog(): ReactElement {
                 ))}
               </select>
             </label>
-            <p className="mt-2 text-[10px] leading-4 text-muted-foreground">{roleNotes[role]}</p>
+            <p className="mt-2 text-xs leading-4 text-muted-foreground">{roleNotes[role]}</p>
             <Button
               type="submit"
               variant="success"
-              className="mt-4 h-auto min-h-10 w-full whitespace-normal py-2 text-[11px]"
+              className="mt-4 h-auto min-h-10 w-full whitespace-normal py-2 text-xs"
               disabled={!ready || state.scanning}
             >
               <BadgeCheck />
@@ -299,11 +299,11 @@ export function IdentityDialog(): ReactElement {
                   <span className="min-w-0">
                     <span className="block text-xs">{item.quickLabel}</span>
                     {item.email !== undefined && (
-                      <span className="mt-0.5 block break-all text-[10px] text-muted-foreground">
+                      <span className="mt-0.5 block break-all text-xs text-muted-foreground">
                         {item.email}
                       </span>
                     )}
-                    <span className="mt-1 block text-[10px] text-muted-foreground">
+                    <span className="mt-1 block text-xs text-muted-foreground">
                       {roleNotes[item.role]}
                     </span>
                   </span>
@@ -312,7 +312,7 @@ export function IdentityDialog(): ReactElement {
             </div>
           </div>
         </div>
-        <p className="text-[10px] leading-4 text-muted-foreground">
+        <p className="text-xs leading-4 text-muted-foreground">
           Cada troca de perfil, criação de usuário e acesso bloqueado gera um registro com hash
           SHA-256 na Trilha de Auditoria. Perfis de demonstração valem apenas nesta sessão; a conta
           Google continua conectada até você sair.
