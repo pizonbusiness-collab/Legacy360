@@ -17,3 +17,4 @@
 - [x] Emolumentos simulados (R$ 49,90 / R$ 14,90 / 1,5%), pagamento PIX / Cartão simulado e isenção por hipossuficiência no Balcão Express e antes do dossiê.
 - [x] Recibo simulado (valor pago ou isenção) no certificado baixado e na tela.
 - [x] Recibo simulado em cada documento emitido no Balcão Express.
+- [x] Baixar o recibo do Dossiê Jurídico com os mesmos dados financeiros e auditoria única do Balcão Express.

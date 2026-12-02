@@ -15,7 +15,8 @@ import {
   UserCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { can, canViewCase } from "@/lib/access";
+import { can, canViewCase, maskDocument } from "@/lib/access";
+import { RECEIPT_BUTTON } from "@/lib/receipt";
 import { calculateRedemption, getOpinion, money, sha256 } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { EmptyDossier, PageHeading } from "./shell";
@@ -71,6 +72,7 @@ export function ValidationPage(): ReactElement {
     setFeedback("");
     try {
       const id = `PZN-${crypto.randomUUID()}`;
+      const paper = state.receipt(dossierScope(state.selected.id));
       const text = [
         "PizoN T-Scan — CERTIFICADO NOTARIAL DIGITAL SIMULADO",
         "AMBIENTE DE SIMULAÇÃO HACKLAB GLINA 2026 — SEM VALIDADE LEGAL",
@@ -90,11 +92,29 @@ export function ValidationPage(): ReactElement {
         `Valor líquido simulado (dinheiro): ${money(financial.net)}`,
         "Nenhuma operação ou transferência real foi realizada.",
         "",
-        ...receiptLines(state.receipt(dossierScope(state.selected.id)), NOTARIAL_FEE),
+        ...receiptLines(paper, NOTARIAL_FEE),
       ].join("\n");
       const hash = await sha256(text);
-      await state.log(`Certificado ${id} · ${choice} · SHA-256 ${hash}`);
-      state.setCertificate({ id, text, hash });
+      const event = await state.log(`Certificado ${id} · ${choice} · SHA-256 ${hash}`);
+      state.setCertificate({
+        id,
+        text,
+        hash,
+        receipt: paper === null ? null : {
+          service: "dossier",
+          title: "Varredura e Emissão Notarial · Dossiê Jurídico",
+          id: event.payload.id,
+          seal: id,
+          hash,
+          issuedAt: event.payload.timestamp,
+          requester: state.profile.name,
+          requesterDocument: maskDocument(state.profile.document),
+          auditHash: event.hash,
+          price: NOTARIAL_FEE,
+          settled: paper.kind,
+          proof: paper.proof,
+        },
+      });
     } catch {
       setFeedback("Não foi possível gerar o certificado. Tente novamente.");
     } finally {
@@ -707,6 +727,21 @@ export function ValidationPage(): ReactElement {
                           </li>
                         ))}
                     </ul>
+                    {state.certificate.receipt !== null && (
+                      <Button
+                        variant="success"
+                        className="mt-4 min-h-11 w-full font-semibold sm:w-auto"
+                        onClick={() => {
+                          const record = state.certificate?.receipt;
+                          if (record !== null && record !== undefined) {
+                            state.downloadReceipt(record);
+                          }
+                        }}
+                      >
+                        <Download />
+                        {RECEIPT_BUTTON}
+                      </Button>
+                    )}
                     <p className="mt-4 text-xs text-muted-foreground">
                       Sem validade jurídica. Nenhuma transferência real foi efetuada.
                     </p>

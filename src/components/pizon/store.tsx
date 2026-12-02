@@ -35,6 +35,7 @@ import {
 import type { Receipt, Settlement } from "@/lib/billing";
 import { downloadText } from "@/lib/download";
 import { firstDownload, receiptEvent, receiptFileName, receiptHtml } from "@/lib/receipt";
+import type { ReceiptDocument } from "@/lib/receipt";
 import type { ExpressDraft, ExpressRecord } from "@/lib/express";
 import { emptyPlan } from "@/lib/estate";
 import type { EstatePlan } from "@/lib/estate";
@@ -43,6 +44,7 @@ interface Certificate {
   id: string;
   hash: string;
   text: string;
+  receipt: ReceiptDocument | null;
 }
 interface PizonState {
   selected: FamilyCase;
@@ -79,7 +81,7 @@ interface PizonState {
   setGovOpen: (value: boolean) => void;
   startGov: () => void;
   issueExpress: (draft: ExpressDraft) => Promise<ExpressRecord>;
-  downloadReceipt: (record: ExpressRecord) => void;
+  downloadReceipt: (record: ReceiptDocument) => void;
   setIdentityOpen: (value: boolean) => void;
   switchProfile: (next: Profile) => void;
   createProfile: (draft: ProfileDraft) => void;
@@ -505,13 +507,13 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     return record;
   }
 
-  function downloadReceipt(record: ExpressRecord): void {
+  function downloadReceipt(record: ReceiptDocument): void {
     downloadText(receiptHtml(record), receiptFileName(record), "text/html;charset=utf-8");
     if (!firstDownload(receiptDownloads.current, record.id)) {
       return;
     }
     receiptDownloads.current = [...receiptDownloads.current, record.id];
-    void log(receiptEvent(record), EXPRESS_RULE);
+    void log(receiptEvent(record), record.service === "dossier" ? BILLING_RULE : EXPRESS_RULE);
   }
 
   function savePlan(next: EstatePlan, action: string): void {

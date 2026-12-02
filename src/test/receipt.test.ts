@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ExpressRecord } from "@/lib/express";
+import type { ReceiptDocument } from "@/lib/receipt";
 import {
   RECEIPT_FOOTER,
   firstDownload,
@@ -33,12 +34,32 @@ const exempt: ExpressRecord = {
   settled: "exempt",
   proof: "Comprovante CadÚnico Fictício",
 };
+const dossier: ReceiptDocument = {
+  ...paid,
+  service: "dossier",
+  title: "Varredura e Emissão Notarial · Dossiê Jurídico",
+  price: 49.9,
+};
 
 function plain(value: string): string {
   return value.replaceAll("\u00A0", " ");
 }
 
 describe("recibo simulado do Balcão Express", () => {
+  it("mantém R$ 49,90 no recibo pago do Dossiê Jurídico", () => {
+    expect(plain(receiptAmount(dossier))).toBe("R$ 49,90 · PAGAMENTO SIMULADO APROVADO");
+  });
+
+  it("mantém a isenção integral no recibo do Dossiê Jurídico", () => {
+    expect(receiptAmount({ ...dossier, settled: "exempt" })).toBe(
+      "R$ 0,00 · ISENÇÃO INTEGRAL CONCEDIDA",
+    );
+  });
+
+  it("não registra novamente o download do mesmo Dossiê Jurídico", () => {
+    expect(firstDownload([], dossier.id)).toBe(true);
+    expect(firstDownload([dossier.id], dossier.id)).toBe(false);
+  });
   it("nomeia o arquivo com o registro da auditoria", () => {
     expect(receiptFileName(paid)).toBe("recibo-pizon-tscan-EVT-00007.html");
   });

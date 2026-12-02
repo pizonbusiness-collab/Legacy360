@@ -75,4 +75,4 @@ them unused.
 - Custom-profile rules: `draftReady`/`customProfile` (`src/lib/access.ts`); photos stay in session state.
 - Portal do Cartório shows only live web-search results (`src/lib/portal.server.ts`); never hard-code news.
 - Simulated fees and waiver rules live in `src/lib/billing.ts`; state goes through the root provider and the shared `Checkout`, so every charge or waiver is audited. Never add a real payment provider.
-- Express receipts: pure `receiptHtml` (`src/lib/receipt.ts`), downloaded only via the provider's `downloadReceipt`: first download audited once.
+- Express/dossier receipts share `ReceiptDocument` and `receiptHtml`; freeze data at issue and use provider `downloadReceipt` to audit once.

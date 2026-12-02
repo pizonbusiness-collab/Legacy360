@@ -12,6 +12,21 @@ export const RECEIPT_WAIVER_SEAL = `${WAIVER_BADGE} (Declaração de Hipossufici
 export const RECEIPT_FOOTER =
   "COMPROVANTE DE SIMULAÇÃO (HACKLAB GLINA 2026) — Documento gerado em ambiente de testes com dados fictícios. Sem validade jurídica ou cartorial real.";
 
+export type ReceiptDocument = Pick<
+  ExpressRecord,
+  | "id"
+  | "title"
+  | "hash"
+  | "seal"
+  | "issuedAt"
+  | "requester"
+  | "requesterDocument"
+  | "auditHash"
+  | "price"
+  | "settled"
+  | "proof"
+> & { service: string };
+
 export function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -21,22 +36,22 @@ export function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
-export function receiptProtocol(record: ExpressRecord): string {
+export function receiptProtocol(record: ReceiptDocument): string {
   return `PZN-REC-${record.auditHash.slice(0, 12).toUpperCase()}`;
 }
 
-export function receiptFileName(record: ExpressRecord): string {
+export function receiptFileName(record: ReceiptDocument): string {
   return `recibo-pizon-tscan-${record.id}.html`;
 }
 
-export function receiptAmount(record: ExpressRecord): string {
+export function receiptAmount(record: ReceiptDocument): string {
   if (record.settled === "exempt") {
     return RECEIPT_WAIVED;
   }
   return `${money(record.price)} · ${PAID_BADGE}`;
 }
 
-export function receiptEvent(record: ExpressRecord): string {
+export function receiptEvent(record: ReceiptDocument): string {
   return `${RECEIPT_EVENT} · recibo simulado ${receiptProtocol(record)} do documento ${record.id} baixado · sem nova cobrança`;
 }
 
@@ -48,8 +63,11 @@ function row(label: string, value: string): string {
   return `<div class="row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`;
 }
 
-export function receiptHtml(record: ExpressRecord): string {
+export function receiptHtml(record: ReceiptDocument): string {
   const service = expressServices.find((item) => item.id === record.service);
+  const subtitle = record.service === "dossier"
+    ? "Dossiê Jurídico · Cartório Digital Sucessório"
+    : RECEIPT_SUBTITLE;
   const exempt = record.settled === "exempt";
   const waiver = exempt
     ? `<p class="seal">${escapeHtml(RECEIPT_WAIVER_SEAL)}</p>${row("Comprovante anexado", record.proof)}`
@@ -88,12 +106,12 @@ button{margin-top:20px;width:100%;min-height:44px;border:0;border-radius:8px;bac
 <main>
 <header>
 <h1>${escapeHtml(RECEIPT_SYSTEM)}</h1>
-<p class="sub">${escapeHtml(RECEIPT_SUBTITLE)}</p>
+<p class="sub">${escapeHtml(subtitle)}</p>
 <p class="protocol">Protocolo: ${escapeHtml(receiptProtocol(record))}</p>
 </header>
 <h2>Dados do ato notarial</h2>
 <dl>
-${row("Serviço realizado", service?.title ?? record.service)}
+${row("Serviço realizado", service?.title ?? record.title)}
 ${row("Título do documento", record.title)}
 ${row("Requerente", record.requester)}
 ${row("Documento fictício", record.requesterDocument)}
