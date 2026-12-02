@@ -136,7 +136,7 @@ export function ExpressPage(): ReactElement {
   }
 
   return (
-    <main className="page-content dock-clearance">
+    <main className="page-content dock-clearance" data-lina-tip="express">
       <PageHeading
         eyebrow="SERVIÇOS CARTORIAIS SIMPLES / SEM BUROCRACIA"
         title="Balcão Express"

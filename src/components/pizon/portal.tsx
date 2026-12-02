@@ -69,7 +69,7 @@ export function PortalPage(): ReactElement {
   }
 
   return (
-    <main className="page-content dock-clearance">
+    <main className="page-content dock-clearance" data-lina-tip="portal">
       <PageHeading
         eyebrow="INFORMAÇÃO AO CIDADÃO"
         title="Portal do Cartório"

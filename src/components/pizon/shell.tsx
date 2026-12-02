@@ -40,7 +40,7 @@ const planningLink = {
   to: "/planejamento",
   label: "Planejamento em Vida",
   icon: HandCoins,
-  tip: undefined,
+  tip: "planning",
 };
 
 const legalNotices = [

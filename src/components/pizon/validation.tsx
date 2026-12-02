@@ -142,7 +142,7 @@ export function ValidationPage(): ReactElement {
   }
 
   return (
-    <main className="page-content dock-clearance">
+    <main className="page-content dock-clearance" data-lina-tip="validation">
       <PageHeading
         eyebrow="PROTOCOLO NOTARIAL / FLUXO SUCESSÓRIO"
         title="Validação & Reivindicação"

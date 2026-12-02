@@ -29,6 +29,7 @@ describe("Lina hover tips", () => {
 
   it("ignores unknown tip names", () => {
     expect(parseTipId("fees")).toBe("fees");
+    expect(parseTipId("planning")).toBe("planning");
     expect(parseTipId("other")).toBeNull();
   });
 

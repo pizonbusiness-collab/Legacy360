@@ -37,7 +37,7 @@ export function PlanningPage(): ReactElement {
   const heirReady = heirName.trim().length >= 2 && canAddBeneficiary(plan, share);
 
   return (
-    <main className="page-content dock-clearance">
+    <main className="page-content dock-clearance" data-lina-tip="planning">
       <PageHeading
         eyebrow="PLANEJAMENTO SUCESSÓRIO / DISPOSIÇÃO EM VIDA"
         title="Planejamento em Vida"
