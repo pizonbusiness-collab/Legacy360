@@ -26,7 +26,7 @@ import { IdentityDialog } from "./identity";
 import { GOV_BADGE, GovButton, GovDialog } from "./govbr";
 import { InstallAppButton } from "./install";
 import { LinaDock } from "./lina";
-import { BoletimTicker } from "./boletim";
+import { BoletimSection, BoletimTicker } from "./boletim";
 import { LinaSmartTooltip } from "./lina-tips";
 import logoPizon from "@/assets/logo-pizon-tscan.png.asset.json";
 
@@ -250,6 +250,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           </div>
         </header>
         {children}
+        <BoletimSection />
         <BoletimTicker />
         <footer className="legal-footer" data-lina-tip="legal">
           <div className="mb-2 flex items-center gap-2 text-gold">

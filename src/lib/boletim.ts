@@ -3,7 +3,8 @@ import { z } from "zod";
 // Boletim Oficial & Gazeta Cartorial: feeds, relevance, themes and the curated reserve are
 // data here, so a new source or reserve item is one entry.
 
-export const BOLETIM_TITLE = "Boletim Oficial & Gazeta Cartorial (Atualização Horária)";
+export const BOLETIM_TITLE = "Gazeta Cartorial & Boletim Jurídico";
+export const BOLETIM_BADGE = "ATUALIZAÇÃO HORÁRIA · FONTES OFICIAIS";
 export const CARD_COUNT = 4;
 export const EDITION_LIMIT = 8;
 const PER_SOURCE = 2;

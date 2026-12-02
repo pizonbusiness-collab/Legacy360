@@ -8,7 +8,6 @@ import { askPortal } from "@/lib/portal.functions";
 import { PORTAL_NOTE, notaryOffices, portalBlocks, portalTopics } from "@/lib/portal";
 import { deletePortalSearch, listPortalSearches, savePortalSearch, savedAt } from "@/lib/history";
 import type { PortalRow } from "@/lib/history";
-import { BoletimSection } from "./boletim";
 import { PageHeading } from "./shell";
 import { usePizon } from "./store";
 
@@ -259,7 +258,6 @@ export function PortalPage(): ReactElement {
         </div>
       </section>
 
-      <BoletimSection />
     </main>
   );
 }

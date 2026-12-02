@@ -989,9 +989,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid color-mix(in oklab, var(--primary) 45%, transparent);
-  background: color-mix(in oklab, var(--primary) 8%, transparent);
-  color: var(--primary);
+  border: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
+  background: color-mix(in oklab, var(--gold) 8%, transparent);
+  color: var(--gold);
   border-radius: 6px;
   padding: 6px 10px;
   font-size: 12px;
@@ -999,9 +999,15 @@
   letter-spacing: 0.06em;
   line-height: 1.5;
 }
+.gazette-section {
+  width: 100%;
+  max-width: 1510px;
+  margin: 0 auto;
+  padding: 16px 32px 96px;
+}
 .boletim-tag {
-  border: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
-  color: var(--gold);
+  border: 1px solid color-mix(in oklab, var(--primary) 45%, transparent);
+  color: var(--primary);
   border-radius: 4px;
   padding: 2px 8px;
   font-weight: 600;
@@ -1032,6 +1038,7 @@
 }
 .gazette-window[data-playing="false"] {
   overflow-x: auto;
+  scrollbar-width: none;
 }
 .gazette-track {
   display: flex;
@@ -1048,7 +1055,7 @@
   text-underline-offset: 3px;
 }
 .gazette-window[data-playing="true"] .gazette-track {
-  animation: gazette-scroll 70s linear infinite;
+  animation: gazette-scroll 150s linear infinite;
 }
 .gazette-window[data-playing="true"]:hover .gazette-track,
 .gazette-window[data-playing="true"]:focus-within .gazette-track {
@@ -1074,6 +1081,9 @@
   }
 }
 @media (max-width: 640px) {
+  .gazette-section {
+    padding: 16px 16px 96px;
+  }
   .gazette-ticker {
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 8px 16px;
