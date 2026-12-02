@@ -62,7 +62,7 @@ them unused.
 - Generate AI Gateway model types with `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway`: that folder is lint-exempt.
 - Installability is manifest-only; no service worker unless the user asks for offline use (cached shells break previews).
 - Installation icons use CDN asset pointers (manifest, Apple head link); the favicon stays in public, avoiding stale icon URLs.
-- Derive lineage profiles from the active case and generation; mark ancestors beyond the known chain as unavailable, never inventing relationships or shares.
+- Derive lineage profiles from the active case; mark ancestors beyond the known chain as unavailable, never inventing relationships or shares.
 - Profiles and access control are a session-only simulation: every permission check goes through the pure helpers in `src/lib/access.ts` (role → permission grants), never inline role comparisons in components, so a new role or permission is one data change. Never present it as real authentication or real Gov.br.
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents, because non-notary profiles see only their own audit rows.
 - Living-holder planning rules: `src/lib/estate.ts`; plans are per profile in the root provider.
