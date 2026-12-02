@@ -587,27 +587,41 @@
   padding-bottom: 104px;
 }
 .lina-dialog {
-  width: 380px;
+  display: flex;
+  flex-direction: column;
+  width: 440px;
   max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 100px);
+  overflow: hidden;
   margin-bottom: 12px;
   animation: lina-rise 0.25s ease-out;
+}
+.lina-dialog-expanded {
+  width: 760px;
+}
+.lina-dialog > :not(.lina-messages) {
+  flex-shrink: 0;
 }
 .lina-messages {
   display: flex;
   flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
   gap: 8px;
-  max-height: min(320px, 40vh);
   overflow-y: auto;
+  overflow-anchor: none;
   padding: 14px;
 }
 .lina-message {
-  max-width: 88%;
+  max-width: 100%;
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
   align-self: flex-start;
   border: 1px solid var(--border);
   border-radius: 10px 10px 10px 2px;
   background: var(--background);
   padding: 9px 11px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--muted-foreground);
   white-space: pre-line;

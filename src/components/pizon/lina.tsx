@@ -114,10 +114,10 @@ export function LinaDock(): ReactElement {
       : "Seu certificado de demonstração está pronto. O código e o hash permitem conferir se o documento mudou. Ele não realiza uma transferência real.";
 
   useEffect(() => {
-    if (open) {
+    if (open && generated.isPending) {
       endRef.current?.scrollIntoView({ block: "nearest" });
     }
-  }, [open, messages.length, generated.isPending]);
+  }, [open, generated.isPending]);
 
   useEffect(() => {
     let timer: number | undefined;
@@ -127,13 +127,6 @@ export function LinaDock(): ReactElement {
       timer = window.setInterval(() => {
         count += 1;
         setVisibleLetters(count);
-        const container = endRef.current?.parentElement;
-        if (container !== null && container !== undefined) {
-          const remaining = container.scrollHeight - container.scrollTop - container.clientHeight;
-          if (remaining < 80) {
-            container.scrollTop = container.scrollHeight;
-          }
-        }
         if (count >= letters.length) {
           window.clearInterval(timer);
           setMessages((current) => [
@@ -154,7 +147,11 @@ export function LinaDock(): ReactElement {
   return (
     <div className="lina-dock">
       {open ? (
-        <div className="lina-dialog panel" role="dialog" aria-label="Conversa com a Lina">
+        <div
+          className={`lina-dialog panel ${messages.length > 0 ? "lina-dialog-expanded" : ""}`}
+          role="dialog"
+          aria-label="Conversa com a Lina"
+        >
           <div className="flex items-center gap-3 border-b border-border p-4">
             <img src={linaImage} alt="" width={36} height={36} className="lina-avatar" />
             <div>
@@ -178,12 +175,28 @@ export function LinaDock(): ReactElement {
             IA Generativa Educativa · Pode conter imprecisões
           </p>
           <div className="lina-messages" aria-live="polite">
-            <p className="lina-message">
-              Olá, eu sou a Lina! 👋 Escreva sua dúvida ou escolha uma das perguntas abaixo e eu
-              explico em linguagem simples.
-            </p>
-            <p className="lina-message">{context}</p>
-            {messages.map((message) => (
+            {messages.length === 0 ? (
+              <>
+                <p className="lina-message">
+                  Olá, eu sou a Lina! 👋 Escreva sua dúvida ou escolha uma das perguntas abaixo e eu
+                  explico em linguagem simples.
+                </p>
+                <p className="lina-message">{context}</p>
+              </>
+            ) : null}
+            {messages.length > (writing !== null || generated.isPending ? 1 : 2) ? (
+              <details className="text-xs text-muted-foreground">
+                <summary className="cursor-pointer py-2">Conversa anterior</summary>
+                {messages
+                  .slice(0, writing !== null || generated.isPending ? -1 : -2)
+                  .map((message) => (
+                    <p key={message.id} className="lina-message my-2">
+                      {message.text}
+                    </p>
+                  ))}
+              </details>
+            ) : null}
+            {messages.slice(writing !== null || generated.isPending ? -1 : -2).map((message) => (
               <p
                 key={message.id}
                 className={`lina-message ${message.from === "user" ? "from-user" : ""}`}
@@ -204,23 +217,28 @@ export function LinaDock(): ReactElement {
             <div ref={endRef} />
           </div>
           <div className="border-t border-border p-3">
-            <p className="eyebrow mb-2">SUGESTÕES DE PERGUNTAS</p>
-            <div className="flex flex-wrap gap-1.5">
-              {suggestions.map((suggestion) => (
-                <Button
-                  key={suggestion}
-                  variant="outline"
-                  size="sm"
-                  disabled={generated.isPending || writing !== null}
-                  className="h-auto min-h-7 whitespace-normal px-2.5 py-1 text-left text-xs"
-                  onClick={() => {
-                    sendQuestion(suggestion);
-                  }}
-                >
-                  {suggestion}
-                </Button>
-              ))}
-            </div>
+            <details
+              key={messages.length === 0 ? "initial" : "conversation"}
+              open={messages.length === 0}
+            >
+              <summary className="eyebrow mb-2 cursor-pointer">SUGESTÕES DE PERGUNTAS</summary>
+              <div className="flex flex-wrap gap-1.5">
+                {suggestions.map((suggestion) => (
+                  <Button
+                    key={suggestion}
+                    variant="outline"
+                    size="sm"
+                    disabled={generated.isPending || writing !== null}
+                    className="h-auto min-h-7 whitespace-normal px-2.5 py-1 text-left text-xs"
+                    onClick={() => {
+                      sendQuestion(suggestion);
+                    }}
+                  >
+                    {suggestion}
+                  </Button>
+                ))}
+              </div>
+            </details>
             <form
               className="mt-3 flex gap-2"
               onSubmit={(event) => {
@@ -249,9 +267,7 @@ export function LinaDock(): ReactElement {
               </Button>
             </form>
             <p className="mt-3 text-xs leading-4 text-muted-foreground">
-              Demonstração sem validade cartorial. As respostas são geradas por IA e podem conter
-              erros. Não é aconselhamento jurídico ou financeiro e não substitui tabelião, advogado
-              ou especialista oficial.
+              Demonstração sem validade cartorial.
             </p>
           </div>
         </div>
