@@ -5,10 +5,13 @@ import {
   can,
   canTrackDocument,
   canViewCase,
+  customProfile,
+  draftReady,
+  isPhotoLink,
   demoProfiles,
   visibleEvents,
 } from "@/lib/access";
-import type { Profile } from "@/lib/access";
+import type { Profile, ProfileDraft } from "@/lib/access";
 import {
   allocatedShare,
   canAddBeneficiary,
@@ -126,5 +129,37 @@ describe("Disposição em vida", () => {
     const revoked = revokePlan(active);
     expect(revoked.status).toBe("revoked");
     expect(registerPlan(revoked).version).toBe(2);
+  });
+});
+
+describe("criação de conta com e-mail, nome completo e foto", () => {
+  const draft: ProfileDraft = {
+    name: "Marina Costa",
+    email: "Marina@Exemplo.com",
+    document: "123.456.789-00",
+    role: "heir",
+    photo: "",
+  };
+
+  it("exige nome completo e e-mail válido", () => {
+    expect(draftReady(draft)).toBe(true);
+    expect(draftReady({ ...draft, name: "Marina" })).toBe(false);
+    expect(draftReady({ ...draft, email: "marina@exemplo" })).toBe(false);
+  });
+
+  it("guarda o e-mail e trata a foto como opcional", () => {
+    expect(customProfile(draft, "custom-1")).not.toHaveProperty("photo");
+    const withPhoto = customProfile(
+      { ...draft, photo: "https://exemplo.com/foto.jpg" },
+      "custom-2",
+    );
+    expect(withPhoto.email).toBe("marina@exemplo.com");
+    expect(withPhoto.photo).toBe("https://exemplo.com/foto.jpg");
+  });
+
+  it("aceita como link da foto apenas endereços http(s)", () => {
+    expect(isPhotoLink("https://exemplo.com/foto.jpg")).toBe(true);
+    expect(isPhotoLink("javascript:alert(1)")).toBe(false);
+    expect(isPhotoLink("foto.jpg")).toBe(false);
   });
 });

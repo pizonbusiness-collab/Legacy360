@@ -9,9 +9,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { demoProfiles, roleLabels, roles } from "@/lib/access";
+import {
+  demoProfiles,
+  draftReady,
+  isFullName,
+  isValidEmail,
+  roleLabels,
+  roles,
+} from "@/lib/access";
 import type { Profile, Role } from "@/lib/access";
 import { lovable } from "@/integrations/lovable";
+import { PhotoField, ProfilePhoto } from "./photo-field";
 import { usePizon } from "./store";
 
 const roleNotes: Record<Role, string> = {
@@ -142,7 +150,11 @@ export function IdentityDialog(): ReactElement {
   const [name, setName] = useState("");
   const [document, setDocument] = useState("");
   const [role, setRole] = useState<Role>("heir");
-  const ready = name.trim().length >= 2 && document.trim().length >= 3;
+  const [email, setEmail] = useState("");
+  const [photo, setPhoto] = useState("");
+  const [formRound, setFormRound] = useState(0);
+  const draft = { name, email, document, role, photo };
+  const ready = draftReady(draft);
 
   function enter(next: Profile): void {
     state.switchProfile(next);
@@ -172,8 +184,11 @@ export function IdentityDialog(): ReactElement {
               if (!ready || state.scanning) {
                 return;
               }
-              state.createProfile({ name, document, role });
+              state.createProfile(draft);
               setName("");
+              setEmail("");
+              setPhoto("");
+              setFormRound(formRound + 1);
               setDocument("");
               state.setIdentityOpen(false);
             }}
@@ -182,18 +197,41 @@ export function IdentityDialog(): ReactElement {
               <UserRound size={16} className="text-primary" />
               Criar Meu Perfil Personalizado
             </h3>
+            <PhotoField key={formRound} value={photo} onChange={setPhoto} />
             <label className="mt-4 block text-[10px] text-muted-foreground">
-              Nome
+              Nome completo
               <input
                 className="field mt-2"
                 value={name}
                 maxLength={80}
-                placeholder="Nome fictício"
+                autoComplete="name"
+                placeholder="Nome e sobrenome"
                 onChange={(event) => {
                   setName(event.target.value);
                 }}
               />
             </label>
+            {name !== "" && !isFullName(name) && (
+              <p className="mt-1 text-[10px] text-muted-foreground">Informe nome e sobrenome.</p>
+            )}
+            <label className="mt-3 block text-[10px] text-muted-foreground">
+              Endereço de e-mail
+              <input
+                className="field mt-2"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                value={email}
+                maxLength={120}
+                placeholder="voce@exemplo.com"
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                }}
+              />
+            </label>
+            {email !== "" && !isValidEmail(email) && (
+              <p className="mt-1 text-[10px] text-destructive">Digite um e-mail válido.</p>
+            )}
             <label className="mt-3 block text-[10px] text-muted-foreground">
               CPF / Passaporte
               <input
@@ -253,9 +291,18 @@ export function IdentityDialog(): ReactElement {
                     enter(item);
                   }}
                 >
-                  <UsersRound className="shrink-0 text-primary" />
+                  {item.photo === undefined ? (
+                    <UsersRound className="shrink-0 text-primary" />
+                  ) : (
+                    <ProfilePhoto src={item.photo} className="size-8" />
+                  )}
                   <span className="min-w-0">
                     <span className="block text-xs">{item.quickLabel}</span>
+                    {item.email !== undefined && (
+                      <span className="mt-0.5 block break-all text-[10px] text-muted-foreground">
+                        {item.email}
+                      </span>
+                    )}
                     <span className="mt-1 block text-[10px] text-muted-foreground">
                       {roleNotes[item.role]}
                     </span>

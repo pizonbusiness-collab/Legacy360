@@ -10,12 +10,16 @@ export interface Profile {
   document: string;
   role: Role;
   quickLabel: string;
+  email?: string;
+  photo?: string;
 }
 
 export interface ProfileDraft {
   name: string;
+  email: string;
   document: string;
   role: Role;
+  photo: string;
 }
 
 export const roles: Array<Role> = ["heir", "holder", "notary"];
@@ -133,4 +137,47 @@ export function googleProfile(account: GoogleAccount, role: Role): Profile {
 
 export function parseRole(value: string | null): Role {
   return roles.find((item) => item === value) ?? "heir";
+}
+
+export function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/u.test(value.trim());
+}
+
+export function isFullName(value: string): boolean {
+  const parts = value.trim().split(/\s+/u);
+  return parts.length >= 2 && parts.every((part) => part.length >= 2);
+}
+
+export function isPhotoLink(value: string): boolean {
+  const link = value.trim();
+  if (!URL.canParse(link)) {
+    return false;
+  }
+  const { protocol } = new URL(link);
+  return protocol === "https:" || protocol === "http:";
+}
+
+export function draftReady(draft: ProfileDraft): boolean {
+  return isFullName(draft.name) && isValidEmail(draft.email) && draft.document.trim().length >= 3;
+}
+
+export function maskEmail(value: string): string {
+  const [user = "", domain = ""] = value.trim().split("@");
+  return `${user.slice(0, 1)}•••@${domain}`;
+}
+
+export function customProfile(draft: ProfileDraft, id: string): Profile {
+  const name = draft.name.trim();
+  const created: Profile = {
+    id,
+    name,
+    document: draft.document.trim(),
+    role: draft.role,
+    quickLabel: `${name} (${roleLabels[draft.role]})`,
+    email: draft.email.trim().toLowerCase(),
+  };
+  if (draft.photo !== "") {
+    created.photo = draft.photo;
+  }
+  return created;
 }

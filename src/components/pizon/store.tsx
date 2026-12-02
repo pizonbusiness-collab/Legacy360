@@ -8,10 +8,12 @@ import {
   LGPD_RULE,
   actorLabel,
   canTrackDocument,
+  customProfile,
   demoProfiles,
   googleProfile,
   isGoogleProfile,
   maskDocument,
+  maskEmail,
   normalizeDocument,
   parseRole,
   roleLabels,
@@ -355,17 +357,11 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   }
 
   function createProfile(draft: ProfileDraft): void {
-    const created: Profile = {
-      id: `custom-${String(customProfiles.length + 1)}`,
-      name: draft.name.trim(),
-      document: draft.document.trim(),
-      role: draft.role,
-      quickLabel: `${draft.name.trim()} (${roleLabels[draft.role]})`,
-    };
+    const created = customProfile(draft, `custom-${String(customProfiles.length + 1)}`);
     setCustomProfiles((current) => [...current, created]);
     setVerifiedIds((current) => [...current, created.id]);
     void append(
-      `Novo usuário criado: ${created.name} · ${roleLabels[created.role]} · documento ${maskDocument(created.document)} · Gov.br simulado (nível Ouro)`,
+      `Novo usuário criado: ${created.name} · ${roleLabels[created.role]} · e-mail ${maskEmail(draft.email)} · documento ${maskDocument(created.document)} · Gov.br simulado (nível Ouro)`,
       ACCESS_RULE,
       actorLabel(created),
     );

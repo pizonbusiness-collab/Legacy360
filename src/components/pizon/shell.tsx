@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { can, roleLabels } from "@/lib/access";
+import { ProfilePhoto } from "./photo-field";
 import { usePizon } from "./store";
 import { IdentityDialog } from "./identity";
 import { GOV_BADGE, GovButton, GovDialog } from "./govbr";
@@ -119,9 +120,13 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
               state.setIdentityOpen(true);
             }}
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-md bg-secondary text-xs text-primary">
-              {initials}
-            </span>
+            {state.profile.photo === undefined ? (
+              <span className="grid size-9 shrink-0 place-items-center rounded-md bg-secondary text-xs text-primary">
+                {initials}
+              </span>
+            ) : (
+              <ProfilePhoto src={state.profile.photo} className="size-9" />
+            )}
             <span className="min-w-0">
               <span className="block truncate text-xs">{state.profile.name}</span>
               <span className="mt-1 block text-[10px] text-muted-foreground">
