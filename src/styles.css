@@ -927,3 +927,15 @@
   line-height: 1.5;
   color: var(--destructive);
 }
+.google-button {
+  background: #131314;
+  border: 1px solid #8e918f;
+  color: #e3e3e3;
+  font-family: "Google Sans", var(--font-sans, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.google-button:hover {
+  background: #1e1f20;
+}

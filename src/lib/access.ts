@@ -107,3 +107,30 @@ export function visibleEvents(profile: Profile, ledger: Array<LedgerEvent>): Arr
   const actor = actorLabel(profile);
   return ledger.filter((event) => event.payload.actor === actor);
 }
+
+export interface GoogleAccount {
+  id: string;
+  name: string;
+  email: string;
+}
+
+const GOOGLE_PREFIX = "google-";
+
+export function isGoogleProfile(profile: Profile): boolean {
+  return profile.id.startsWith(GOOGLE_PREFIX);
+}
+
+export function googleProfile(account: GoogleAccount, role: Role): Profile {
+  const code = account.id.replaceAll("-", "").slice(0, 8).toUpperCase();
+  return {
+    id: `${GOOGLE_PREFIX}${account.id}`,
+    name: account.name,
+    document: `GOOGLE-${code}`,
+    role,
+    quickLabel: `${account.name} (Conta Google)`,
+  };
+}
+
+export function parseRole(value: string | null): Role {
+  return roles.find((item) => item === value) ?? "heir";
+}

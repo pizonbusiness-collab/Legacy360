@@ -39,9 +39,7 @@ function ServiceCard({ id, children }: { id: ServiceId; children: ReactNode }): 
   const Icon = icons[id];
   return (
     <section className="panel flex flex-col p-5">
-      <span
-        className={`technical-pill self-start ${service?.force === "govbr" ? "" : "verified"}`}
-      >
+      <span className={`technical-pill self-start ${service?.force === "govbr" ? "" : "verified"}`}>
         {service === undefined ? "" : forceLabels[service.force]}
       </span>
       <h2 className="mt-3 flex items-center gap-2 text-sm font-medium">

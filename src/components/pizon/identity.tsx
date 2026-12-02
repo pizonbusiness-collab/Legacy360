@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
-import { BadgeCheck, KeyRound, ShieldX, UserRound, UsersRound, Zap } from "lucide-react";
+import { BadgeCheck, KeyRound, LogOut, ShieldX, UserRound, UsersRound, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { demoProfiles, roleLabels, roles } from "@/lib/access";
 import type { Profile, Role } from "@/lib/access";
+import { lovable } from "@/integrations/lovable";
 import { usePizon } from "./store";
 
 const roleNotes: Record<Role, string> = {
@@ -18,6 +19,123 @@ const roleNotes: Record<Role, string> = {
   holder: "Cadastra ativos fictícios, nomeia beneficiários e revoga a disposição em vida.",
   notary: "Media conflitos, valida as duas pessoas de confiança e audita todos os registros.",
 };
+
+function GoogleLogo(): ReactElement {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-[18px] shrink-0"
+    >
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+      />
+    </svg>
+  );
+}
+
+function GoogleAccess(): ReactElement {
+  const state = usePizon();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const account = state.googleAccount;
+  const active = state.customProfiles.find((item) => item.id === `google-${account?.id ?? ""}`);
+
+  async function signIn(): Promise<void> {
+    setBusy(true);
+    setFailed(false);
+    const result = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin,
+    });
+    setBusy(false);
+    if (result.error !== undefined) {
+      setFailed(true);
+    }
+  }
+
+  return (
+    <section className="rounded-md border border-border bg-background p-4">
+      <h3 className="text-sm font-medium">Conta com Google</h3>
+      {account === null ? (
+        <>
+          <p className="mt-2 text-[10px] leading-4 text-muted-foreground">
+            Crie sua conta ou entre com o Google. Guardamos apenas seu nome e e-mail para
+            identificar você; casos, documentos e resultados continuam fictícios.
+          </p>
+          <Button
+            type="button"
+            className="google-button mt-4 h-10 w-full gap-2.5 px-3"
+            disabled={busy}
+            onClick={() => {
+              void signIn();
+            }}
+          >
+            <GoogleLogo />
+            Continuar com Google
+          </Button>
+          {failed && (
+            <p role="alert" className="mt-2 text-[10px] leading-4 text-destructive">
+              Não foi possível entrar com o Google. Tente novamente.
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="mt-2 flex min-w-0 items-center gap-2 text-xs">
+            <GoogleLogo />
+            <span className="min-w-0 break-words">
+              {account.name}
+              <span className="block text-[10px] text-muted-foreground">{account.email}</span>
+            </span>
+          </p>
+          <label className="mt-3 block text-[10px] text-muted-foreground">
+            Perfil desta conta
+            <select
+              className="field mt-2"
+              value={active?.role ?? "heir"}
+              onChange={(event) => {
+                const chosen = roles.find((item) => item === event.target.value);
+                if (chosen !== undefined) {
+                  state.setGoogleRole(chosen);
+                }
+              }}
+            >
+              {roles.map((item) => (
+                <option key={item} value={item}>
+                  {roleLabels[item]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-3 h-9 text-[11px]"
+            onClick={state.signOutGoogle}
+          >
+            <LogOut />
+            Sair da conta Google
+          </Button>
+        </>
+      )}
+    </section>
+  );
+}
 
 export function IdentityDialog(): ReactElement {
   const state = usePizon();
@@ -45,6 +163,7 @@ export function IdentityDialog(): ReactElement {
             Gov.br. Use apenas dados fictícios.
           </DialogDescription>
         </DialogHeader>
+        <GoogleAccess />
         <div className="grid gap-5 md:grid-cols-2">
           <form
             className="rounded-md border border-border bg-background p-4"
@@ -148,7 +267,8 @@ export function IdentityDialog(): ReactElement {
         </div>
         <p className="text-[10px] leading-4 text-muted-foreground">
           Cada troca de perfil, criação de usuário e acesso bloqueado gera um registro com hash
-          SHA-256 na Trilha de Auditoria. Perfis valem apenas nesta sessão.
+          SHA-256 na Trilha de Auditoria. Perfis de demonstração valem apenas nesta sessão; a conta
+          Google continua conectada até você sair.
         </p>
       </DialogContent>
     </Dialog>

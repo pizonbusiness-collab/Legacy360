@@ -85,8 +85,8 @@ export function LinaDock(): ReactElement {
     location.pathname === "/balcao"
       ? "Meu documento precisa só de assinatura Gov.br ou de selo cartorial?"
       : viewable
-      ? `O que está acontecendo no caso de ${state.selected.name}?`
-      : "Como funciona o rastreamento de três gerações?",
+        ? `O que está acontecendo no caso de ${state.selected.name}?`
+        : "Como funciona o rastreamento de três gerações?",
     `Quais são as regras do país em análise (${state.rule.country})?`,
     "O que é o código SHA-256 da auditoria?",
   ];

@@ -9,11 +9,16 @@ import {
   actorLabel,
   canTrackDocument,
   demoProfiles,
+  googleProfile,
+  isGoogleProfile,
   maskDocument,
   normalizeDocument,
+  parseRole,
   roleLabels,
 } from "@/lib/access";
-import type { Profile, ProfileDraft } from "@/lib/access";
+import type { GoogleAccount, Profile, ProfileDraft, Role } from "@/lib/access";
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
 import { EXPRESS_RULE, GOV_RULE, sealCode } from "@/lib/express";
 import type { ExpressDraft, ExpressRecord } from "@/lib/express";
 import { emptyPlan } from "@/lib/estate";
@@ -57,6 +62,9 @@ interface PizonState {
   setIdentityOpen: (value: boolean) => void;
   switchProfile: (next: Profile) => void;
   createProfile: (draft: ProfileDraft) => void;
+  googleAccount: GoogleAccount | null;
+  setGoogleRole: (role: Role) => void;
+  signOutGoogle: () => void;
   savePlan: (next: EstatePlan, action: string) => void;
   scan: (document: string) => Promise<void>;
   log: (action: string, ruleText?: string) => Promise<LedgerEvent>;
@@ -103,6 +111,13 @@ const starterPlans: Array<OwnedPlan> = [
     },
   },
 ];
+
+const GOOGLE_ROLE_KEY = "pizon-google-role";
+const googleMeta = z.object({ full_name: z.string().optional(), name: z.string().optional() });
+
+function signOutGoogle(): void {
+  void supabase.auth.signOut();
+}
 
 export function PizonProvider({ children }: { children: ReactNode }): ReactElement {
   if (firstCase === undefined || firstRule === undefined || firstProfile === undefined) {
@@ -188,6 +203,77 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       actorLabel(firstProfile),
     );
   }, [append, firstCase, firstProfile]);
+
+  const [googleAccount, setGoogleAccount] = useState<GoogleAccount | null>(null);
+  const googleRef = useRef<Profile | null>(null);
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== "INITIAL_SESSION" && event !== "SIGNED_IN" && event !== "SIGNED_OUT") {
+        return;
+      }
+      const previous = googleRef.current;
+      const user = session?.user;
+      if (user === undefined) {
+        if (previous === null) {
+          return;
+        }
+        googleRef.current = null;
+        setGoogleAccount(null);
+        setCustomProfiles((current) => current.filter((item) => item.id !== previous.id));
+        setProfile((current) => (current.id === previous.id ? firstProfile : current));
+        void append("Saída da conta Google", ACCESS_RULE, actorLabel(previous));
+        return;
+      }
+      const meta = googleMeta.safeParse(user.user_metadata);
+      const email = user.email ?? "";
+      const named = meta.success ? (meta.data.full_name ?? meta.data.name) : undefined;
+      const account = { id: user.id, name: named ?? email, email };
+      const entered = googleProfile(
+        account,
+        parseRole(window.localStorage.getItem(GOOGLE_ROLE_KEY)),
+      );
+      if (previous?.id === entered.id) {
+        return;
+      }
+      googleRef.current = entered;
+      setGoogleAccount(account);
+      setCustomProfiles((current) => [
+        ...current.filter((item) => !isGoogleProfile(item)),
+        entered,
+      ]);
+      setProfile(entered);
+      setError("");
+      setAccessDenied(false);
+      setIdentityOpen(false);
+      void append(
+        `Entrada com conta Google: ${entered.name} · ${roleLabels[entered.role]}`,
+        ACCESS_RULE,
+        actorLabel(entered),
+      );
+    });
+    return (): void => {
+      data.subscription.unsubscribe();
+    };
+  }, [append, firstProfile]);
+
+  function setGoogleRole(role: Role): void {
+    const previous = googleRef.current;
+    if (googleAccount === null || previous === null || previous.role === role) {
+      return;
+    }
+    const next = googleProfile(googleAccount, role);
+    googleRef.current = next;
+    window.localStorage.setItem(GOOGLE_ROLE_KEY, role);
+    setCustomProfiles((current) => current.map((item) => (item.id === next.id ? next : item)));
+    setProfile((current) => (current.id === next.id ? next : current));
+    setError("");
+    setAccessDenied(false);
+    void append(
+      `Perfil da conta Google alterado: ${roleLabels[previous.role]} → ${roleLabels[role]}`,
+      ACCESS_RULE,
+      actorLabel(next),
+    );
+  }
 
   async function runScan(document: string, acting: Profile): Promise<void> {
     if (scanBusy.current) {
@@ -390,6 +476,9 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         setIdentityOpen,
         switchProfile,
         createProfile,
+        googleAccount,
+        setGoogleRole,
+        signOutGoogle,
         savePlan,
         scan,
         log,
