@@ -86,7 +86,12 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <Link to="/" className="sidebar-brand" aria-label="PizoN T-Scan — Three Generation Scan">
+        <Link
+          to="/"
+          className="sidebar-brand"
+          aria-label="PizoN T-Scan — Three Generation Scan"
+          data-lina-tip="scan"
+        >
           <img
             className="sidebar-brand-image"
             src={logoPizon.url}
