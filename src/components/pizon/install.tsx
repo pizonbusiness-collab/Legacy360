@@ -17,6 +17,7 @@ export function InstallAppButton(): ReactElement | null {
   const [installed, setInstalled] = useState(true);
   const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
   const [help, setHelp] = useState(false);
+  const [installing, setInstalling] = useState(false);
 
   useEffect(() => {
     setInstalled(window.matchMedia("(display-mode: standalone)").matches);
@@ -39,6 +40,23 @@ export function InstallAppButton(): ReactElement | null {
     return null;
   }
 
+  const install = async (): Promise<void> => {
+    if (promptEvent === null) {
+      setHelp(!help);
+      return;
+    }
+    setHelp(false);
+    setInstalling(true);
+    try {
+      await promptEvent.prompt();
+    } catch {
+      setHelp(true);
+    } finally {
+      setPromptEvent(null);
+      setInstalling(false);
+    }
+  };
+
   return (
     <div className="install-dock">
       {help ? (
@@ -58,6 +76,10 @@ export function InstallAppButton(): ReactElement | null {
             </Button>
           </div>
           <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+            O celular exige sua confirmação para adicionar o app; não é possível instalar
+            automaticamente. Quando disponível, “Baixe App” abre essa confirmação diretamente.
+          </p>
+          <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
             <strong className="text-foreground">iPhone (Safari):</strong> toque em Compartilhar e
             depois em “Adicionar à Tela de Início”.
           </p>
@@ -76,13 +98,9 @@ export function InstallAppButton(): ReactElement | null {
         size="sm"
         className="install-trigger h-7 gap-1.5 px-2.5 text-[10px]"
         aria-expanded={help}
+        disabled={installing}
         onClick={() => {
-          if (promptEvent === null) {
-            setHelp(!help);
-            return;
-          }
-          void promptEvent.prompt();
-          setPromptEvent(null);
+          void install();
         }}
       >
         <Download />

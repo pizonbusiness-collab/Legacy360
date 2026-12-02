@@ -142,7 +142,7 @@ export function LinaDock(): ReactElement {
           ]);
           setWriting(null);
         }
-      }, 35);
+      }, 12);
     }
     return () => {
       if (timer !== undefined) {
