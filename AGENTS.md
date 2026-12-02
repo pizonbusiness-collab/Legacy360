@@ -72,4 +72,4 @@ them unused.
 - Lina keeps her existing Gateway model and gets real-time data from the Responses `web_search` tool plus a server-side exchange-rate lookup gated by `needsLiveRates` in `src/lib/lina.ts`; a failed lookup yields an "unavailable" note, never a thrown error or an estimated rate.
 - Google sign-in (Lovable Cloud, via `lovable.auth.signInWithOAuth`) is the only real account: the single `onAuthStateChange` listener in the root provider maps it to a simulated profile built by `googleProfile` in `src/lib/access.ts`, so permissions still go through the same helpers; no app tables store user data, and cases, documents and gov.br stay simulated.
 
-- Custom-profile creation rules (full name, valid e-mail, optional photo) live in `draftReady`/`customProfile` in `src/lib/access.ts`; `PhotoField` returns a 256px data URL or an http(s) link kept only in session state, so no storage bucket is involved.
+- Custom-profile rules (full name, valid e-mail, optional photo) live in `draftReady`/`customProfile` in `src/lib/access.ts`; photos stay in session state (data URL or http(s) link), so no storage bucket.
