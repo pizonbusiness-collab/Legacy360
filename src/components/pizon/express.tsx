@@ -386,6 +386,7 @@ function ReceiptButton({ record }: { record: ExpressRecord }): ReactElement {
   return (
     <Button
       variant="success"
+      data-lina-tip="express"
       className="min-h-11 w-full font-semibold sm:w-auto"
       onClick={() => {
         downloadReceipt(record);

@@ -60,8 +60,8 @@ them unused.
 - Cases, billing, seals and audit are session-only (Web Crypto, chained hashes); never claim persistence, legal authentication or financial execution.
 - Generate Lina's answers only in `src/lib/lina.server.ts` through the Lovable AI Gateway SDK, sending the screen summary built in `lina.tsx`; `finishLinaAnswer` in `src/lib/lina.ts` appends the fixed AI reminder in code unless the model marks the reply as casual, so the reminder never depends on the model writing it.
 - Generate AI Gateway model types with `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway`: that folder is lint-exempt.
-- Installability is manifest-only; no service worker unless the user asks for offline use (cached shells break previews).
-- Installation icons use CDN asset pointers; the favicon stays in public, avoiding stale icon URLs.
+- Installable by manifest only; no service worker unless asked (cached shells break previews).
+- App icons are CDN asset pointers; the favicon stays in public.
 - Derive lineage profiles from the active case; mark ancestors beyond the known chain as unavailable, never inventing relationships or shares.
 - Profiles and access control are a session-only simulation: every permission check goes through the pure helpers in `src/lib/access.ts` (role → permission grants), never inline role comparisons in components, so a new role or permission is one data change. Never present it as real authentication or real Gov.br.
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents, because non-notary profiles see only their own audit rows.
@@ -72,6 +72,7 @@ them unused.
 - Lina keeps her existing Gateway model and gets real-time data from the Responses `web_search` tool plus a server-side exchange-rate lookup gated by `needsLiveRates` in `src/lib/lina.ts`; a failed lookup yields an "unavailable" note, never a thrown error or an estimated rate.
 - Google sign-in (Lovable Cloud, `lovable.auth.signInWithOAuth`) is the only real account: the single `onAuthStateChange` listener in the root provider maps it to a simulated profile via `googleProfile` (`src/lib/access.ts`).
 - Only Google accounts persist data (Lina chat, Portal searches, uploads): `src/lib/history.ts`.
+- Lina hover tips: `src/lib/lina-tips.ts` + `data-lina-tip`.
 
 - Custom-profile rules: `draftReady`/`customProfile` (`src/lib/access.ts`); photos stay in session state.
 - Portal do Cartório shows only live web-search results (`src/lib/portal.server.ts`); never hard-code news.

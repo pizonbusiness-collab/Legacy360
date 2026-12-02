@@ -22,6 +22,7 @@ export function GovButton({ compact = false }: { compact?: boolean }): ReactElem
       variant={state.govVerified ? "outline" : "success"}
       size="sm"
       aria-label={label}
+      data-lina-tip="identity"
       className={`h-9 gap-2 text-xs ${compact ? "px-2.5 sm:px-3" : ""} ${state.govVerified ? "border-success/40 text-success" : ""} ${compact ? "" : "h-auto min-h-9 whitespace-normal py-2"}`}
       onClick={state.startGov}
     >

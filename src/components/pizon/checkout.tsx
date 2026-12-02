@@ -103,6 +103,7 @@ export function Checkout({
   return (
     <section
       aria-label="Checkout simulado"
+      data-lina-tip="fees"
       className="rounded-md border border-border bg-background p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">

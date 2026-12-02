@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { TIP_DELAY_MS, TIP_HEIGHT, linaTips, parseTipId, placeTip } from "@/lib/lina-tips";
+
+const screen = { width: 1364, height: 951 };
+
+describe("Lina hover tips", () => {
+  it("waits one second before showing", () => {
+    expect(TIP_DELAY_MS).toBe(1000);
+  });
+
+  it("uses the pose asked for each area", () => {
+    expect(linaTips.scan.pose).toBe("/lina/explicando.png");
+    expect(linaTips.validation.pose).toBe("/lina/prancheta.png");
+    expect(linaTips.jurisdictions.pose).toBe("/lina/comparando.png");
+    expect(linaTips.audit.pose).toBe("/lina/bracos-cruzados.png");
+    expect(linaTips.express.pose).toBe("/lina/comemorando.png");
+    expect(linaTips.portal.pose).toBe("/lina/pensando.png");
+    expect(linaTips.alert.pose).toBe("/lina/alerta.png");
+    expect(linaTips.fees.pose).toBe("/lina/cofrinho.png");
+    expect(linaTips.identity.pose).toBe("/lina/ola.png");
+  });
+
+  it("ignores unknown tip names", () => {
+    expect(parseTipId("fees")).toBe("fees");
+    expect(parseTipId("other")).toBeNull();
+  });
+
+  it("never leaves the screen and never covers its target", () => {
+    const targets = [
+      { left: 16, top: 150, width: 250, height: 44 },
+      { left: 1250, top: 14, width: 100, height: 36 },
+      { left: 600, top: 900, width: 200, height: 44 },
+      { left: 0, top: 0, width: 80, height: 30 },
+    ];
+    for (const target of targets) {
+      for (const beside of [true, false]) {
+        const spot = placeTip(target, screen, beside);
+        expect(spot.left).toBeGreaterThanOrEqual(8);
+        expect(spot.left + spot.width).toBeLessThanOrEqual(screen.width - 8);
+        expect(spot.top).toBeGreaterThanOrEqual(8);
+        expect(spot.top + TIP_HEIGHT).toBeLessThanOrEqual(screen.height - 8);
+        const clear =
+          spot.top + TIP_HEIGHT <= target.top ||
+          spot.top >= target.top + target.height ||
+          spot.left >= target.left + target.width ||
+          spot.left + spot.width <= target.left;
+        expect(clear).toBe(true);
+      }
+    }
+  });
+
+  it("fits a narrow phone screen", () => {
+    const spot = placeTip(
+      { left: 10, top: 300, width: 300, height: 44 },
+      { width: 320, height: 640 },
+      false,
+    );
+    expect(spot.width).toBe(304);
+    expect(spot.left).toBe(8);
+  });
+});

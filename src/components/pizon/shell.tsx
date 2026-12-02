@@ -25,17 +25,23 @@ import { IdentityDialog } from "./identity";
 import { GOV_BADGE, GovButton, GovDialog } from "./govbr";
 import { InstallAppButton } from "./install";
 import { LinaDock } from "./lina";
+import { LinaSmartTooltip } from "./lina-tips";
 import logoPizon from "@/assets/logo-pizon-tscan.png.asset.json";
 
 const navigation = [
-  { to: "/", label: "PizoN T-Scan", icon: Radar },
-  { to: "/validacao", label: "Validação & Reivindicação", icon: Scale },
-  { to: "/jurisdicoes", label: "Motor de Jurisdições", icon: Globe2 },
-  { to: "/auditoria", label: "Trilha de Auditoria", icon: Fingerprint },
-  { to: "/balcao", label: "Balcão Express", icon: Stamp },
-  { to: "/portal", label: "Portal do Cartório", icon: Newspaper },
+  { to: "/", label: "PizoN T-Scan", icon: Radar, tip: "scan" },
+  { to: "/validacao", label: "Validação & Reivindicação", icon: Scale, tip: "validation" },
+  { to: "/jurisdicoes", label: "Motor de Jurisdições", icon: Globe2, tip: "jurisdictions" },
+  { to: "/auditoria", label: "Trilha de Auditoria", icon: Fingerprint, tip: "audit" },
+  { to: "/balcao", label: "Balcão Express", icon: Stamp, tip: "express" },
+  { to: "/portal", label: "Portal do Cartório", icon: Newspaper, tip: "portal" },
 ];
-const planningLink = { to: "/planejamento", label: "Planejamento em Vida", icon: HandCoins };
+const planningLink = {
+  to: "/planejamento",
+  label: "Planejamento em Vida",
+  icon: HandCoins,
+  tip: undefined,
+};
 
 const legalNotices = [
   {
@@ -68,6 +74,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const location = useLocation();
   const state = usePizon();
   const [notifications, setNotifications] = useState(false);
+  const [tips, setTips] = useState(true);
   const current = [...navigation, planningLink].find((item) => item.to === location.pathname);
   const links = can(state.profile, "planEstate") ? [...navigation, planningLink] : navigation;
   const initials = state.profile.name
@@ -92,6 +99,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             <Link
               key={item.to}
               to={item.to}
+              data-lina-tip={item.tip}
               className={`nav-item ${location.pathname === item.to ? "active" : ""}`}
             >
               <item.icon size={19} strokeWidth={1.6} />
@@ -116,6 +124,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           <Button
             variant="ghost"
             className="mt-4 h-auto w-full justify-start gap-3 whitespace-normal px-2 py-2 text-left"
+            data-lina-tip="identity"
             aria-label="Identidade e acesso: trocar perfil ou criar conta"
             onClick={() => {
               state.setIdentityOpen(true);
@@ -166,13 +175,24 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             <span className="hidden items-center gap-2 font-mono text-[11px] text-success lg:flex">
               <span className="status-dot" /> SISTEMA OPERACIONAL
             </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={tips}
+              className="hidden h-9 px-2 text-xs text-muted-foreground md:inline-flex"
+              onClick={() => {
+                setTips(!tips);
+              }}
+            >
+              Dicas da Lina: {tips ? "ON" : "OFF"}
+            </Button>
             <GovButton compact />
             <Button
               variant="outline"
               size="sm"
               className="h-9 min-w-0 gap-2 px-2 text-xs sm:px-3"
+              data-lina-tip="identity"
               aria-label="Trocar Perfil / Criar Conta"
-              title="Trocar Perfil / Criar Conta"
               onClick={() => {
                 state.setIdentityOpen(true);
               }}
@@ -257,6 +277,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
       <GovDialog />
       <InstallAppButton />
       <LinaDock />
+      <LinaSmartTooltip enabled={tips} />
     </div>
   );
 }

@@ -198,20 +198,23 @@ export function RadarPage(): ReactElement {
               }}
             />
           </div>
-          <Button
-            variant="scanner"
-            type="submit"
-            disabled={state.scanning || document.trim() === ""}
-            className="h-12 px-6 text-xs"
-          >
-            <Radar size={17} />
-            {state.scanning ? "SCANNING LINEAGE..." : "INITIATE T-SCAN"}
-            <ArrowRight size={15} />
-          </Button>
+          <span className="grid" data-lina-tip="scan">
+            <Button
+              variant="scanner"
+              type="submit"
+              disabled={state.scanning || document.trim() === ""}
+              className="h-12 px-6 text-xs"
+            >
+              <Radar size={17} />
+              {state.scanning ? "SCANNING LINEAGE..." : "INITIATE T-SCAN"}
+              <ArrowRight size={15} />
+            </Button>
+          </span>
         </form>
         {state.error !== "" && (
           <p
             role="alert"
+            data-lina-tip={state.accessDenied ? "alert" : undefined}
             className={state.accessDenied ? "access-denied" : "mt-2 text-xs text-destructive"}
           >
             {state.accessDenied && <ShieldX size={18} className="shrink-0" />}
@@ -283,7 +286,7 @@ export function RadarPage(): ReactElement {
                 <Crosshair size={16} className="text-destructive" />
                 Ativo sinalizado
               </span>
-              <span className="technical-pill danger">
+              <span className="technical-pill danger" data-lina-tip="alert">
                 <span className="size-1 rounded-full bg-destructive" />
                 TARGET LOCKED · ASSET FLAGGED
               </span>

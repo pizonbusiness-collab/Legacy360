@@ -424,7 +424,10 @@ export function ValidationPage(): ReactElement {
                   </Button>
                 </div>
                 {state.conflict && (
-                  <div className="mb-5 border-l-2 border-destructive bg-destructive/5 p-4">
+                  <div
+                    data-lina-tip="alert"
+                    className="mb-5 border-l-2 border-destructive bg-destructive/5 p-4"
+                  >
                     <span className="technical-pill danger">LIBERAÇÃO AUTOMÁTICA BLOQUEADA</span>
                     <p className="mt-3 text-sm">
                       {state.selected.id === "lucas"
@@ -730,6 +733,7 @@ export function ValidationPage(): ReactElement {
                     {state.certificate.receipt !== null && (
                       <Button
                         variant="success"
+                        data-lina-tip="express"
                         className="mt-4 min-h-11 w-full font-semibold sm:w-auto"
                         onClick={() => {
                           const record = state.certificate?.receipt;
