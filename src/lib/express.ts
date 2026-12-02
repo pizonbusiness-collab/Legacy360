@@ -1,6 +1,7 @@
 import { actorLabel, can, canViewCase } from "@/lib/access";
 import type { Profile } from "@/lib/access";
 import type { FamilyCase, Jurisdiction } from "@/lib/pizon";
+import { NOTARIAL_FEE, SIMPLE_FEE } from "@/lib/billing";
 
 export type LegalForce = "govbr" | "notarial";
 export type ServiceId = "signature" | "copy" | "firma" | "apostille";
@@ -11,6 +12,7 @@ export interface ExpressService {
   summary: string;
   force: LegalForce;
   basis: string;
+  price: number;
 }
 
 export interface DocumentTemplate {
@@ -34,6 +36,7 @@ export interface ExpressRecord extends ExpressDraft {
   seal: string;
   issuedAt: string;
   actor: string;
+  charge: string;
 }
 
 export const forces: Array<LegalForce> = ["govbr", "notarial"];
@@ -60,6 +63,7 @@ export const expressServices: Array<ExpressService> = [
     summary: "Declarações e termos particulares: escolha um modelo pronto e assine na hora.",
     force: "govbr",
     basis: "Lei nº 14.063/2020",
+    price: SIMPLE_FEE,
   },
   {
     id: "copy",
@@ -67,6 +71,7 @@ export const expressServices: Array<ExpressService> = [
     summary: "Cópia fiel: o arquivo recebe um hash SHA-256 e um selo notarial digital com QR Code.",
     force: "notarial",
     basis: "Provimento CNJ nº 149/2023 · e-Notariado",
+    price: SIMPLE_FEE,
   },
   {
     id: "firma",
@@ -74,6 +79,7 @@ export const expressServices: Array<ExpressService> = [
     summary: "Termo de assinatura eletrônica das duas pessoas de confiança do processo sucessório.",
     force: "notarial",
     basis: "Provimento CNJ nº 149/2023 · e-Notariado",
+    price: SIMPLE_FEE,
   },
   {
     id: "apostille",
@@ -81,6 +87,7 @@ export const expressServices: Array<ExpressService> = [
     summary: "Carimbo internacional para os casos transfronteiriços, vinculado ao dossiê.",
     force: "notarial",
     basis: "Convenção da Apostila de Haia (1961) · Resolução CNJ nº 228/2016",
+    price: NOTARIAL_FEE,
   },
 ];
 
@@ -128,6 +135,7 @@ export function sealPayload(record: ExpressRecord): string {
     "PizoN T-Scan · SELO SIMULADO · sem validade cartorial",
     record.title,
     `Selo: ${record.seal}`,
+    `Emolumento simulado: ${record.charge}`,
     `SHA-256: ${record.hash}`,
     `Registro de auditoria: ${record.id}`,
   ].join("\n");

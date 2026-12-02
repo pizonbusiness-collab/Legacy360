@@ -22,6 +22,7 @@ import { EmptyDossier, PageHeading } from "./shell";
 import { RestrictedNotice } from "./identity";
 import { GovButton } from "./govbr";
 import { apostilleFor } from "@/lib/express";
+import { NOTARIAL_FEE, WAIVER_BADGE, chargeLabel, successRateLabel } from "@/lib/billing";
 
 export function ValidationPage(): ReactElement {
   const state = usePizon();
@@ -78,6 +79,8 @@ export function ValidationPage(): ReactElement {
         `Tutor: ${opinion.minor ? tutor : "Não aplicável"}`,
         `Testemunhas: ${witnessNames.join(", ")}`,
         `Imposto simulado: ${String(state.rule.tax)}%`,
+        `Emolumentos simulados: ${chargeLabel(NOTARIAL_FEE, state.feeWaived)}${state.feeWaived ? ` · ${WAIVER_BADGE}` : ""}`,
+        `Taxa de Sucesso Sucessória: ${successRateLabel}, apenas em transferência ou resgate efetivo`,
         `Valor líquido simulado (dinheiro): ${money(financial.net)}`,
         "Nenhuma operação ou transferência real foi realizada.",
       ].join("\n");
@@ -118,9 +121,17 @@ export function ValidationPage(): ReactElement {
         description="Da prova de identidade ao certificado digital, com cada etapa registrada."
         action={
           state.dossier && allowed ? (
-            <span className="technical-pill">
-              <FileCheck2 size={12} />
-              DOSSIÊ · {state.selected.initials}
+            <span className="flex flex-wrap gap-2">
+              <span className="technical-pill">
+                <FileCheck2 size={12} />
+                DOSSIÊ · {state.selected.initials}
+              </span>
+              {state.feeWaived && (
+                <span className="technical-pill verified whitespace-normal">
+                  <BadgeCheck size={12} className="shrink-0" />
+                  {WAIVER_BADGE}
+                </span>
+              )}
             </span>
           ) : undefined
         }
@@ -614,7 +625,9 @@ export function ValidationPage(): ReactElement {
                       <span>− {money(financial.tax)}</span>
                     </div>
                     <div className="data-row">
-                      <span className="text-muted-foreground">Taxa simulada · 1%</span>
+                      <span className="text-muted-foreground">
+                        Taxa de Sucesso Sucessória · {successRateLabel}
+                      </span>
                       <span>− {money(financial.fee)}</span>
                     </div>
                     <div className="data-row text-success">

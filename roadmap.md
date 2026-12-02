@@ -14,3 +14,4 @@
 - [x] Lina com busca na web, cotações em tempo real e qualquer assunto.
 - [x] Acelerar a resposta e a escrita da Lina, preservando a mascote.
 - [x] Acionar a instalação diretamente em “Baixe App” quando o celular permitir, sem prometer instalação automática.
+- [x] Emolumentos simulados (R$ 49,90 / R$ 14,90 / 1,5%), pagamento PIX / Cartão simulado e isenção por hipossuficiência no Balcão Express e antes do dossiê.

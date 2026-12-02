@@ -59,18 +59,19 @@ them unused.
 - Evaluate jurisdiction decisions with the pure data-driven legal engine, so newly added rules work without country-specific branches.
 - The prototype is session-only and uses browser Web Crypto with chained audit hashes; never claim persistence, legal authentication, or actual financial execution.
 - Generate Lina's answers only in `src/lib/lina.server.ts` through the Lovable AI Gateway SDK, sending the screen summary built in `lina.tsx`; `finishLinaAnswer` in `src/lib/lina.ts` appends the fixed AI reminder in code unless the model marks the reply as casual, so the reminder never depends on the model writing it.
-- Generate AI Gateway model types with `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway`, because generated declarations cannot meet the strict lint and that folder is already lint-exempt.
-- Installability is manifest-only (`public/manifest.webmanifest` + icons); add no service worker unless the user asks for offline use, because cached shells break previews.
+- Generate AI Gateway model types with `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway`: that folder is lint-exempt.
+- Installability is manifest-only; add no service worker unless the user asks for offline use, because cached shells break previews.
 - Installation icons use immutable CDN asset pointers in the manifest and Apple head link; keep the favicon in public, so logo changes avoid stale installation-image URLs.
 - Derive clickable lineage profiles from the active family case and generation; mark ancestors beyond the known chain as unavailable to avoid inventing relationships or personal inheritance shares.
 - Profiles and access control are a session-only simulation: every permission check goes through the pure helpers in `src/lib/access.ts` (role → permission grants), never inline role comparisons in components, so a new role or permission is one data change. Never present it as real authentication or real Gov.br.
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents, because non-notary profiles see only their own audit rows.
-- Living-holder planning rules (share totals, register, revoke) live in `src/lib/estate.ts`; plans are kept per profile in the root provider.
-- Lina answers are revealed letter by letter client-side; the timer lives in the dock so closing the dialog does not restart a reply.
+- Living-holder planning rules live in `src/lib/estate.ts`; plans are kept per profile in the root provider.
+- Lina's letter-by-letter timer lives in the dock, so closing the dialog does not restart a reply.
 - Balcão Express services, document templates and their legal force (Gov.br signature vs notarial) are data in `src/lib/express.ts`; issued seals live in the root provider and every issue goes through `issueExpress`, so each one gets an audit entry and a new service is one data change.
-- The simulated gov.br login is per-profile state in the root provider (`startGov`); the shared `GovButton` opens it everywhere, so the verified badge and the audit entry never diverge between screens.
+- The simulated gov.br login is per-profile state in the root provider (`startGov`), opened only by the shared `GovButton`, so badge and audit entry never diverge.
 - Lina keeps her existing Gateway model and gets real-time data from the Responses `web_search` tool plus a server-side exchange-rate lookup gated by `needsLiveRates` in `src/lib/lina.ts`; a failed lookup yields an "unavailable" note, never a thrown error or an estimated rate.
 - Google sign-in (Lovable Cloud, via `lovable.auth.signInWithOAuth`) is the only real account: the single `onAuthStateChange` listener in the root provider maps it to a simulated profile built by `googleProfile` in `src/lib/access.ts`, so permissions still go through the same helpers; no app tables store user data, and cases, documents and gov.br stay simulated.
 
 - Custom-profile rules live in `draftReady`/`customProfile` (`src/lib/access.ts`); photos stay in session state, no storage bucket.
 - Portal do Cartório shows only live web-search results (`src/lib/portal.server.ts`); never hard-code news or law changes.
+- Simulated fees and waiver rules live in `src/lib/billing.ts`; state goes through the root provider and the shared `Checkout`, so every charge or waiver is audited. Never add a real payment provider.

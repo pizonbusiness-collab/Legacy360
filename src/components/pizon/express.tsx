@@ -19,10 +19,12 @@ import {
   witnessTerm,
 } from "@/lib/express";
 import type { ExpressDraft, ExpressRecord, ServiceId } from "@/lib/express";
-import { familyCases, sha256, sha256Bytes } from "@/lib/pizon";
+import { EXPRESS_SCOPE, SIMPLE_FEE, chargeLabel } from "@/lib/billing";
+import { familyCases, money, sha256, sha256Bytes } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { PageHeading } from "./shell";
 import { GovButton } from "./govbr";
+import { Checkout } from "./checkout";
 
 const icons: Record<ServiceId, LucideIcon> = {
   signature: FileSignature,
@@ -35,13 +37,21 @@ const SAMPLE_TEXT = "PizoN T-Scan · arquivo fictício de teste · certidão sim
 const MAX_BYTES = 15 * 1024 * 1024;
 
 function ServiceCard({ id, children }: { id: ServiceId; children: ReactNode }): ReactElement {
+  const { feeWaived } = usePizon();
   const service = expressServices.find((item) => item.id === id);
   const Icon = icons[id];
   return (
     <section className="panel flex flex-col p-5">
-      <span className={`technical-pill self-start ${service?.force === "govbr" ? "" : "verified"}`}>
-        {service === undefined ? "" : forceLabels[service.force]}
-      </span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={`technical-pill ${service?.force === "govbr" ? "" : "verified"}`}>
+          {service === undefined ? "" : forceLabels[service.force]}
+        </span>
+        {service !== undefined && (
+          <span className={`font-mono text-xs ${feeWaived ? "text-success" : "text-gold"}`}>
+            {chargeLabel(service.price, feeWaived)}
+          </span>
+        )}
+      </div>
       <h2 className="mt-3 flex items-center gap-2 text-sm font-medium">
         <Icon size={17} className="shrink-0 text-primary" />
         {service?.title}
@@ -68,6 +78,7 @@ export function ExpressPage(): ReactElement {
   const target = cases.find((item) => item.id === caseId) ?? cases[0];
   const targetRule = state.rules.find((rule) => rule.id === target?.country);
   const records = visibleRecords(profile, state.expressRecords);
+  const locked = state.settlement(EXPRESS_SCOPE) === "pending";
   const witnessesReady = first.trim().length >= 2 && second.trim().length >= 2;
 
   async function issue(draft: ExpressDraft): Promise<void> {
@@ -135,6 +146,13 @@ export function ExpressPage(): ReactElement {
           </div>
         ))}
       </div>
+      <div className="mb-5">
+        <Checkout
+          scope={EXPRESS_SCOPE}
+          subject="os serviços do Balcão Express"
+          total={`A partir de ${money(SIMPLE_FEE)} por serviço`}
+        />
+      </div>
       {notice !== "" && (
         <p role="status" className="mb-5 border-l-2 border-success bg-success/5 p-3 text-xs">
           {notice}
@@ -167,7 +185,7 @@ export function ExpressPage(): ReactElement {
           )}
           {state.govVerified ? (
             <Button
-              disabled={busy || template === undefined}
+              disabled={busy || locked || template === undefined}
               onClick={() => {
                 if (template !== undefined) {
                   void issueText(
@@ -197,7 +215,7 @@ export function ExpressPage(): ReactElement {
             <input
               type="file"
               accept="application/pdf,image/*"
-              disabled={busy}
+              disabled={busy || locked}
               className="field mt-2 text-xs"
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -210,7 +228,7 @@ export function ExpressPage(): ReactElement {
           </label>
           <Button
             variant="outline"
-            disabled={busy}
+            disabled={busy || locked}
             className="h-auto min-h-9 whitespace-normal py-2"
             onClick={() => {
               void authenticate(SAMPLE_NAME, new Blob([SAMPLE_TEXT]));
@@ -246,7 +264,7 @@ export function ExpressPage(): ReactElement {
             </label>
           </div>
           <Button
-            disabled={busy || !witnessesReady}
+            disabled={busy || locked || !witnessesReady}
             className="h-auto min-h-9 whitespace-normal py-2"
             onClick={() => {
               void issueText(
@@ -286,7 +304,7 @@ export function ExpressPage(): ReactElement {
                 </select>
               </label>
               <Button
-                disabled={busy}
+                disabled={busy || locked}
                 className="h-auto min-h-9 whitespace-normal py-2"
                 onClick={() => {
                   void issueText(
@@ -359,6 +377,7 @@ function SealRow({ record }: { record: ExpressRecord }): ReactElement {
         </span>
         <p className="mt-2 break-words text-xs">{record.title}</p>
         <p className="mt-1 font-mono text-xs text-primary">{record.seal}</p>
+        <p className="mt-1 font-mono text-xs text-gold">Emolumento simulado: {record.charge}</p>
         <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground">
           SHA-256 {record.hash}
         </p>

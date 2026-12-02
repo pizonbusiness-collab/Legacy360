@@ -30,6 +30,7 @@ const record: ExpressRecord = {
   seal: "PZN-AUT-AB12CD34EF56",
   issuedAt: "2026-12-01T00:00:00.000Z",
   actor: "Lucas Almeida · Herdeiro / Requerente",
+  charge: "R$ 14,90",
 };
 
 describe("Balcão Express", () => {

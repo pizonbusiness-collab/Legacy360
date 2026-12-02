@@ -21,11 +21,13 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { canViewCase } from "@/lib/access";
+import { NOTARIAL_FEE, dossierScope } from "@/lib/billing";
 import { familyCases, money } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { Metrics, PageHeading } from "./shell";
 import { LineageDetails } from "./lineage-details";
 import { RestrictedNotice } from "./identity";
+import { Checkout } from "./checkout";
 
 function Lineage({
   generation,
@@ -134,6 +136,10 @@ const DETAILS_OPEN_MS = 5000;
 export function RadarPage(): ReactElement {
   const state = usePizon();
   const [document, setDocument] = useState("");
+  const dossierReady =
+    state.scanned &&
+    !state.scanning &&
+    state.settlement(dossierScope(state.selected.id)) !== "pending";
   const [personSelection, setPersonSelection] = useState<PersonSelection | null>(null);
   const generation =
     personSelection !== null && personSelection.caseId === state.selected.id
@@ -321,13 +327,22 @@ export function RadarPage(): ReactElement {
                 Ativo bloqueado por sigilo legal — pronto para reivindicação judicial/cartorial.
               </span>
             </div>
+            {state.scanned && !state.scanning && (
+              <div className="mb-4">
+                <Checkout
+                  scope={dossierScope(state.selected.id)}
+                  subject="o dossiê jurídico e o certificado"
+                  total={money(NOTARIAL_FEE)}
+                />
+              </div>
+            )}
             <Button
               variant="success"
-              disabled={!state.scanned || state.scanning}
-              asChild={state.scanned && !state.scanning}
+              disabled={!dossierReady}
+              asChild={dossierReady}
               className="mt-auto h-11 w-full font-mono text-xs"
             >
-              {state.scanned && !state.scanning ? (
+              {dossierReady ? (
                 <Link
                   to="/validacao"
                   onClick={() => {

@@ -21,7 +21,16 @@ import {
 import type { GoogleAccount, Profile, ProfileDraft, Role } from "@/lib/access";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { EXPRESS_RULE, GOV_RULE, sealCode } from "@/lib/express";
+import { EXPRESS_RULE, GOV_RULE, expressServices, sealCode } from "@/lib/express";
+import {
+  BILLING_RULE,
+  EXPRESS_SCOPE,
+  WAIVER_RULE,
+  chargeLabel,
+  scopeKey,
+  settlementOf,
+} from "@/lib/billing";
+import type { Settlement } from "@/lib/billing";
 import type { ExpressDraft, ExpressRecord } from "@/lib/express";
 import { emptyPlan } from "@/lib/estate";
 import type { EstatePlan } from "@/lib/estate";
@@ -58,6 +67,10 @@ interface PizonState {
   govPhase: GovPhase;
   govVerified: boolean;
   expressRecords: Array<ExpressRecord>;
+  feeWaived: boolean;
+  settlement: (scope: string) => Settlement;
+  payScope: (scope: string, summary: string) => Promise<void>;
+  grantWaiver: (proof: string, hash: string) => Promise<void>;
   setGovOpen: (value: boolean) => void;
   startGov: () => void;
   issueExpress: (draft: ExpressDraft) => Promise<ExpressRecord>;
@@ -154,6 +167,9 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const [govBusy, setGovBusy] = useState(false);
   const [verifiedIds, setVerifiedIds] = useState<Array<string>>([]);
   const [expressRecords, setExpressRecords] = useState<Array<ExpressRecord>>([]);
+  const [paidScopes, setPaidScopes] = useState<Array<string>>([]);
+  const [exemptIds, setExemptIds] = useState<Array<string>>([]);
+  const feeWaived = exemptIds.includes(profile.id);
   const govVerified = verifiedIds.includes(profile.id);
   const govPhase: GovPhase = govBusy ? "verifying" : "done";
   const plan = plans.find((item) => item.owner === profile.id)?.plan ?? emptyPlan;
@@ -401,10 +417,34 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     }, 2000);
   }
 
+  function settlement(scope: string): Settlement {
+    return settlementOf(feeWaived, paidScopes.includes(scopeKey(profile.id, scope)));
+  }
+
+  async function payScope(scope: string, summary: string): Promise<void> {
+    const key = scopeKey(profile.id, scope);
+    await log(`Pagamento simulado aprovado via PIX / Cartão · ${summary}`, BILLING_RULE);
+    setPaidScopes((current) => (current.includes(key) ? current : [...current, key]));
+  }
+
+  async function grantWaiver(proof: string, hash: string): Promise<void> {
+    const acting = profile;
+    await log(
+      `ISENÇÃO INTEGRAL CONCEDIDA · declaração de hipossuficiência (art. 98 do CPC) · comprovante ${proof} · SHA-256 ${hash} · total R$ 0,00`,
+      WAIVER_RULE,
+    );
+    setExemptIds((current) => (current.includes(acting.id) ? current : [...current, acting.id]));
+  }
+
   async function issueExpress(draft: ExpressDraft): Promise<ExpressRecord> {
+    if (settlement(EXPRESS_SCOPE) === "pending") {
+      throw new Error("Emolumento simulado pendente");
+    }
     const seal = sealCode(draft.service, draft.hash);
+    const price = expressServices.find((item) => item.id === draft.service)?.price ?? 0;
+    const charge = chargeLabel(price, feeWaived);
     const event = await log(
-      `Balcão Express · ${draft.title} · selo ${seal} · SHA-256 ${draft.hash}`,
+      `Balcão Express · ${draft.title} · selo ${seal} · emolumento simulado ${charge} · SHA-256 ${draft.hash}`,
       draft.rule === "" ? EXPRESS_RULE : draft.rule,
     );
     const record: ExpressRecord = {
@@ -413,6 +453,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       seal,
       issuedAt: event.payload.timestamp,
       actor: event.payload.actor,
+      charge,
     };
     setExpressRecords((current) => [record, ...current]);
     return record;
@@ -466,6 +507,10 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         govPhase,
         govVerified,
         expressRecords,
+        feeWaived,
+        settlement,
+        payScope,
+        grantWaiver,
         setGovOpen,
         startGov,
         issueExpress,

@@ -207,10 +207,12 @@ export interface Redemption {
   net: number;
 }
 
+export const SUCCESS_FEE_RATE = 1.5;
+
 export function calculateRedemption(person: FamilyCase, rule: Jurisdiction): Redemption {
   const gross = person.value * person.exchange;
   const tax = (gross * rule.tax) / 100;
-  const fee = gross * 0.01;
+  const fee = (gross * SUCCESS_FEE_RATE) / 100;
   return { gross, tax, fee, net: gross - tax - fee };
 }
 
