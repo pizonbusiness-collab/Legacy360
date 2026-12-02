@@ -957,7 +957,7 @@
     animation-duration: 3s !important;
   }
   .gazette-window[data-playing="true"] .gazette-track {
-    animation-duration: 150s !important;
+    animation-duration: 75s !important;
   }
 }
 .access-denied {
@@ -1058,7 +1058,7 @@
   text-underline-offset: 3px;
 }
 .gazette-window[data-playing="true"] .gazette-track {
-  animation: gazette-scroll 150s linear infinite;
+  animation: gazette-scroll 75s linear infinite;
 }
 .gazette-window[data-playing="true"]:hover .gazette-track,
 .gazette-window[data-playing="true"]:focus-within .gazette-track {
