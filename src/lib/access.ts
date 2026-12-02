@@ -72,6 +72,21 @@ export const demoProfiles: Array<Profile> = [
   },
 ];
 
+export function demoHeir(person: FamilyCase): Profile {
+  const known = demoProfiles.find(
+    (item) => normalizeDocument(item.document) === normalizeDocument(person.document),
+  );
+  return (
+    known ?? {
+      id: person.id,
+      name: person.name,
+      document: person.document,
+      role: "heir",
+      quickLabel: `${person.name} (Herdeiro)`,
+    }
+  );
+}
+
 export function normalizeDocument(value: string): string {
   return value.replaceAll(/[.\s-]/gu, "").toUpperCase();
 }

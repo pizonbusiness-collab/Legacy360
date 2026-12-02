@@ -237,7 +237,7 @@ export function RadarPage(): ReactElement {
             className={`case-button ${state.selected.id === person.id ? "selected" : ""}`}
             onClick={() => {
               setDocument(person.document);
-              void state.scan(person.document);
+              void state.openDemoCase(person);
             }}
           >
             <div className="flex w-full items-center gap-2">

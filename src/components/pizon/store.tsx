@@ -9,6 +9,7 @@ import {
   actorLabel,
   canTrackDocument,
   customProfile,
+  demoHeir,
   demoProfiles,
   googleProfile,
   isGoogleProfile,
@@ -84,6 +85,7 @@ interface PizonState {
   downloadReceipt: (record: ReceiptDocument) => void;
   setIdentityOpen: (value: boolean) => void;
   switchProfile: (next: Profile) => void;
+  openDemoCase: (person: FamilyCase) => Promise<void>;
   createProfile: (draft: ProfileDraft) => void;
   googleAccount: GoogleAccount | null;
   setGoogleRole: (role: Role) => void;
@@ -154,7 +156,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const queue = useRef<Promise<LedgerEvent | null>>(Promise.resolve(null));
   const scanBusy = useRef(false);
   const [scanning, setScanning] = useState(false);
-  const [scanned, setScanned] = useState(false);
+  const [scanned, setScanned] = useState(true);
   const [conflict, setConflict] = useState(firstCase.conflict);
   const [taxPaid, setTaxPaid] = useState(false);
   const [revoked, setRevoked] = useState(false);
@@ -362,10 +364,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     return runScan(document, profile);
   }
 
-  function switchProfile(next: Profile): void {
-    if (next.id === profile.id) {
-      return;
-    }
+  function activate(next: Profile): void {
     setProfile(next);
     setError("");
     setAccessDenied(false);
@@ -374,6 +373,22 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       ACCESS_RULE,
       actorLabel(next),
     );
+  }
+
+  function openDemoCase(person: FamilyCase): Promise<void> {
+    if (canTrackDocument(profile, person.document)) {
+      return runScan(person.document, profile);
+    }
+    const next = demoHeir(person);
+    activate(next);
+    return runScan(person.document, next);
+  }
+
+  function switchProfile(next: Profile): void {
+    if (next.id === profile.id) {
+      return;
+    }
+    activate(next);
     const own = familyCases.find(
       (item) => normalizeDocument(item.document) === normalizeDocument(next.document),
     );
@@ -575,6 +590,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         downloadReceipt,
         setIdentityOpen,
         switchProfile,
+        openDemoCase,
         createProfile,
         googleAccount,
         setGoogleRole,

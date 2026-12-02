@@ -76,3 +76,4 @@ them unused.
 - Portal do Cartório shows only live web-search results (`src/lib/portal.server.ts`); never hard-code news.
 - Simulated fees and waiver rules live in `src/lib/billing.ts`; state goes through the root provider and the shared `Checkout`, so every charge or waiver is audited. Never add a real payment provider.
 - Express/dossier receipts share `ReceiptDocument` and `receiptHtml`; freeze data at issue and use provider `downloadReceipt` to audit once.
+- Demo case cards call provider `openDemoCase`: when the active profile cannot track that document it switches to `demoHeir(person)` (audited) before scanning; typed searches still go through `scan` and keep the LGPD block.

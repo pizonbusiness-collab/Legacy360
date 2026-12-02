@@ -6,6 +6,7 @@ import {
   canTrackDocument,
   canViewCase,
   customProfile,
+  demoHeir,
   draftReady,
   isPhotoLink,
   demoProfiles,
@@ -161,5 +162,20 @@ describe("criação de conta com e-mail, nome completo e foto", () => {
     expect(isPhotoLink("https://exemplo.com/foto.jpg")).toBe(true);
     expect(isPhotoLink("javascript:alert(1)")).toBe(false);
     expect(isPhotoLink("foto.jpg")).toBe(false);
+  });
+});
+
+describe("cards de demonstração trocam o perfil ativo", () => {
+  it("cada um dos 3 casos tem um herdeiro de demonstração que rastreia só o próprio documento", () => {
+    expect(familyCases).toHaveLength(3);
+    for (const person of familyCases) {
+      const heir = demoHeir(person);
+      expect(heir.role).toBe("heir");
+      expect(heir.name).toBe(person.name);
+      expect(canViewCase(heir, person)).toBe(true);
+      for (const other of familyCases.filter((item) => item.id !== person.id)) {
+        expect(canTrackDocument(heir, other.document)).toBe(false);
+      }
+    }
   });
 });
