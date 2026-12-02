@@ -16,6 +16,7 @@ import { Route as JurisdicoesRouteImport } from './routes/jurisdicoes'
 import { Route as PlanejamentoRouteImport } from './routes/planejamento'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as ValidacaoRouteImport } from './routes/validacao'
+import { Route as ApiPublicJobsBoletimRouteImport } from './routes/api/public/jobs/boletim'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const ValidacaoRoute = ValidacaoRouteImport.update({
   path: '/validacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsBoletimRoute = ApiPublicJobsBoletimRouteImport.update({
+  id: '/api/public/jobs/boletim',
+  path: '/api/public/jobs/boletim',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/planejamento': typeof PlanejamentoRoute
   '/portal': typeof PortalRoute
   '/validacao': typeof ValidacaoRoute
+  '/api/public/jobs/boletim': typeof ApiPublicJobsBoletimRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/planejamento': typeof PlanejamentoRoute
   '/portal': typeof PortalRoute
   '/validacao': typeof ValidacaoRoute
+  '/api/public/jobs/boletim': typeof ApiPublicJobsBoletimRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/planejamento': typeof PlanejamentoRoute
   '/portal': typeof PortalRoute
   '/validacao': typeof ValidacaoRoute
+  '/api/public/jobs/boletim': typeof ApiPublicJobsBoletimRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/planejamento'
     | '/portal'
     | '/validacao'
+    | '/api/public/jobs/boletim'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/planejamento'
     | '/portal'
     | '/validacao'
+    | '/api/public/jobs/boletim'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/planejamento'
     | '/portal'
     | '/validacao'
+    | '/api/public/jobs/boletim'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +131,7 @@ export interface RootRouteChildren {
   PlanejamentoRoute: typeof PlanejamentoRoute
   PortalRoute: typeof PortalRoute
   ValidacaoRoute: typeof ValidacaoRoute
+  ApiPublicJobsBoletimRoute: typeof ApiPublicJobsBoletimRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ValidacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/boletim': {
+      id: '/api/public/jobs/boletim'
+      path: '/api/public/jobs/boletim'
+      fullPath: '/api/public/jobs/boletim'
+      preLoaderRoute: typeof ApiPublicJobsBoletimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlanejamentoRoute: PlanejamentoRoute,
   PortalRoute: PortalRoute,
   ValidacaoRoute: ValidacaoRoute,
+  ApiPublicJobsBoletimRoute: ApiPublicJobsBoletimRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

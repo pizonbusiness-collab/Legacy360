@@ -151,6 +151,21 @@ export function LinaDock(): ReactElement {
         : "Os três exemplos mostram como uma família pode encontrar um patrimônio de seus bisavós. Tudo aqui é fictício: encontrar um ativo não significa que ele já pode ser transferido."
       : "Seu certificado de demonstração está pronto. O código e o hash permitem conferir se o documento mudou. Ele não realiza uma transferência real.";
 
+  const { registerLina } = state;
+  useEffect(() => {
+    registerLina((question) => {
+      setOpen(true);
+      if (generated.isPending || writing !== null) {
+        setDraft(question);
+      } else {
+        sendQuestion(question);
+      }
+    });
+    return () => {
+      registerLina(null);
+    };
+  });
+
   useEffect(() => {
     if (open && generated.isPending) {
       endRef.current?.scrollIntoView({ block: "nearest" });

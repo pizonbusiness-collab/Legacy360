@@ -18,3 +18,4 @@
 - [x] Recibo simulado (valor pago ou isenção) no certificado baixado e na tela.
 - [x] Recibo simulado em cada documento emitido no Balcão Express.
 - [x] Baixar o recibo do Dossiê Jurídico com os mesmos dados financeiros e auditoria única do Balcão Express.
+- [x] Boletim Oficial & Gazeta Cartorial: leitura das fontes de hora em hora, 4 cards de jornal no Portal, faixa de manchetes no rodapé e pergunta direta à Lina.

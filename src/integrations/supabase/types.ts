@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      boletim_edicoes: {
+        Row: {
+          feeds_ok: number
+          feeds_total: number
+          id: number
+          items: NonNullable<Json>
+          synced_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          feeds_ok?: number
+          feeds_total?: number
+          id?: number
+          items?: NonNullable<Json>
+          synced_at?: string
+        }
+        Update: {
+          feeds_ok?: number
+          feeds_total?: number
+          id?: number
+          items?: NonNullable<Json>
+          synced_at?: string
+        }
+        Relationships: []
+      }
       lina_messages: {
         Row: {
           body: string

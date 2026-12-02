@@ -84,6 +84,8 @@ interface PizonState {
   issueExpress: (draft: ExpressDraft) => Promise<ExpressRecord>;
   downloadReceipt: (record: ReceiptDocument) => void;
   setIdentityOpen: (value: boolean) => void;
+  askLinaAbout: (question: string) => void;
+  registerLina: (handler: ((question: string) => void) | null) => void;
   switchProfile: (next: Profile) => void;
   openDemoCase: (person: FamilyCase) => Promise<void>;
   createProfile: (draft: ProfileDraft) => void;
@@ -172,6 +174,14 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const [profile, setProfile] = useState(firstProfile);
   const [customProfiles, setCustomProfiles] = useState<Array<Profile>>([]);
   const [identityOpen, setIdentityOpen] = useState(false);
+  // The dock registers how to open the chat with a question, so any page can ask Lina.
+  const linaHandler = useRef<((question: string) => void) | null>(null);
+  const registerLina = useCallback((handler: ((question: string) => void) | null): void => {
+    linaHandler.current = handler;
+  }, []);
+  const askLinaAbout = useCallback((question: string): void => {
+    linaHandler.current?.(question);
+  }, []);
   const [plans, setPlans] = useState(starterPlans);
   const [govOpen, setGovOpen] = useState(false);
   const [govBusy, setGovBusy] = useState(false);
@@ -589,6 +599,8 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         issueExpress,
         downloadReceipt,
         setIdentityOpen,
+        askLinaAbout,
+        registerLina,
         switchProfile,
         openDemoCase,
         createProfile,
