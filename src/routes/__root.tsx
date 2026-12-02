@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import appleTouchIcon from "@/assets/pizon-apple-touch-180.png.asset.json";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PizonProvider } from "@/components/pizon/store";
 import { AppShell } from "@/components/pizon/shell";
@@ -111,7 +112,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "apple-touch-icon", href: appleTouchIcon.url },
     ],
   }),
   shellComponent: RootShell,

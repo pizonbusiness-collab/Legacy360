@@ -61,6 +61,7 @@ them unused.
 - Generate Lina's answers only in `src/lib/lina.server.ts` through the Lovable AI Gateway SDK, sending the screen summary built in `lina.tsx`; `finishLinaAnswer` in `src/lib/lina.ts` appends the fixed AI reminder in code unless the model marks the reply as casual, so the reminder never depends on the model writing it.
 - Generate AI Gateway model types with `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway`, because generated declarations cannot meet the strict lint and that folder is already lint-exempt.
 - Installability is manifest-only (`public/manifest.webmanifest` + icons); add no service worker unless the user asks for offline use, because cached shells break previews.
+- Installation icons use immutable CDN asset pointers in the manifest and Apple head link; keep the favicon in public, so logo changes avoid stale installation-image URLs.
 - Derive clickable lineage profiles from the active family case and generation; mark ancestors beyond the known chain as unavailable to avoid inventing relationships or personal inheritance shares.
 - Profiles and access control are a session-only simulation: every permission check goes through the pure helpers in `src/lib/access.ts` (role → permission grants), never inline role comparisons in components, so a new role or permission is one data change. Never present it as real authentication or real Gov.br.
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents, because non-notary profiles see only their own audit rows.
