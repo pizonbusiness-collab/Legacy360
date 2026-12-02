@@ -239,6 +239,7 @@ export function PlanningPage(): ReactElement {
             </p>
             <Button
               variant="success"
+              className="h-auto min-h-9 whitespace-normal py-2"
               disabled={!canRegister(plan)}
               onClick={() => {
                 const next = registerPlan(plan);
@@ -253,6 +254,7 @@ export function PlanningPage(): ReactElement {
             </Button>
             <Button
               variant="destructive"
+              className="h-auto min-h-9 whitespace-normal py-2"
               disabled={!locked}
               onClick={() => {
                 savePlan(

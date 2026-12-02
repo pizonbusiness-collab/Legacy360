@@ -821,9 +821,12 @@
     display: flex;
     padding: 5px 8px;
     gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   .nav-item {
-    flex: 1;
+    flex: 1 0 68px;
+    min-width: 0;
     flex-direction: column;
     gap: 4px;
     padding: 9px 4px;
@@ -871,8 +874,16 @@
     min-width: 0;
   }
   .ancestor {
-    width: 160px;
+    width: 172px;
     left: 58% !important;
+  }
+  .field.scanner-input {
+    padding-left: 42px;
+    padding-right: 8px;
+  }
+  .field.scanner-input::placeholder {
+    font-size: 11px;
+    letter-spacing: -0.02em;
   }
   .legal-footer {
     padding: 18px 16px 88px;

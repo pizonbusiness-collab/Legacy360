@@ -148,7 +148,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           </span>
         </div>
         <header className="topbar">
-          <div className="flex items-center gap-2 text-xs">
+          <div className="flex shrink-0 items-center gap-2 text-xs">
             <span className="mobile-brand text-lg font-semibold">
               PizoN<span className="text-primary">.</span>
             </span>
@@ -156,7 +156,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             <ChevronRight size={13} className="hidden text-muted-foreground md:block" />
             <span className="hidden sm:inline">{current?.label ?? "Cartório digital"}</span>
           </div>
-          <div className="flex items-center gap-3 md:gap-5">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3 md:gap-5">
             <span className="hidden items-center gap-2 font-mono text-[9px] text-success lg:flex">
               <span className="status-dot" /> SISTEMA OPERACIONAL
             </span>
@@ -164,13 +164,17 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             <Button
               variant="outline"
               size="sm"
-              className="h-9 gap-2 text-[11px]"
+              className="h-9 gap-2 px-2.5 text-[11px] sm:px-3"
+              aria-label="Trocar Perfil / Criar Conta"
               onClick={() => {
                 state.setIdentityOpen(true);
               }}
             >
               <KeyRound />
-              Trocar Perfil / Criar Conta
+              <span className="sm:hidden">
+                Perfil<span className="max-[359px]:hidden"> / Conta</span>
+              </span>
+              <span className="hidden sm:inline">Trocar Perfil / Criar Conta</span>
             </Button>
             <div className="relative">
               <Button
