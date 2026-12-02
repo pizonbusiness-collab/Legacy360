@@ -69,6 +69,10 @@ export const linaTips = {
     pose: "/lina/prancheta.png",
     text: "Aqui ficam os avisos legais, as regras de uso e a proteção da marca PizoN. Clique no título para abrir e ler.",
   },
+  install: {
+    pose: "/lina/comemorando.png",
+    text: "Leve o PizoN T-Scan no celular: toque aqui para instalar o app na tela inicial e abrir com um toque.",
+  },
 } satisfies Record<string, LinaTip>;
 
 export type LinaTipId = keyof typeof linaTips;
@@ -99,6 +103,7 @@ export function parseTipId(value: string | undefined): LinaTipId | null {
     "simulation",
     "topbar",
     "legal",
+    "install",
   ];
   return ids.find((id) => id === value) ?? null;
 }

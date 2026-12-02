@@ -98,6 +98,7 @@ export function InstallAppButton(): ReactElement | null {
         size="sm"
         className="install-trigger h-7 gap-1.5 px-2.5 text-xs"
         aria-expanded={help}
+        data-lina-tip="install"
         disabled={installing}
         onClick={() => {
           void install();
