@@ -75,7 +75,7 @@ them unused.
 - Lina hover tips: `src/lib/lina-tips.ts` + `data-lina-tip`.
 
 - Custom-profile rules: `draftReady`/`customProfile` (`src/lib/access.ts`); photos stay in session state.
-- Portal search shows only live web-search results (`src/lib/portal.server.ts`). The Boletim is the one exception: hourly RSS via the managed schedule → `/api/public/jobs/boletim` → one public row; feeds, relevance and the source-verified curated reserve are data in `src/lib/boletim.ts`. Never add an unverified reserve item.
+- Portal search shows only live web-search results (`src/lib/portal.server.ts`). The Boletim is the one exception: hourly RSS via the managed schedule → `/api/public/jobs/boletim` → one row with no public table access, read only through the `getEdition` server function; feeds, relevance and the source-verified curated reserve are data in `src/lib/boletim.ts`. Never add an unverified reserve item.
 - Simulated fees and waiver rules live in `src/lib/billing.ts`; state goes through the root provider and the shared `Checkout`, so every charge or waiver is audited. Never add a real payment provider.
 - Receipts share `ReceiptDocument`/`receiptHtml`; freeze data at issue; provider `downloadReceipt` audits once.
 - Demo case cards call `openDemoCase` (switches to `demoHeir` when blocked, audited); typed searches keep the LGPD block.

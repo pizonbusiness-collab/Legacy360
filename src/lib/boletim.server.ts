@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { composeEdition, feedSources, parseFeed } from "./boletim";
-import type { FeedSource, NewsItem } from "./boletim";
+import { composeEdition, editionFrom, feedSources, parseFeed } from "./boletim";
+import type { Edition, FeedSource, NewsItem } from "./boletim";
 
 export interface RefreshResult {
   items: number;
@@ -45,4 +45,13 @@ export async function refreshBoletim(): Promise<RefreshResult> {
     throw new Error(`Boletim não gravado: ${error.message}`);
   }
   return { items: items.length, feedsOk: available.length, feedsTotal: feedSources.length };
+}
+
+// The table has no public access; only this server-side read returns the stored edition.
+export async function readEdition(): Promise<Edition> {
+  const { data, error } = await supabaseAdmin
+    .from("boletim_edicoes")
+    .select("synced_at, items, feeds_ok, feeds_total")
+    .maybeSingle();
+  return editionFrom(error === null ? data : null);
 }
