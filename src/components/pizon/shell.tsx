@@ -361,14 +361,14 @@ export function Metrics(): ReactElement {
 
 export function EmptyDossier(): ReactElement {
   return (
-    <div className="panel py-16 text-center">
+    <div className="panel py-16 text-center" data-lina-tip="validation">
       <BookOpen size={36} className="mx-auto text-primary" />
       <h2 className="mt-5 text-lg font-medium">Nenhum dossiê em validação</h2>
       <p className="mt-2 text-xs text-muted-foreground">
         Selecione um caso e conclua a varredura patrimonial.
       </p>
       <Button asChild className="mt-6">
-        <Link to="/">
+        <Link to="/" data-lina-tip="scan">
           <Radar />
           Abrir PizoN T-Scan
           <ArrowUpRight />
