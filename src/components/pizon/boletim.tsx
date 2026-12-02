@@ -280,7 +280,11 @@ export function BoletimTicker(): ReactElement | null {
   const copies = playing ? [false, true] : [false];
 
   return (
-    <aside className="gazette-ticker" aria-label="Manchetes da Gazeta Cartorial">
+    <aside
+      className="gazette-ticker"
+      aria-label="Manchetes da Gazeta Cartorial"
+      data-lina-tip="portal"
+    >
       <span className="flex items-center gap-1.5 font-semibold text-gold">
         <Newspaper size={13} />
         GAZETA

@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
-import { TIP_DELAY_MS, linaTips, parseTipId, placeTip, tipAnchor } from "@/lib/lina-tips";
+import {
+  TIP_DELAY_MS,
+  TIP_VISIBLE_MS,
+  linaTips,
+  parseTipId,
+  placeTip,
+  tipAnchor,
+} from "@/lib/lina-tips";
 import type { LinaTipId } from "@/lib/lina-tips";
 
 interface ShownTip {
@@ -11,8 +18,8 @@ interface ShownTip {
 }
 
 // One listener for the whole app: any element marked with data-lina-tip gets Lina's card
-// after the pointer rests on it for a second. The card ignores the pointer, so it never
-// blocks a click.
+// after the pointer rests on it for a second, and the card leaves by itself three seconds
+// later. The card ignores the pointer, so it never blocks a click.
 export function LinaSmartTooltip({ enabled }: { enabled: boolean }): ReactElement | null {
   const [shown, setShown] = useState<ShownTip | null>(null);
 
@@ -47,6 +54,10 @@ export function LinaSmartTooltip({ enabled }: { enabled: boolean }): ReactElemen
           id,
           ...placeTip(box, { width: window.innerWidth, height: window.innerHeight }, beside),
         });
+        // The area stays "current", so the card only returns after the pointer visits another one.
+        timer = window.setTimeout(() => {
+          setShown(null);
+        }, TIP_VISIBLE_MS);
       }, TIP_DELAY_MS);
     };
     const over = (event: MouseEvent): void => {

@@ -86,6 +86,8 @@ export const linaTips = {
 export type LinaTipId = keyof typeof linaTips;
 
 export const TIP_DELAY_MS = 1000;
+// The card leaves on its own so it never sits over what the user is reading.
+export const TIP_VISIBLE_MS = 3000;
 export const TIP_WIDTH = 440;
 export const TIP_HEIGHT = 124;
 // Areas bigger than this get the card next to the pointer instead of next to their edge.
@@ -93,28 +95,13 @@ export const LARGE_AREA = { width: 520, height: 220 };
 const GAP = 10;
 const EDGE = 8;
 
+function isTipId(value: string): value is LinaTipId {
+  return Object.hasOwn(linaTips, value);
+}
+
+// Every entry of linaTips is valid, so a new tip never needs a second list.
 export function parseTipId(value: string | undefined): LinaTipId | null {
-  const ids: Array<LinaTipId> = [
-    "scan",
-    "validation",
-    "jurisdictions",
-    "audit",
-    "express",
-    "portal",
-    "alert",
-    "fees",
-    "identity",
-    "metrics",
-    "cases",
-    "lineage",
-    "protection",
-    "simulation",
-    "topbar",
-    "legal",
-    "install",
-    "planning",
-  ];
-  return ids.find((id) => id === value) ?? null;
+  return value !== undefined && isTipId(value) ? value : null;
 }
 
 export interface TipBox {

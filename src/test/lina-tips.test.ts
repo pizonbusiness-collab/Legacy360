@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   TIP_DELAY_MS,
   TIP_HEIGHT,
+  TIP_VISIBLE_MS,
   linaTips,
   parseTipId,
   placeTip,
@@ -25,6 +26,17 @@ describe("Lina hover tips", () => {
     expect(linaTips.alert.pose).toBe("/lina/alerta.png");
     expect(linaTips.fees.pose).toBe("/lina/cofrinho.png");
     expect(linaTips.identity.pose).toBe("/lina/ola.png");
+  });
+
+  it("hides by itself three seconds after showing", () => {
+    expect(TIP_VISIBLE_MS).toBe(3000);
+  });
+
+  it("accepts every registered tip, including the Estados page", () => {
+    expect(parseTipId("lifecycle")).toBe("lifecycle");
+    for (const id of Object.keys(linaTips)) {
+      expect(parseTipId(id)).toBe(id);
+    }
   });
 
   it("ignores unknown tip names", () => {

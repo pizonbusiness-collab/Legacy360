@@ -163,7 +163,7 @@ export function IdentityDialog(): ReactElement {
 
   return (
     <Dialog open={state.identityOpen} onOpenChange={state.setIdentityOpen}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto border-border bg-card sm:max-w-3xl">
+      <DialogContent data-lina-tip="identity" className="max-h-[92vh] overflow-y-auto border-border bg-card sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <KeyRound size={18} className="text-primary" />
