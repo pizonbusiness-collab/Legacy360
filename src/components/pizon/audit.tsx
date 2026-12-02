@@ -92,10 +92,10 @@ export function AuditPage(): ReactElement {
         {events.length === 0 ? (
           <div className="border-t border-border py-16 text-center">
             <Fingerprint size={32} className="mx-auto text-primary" />
-            <p className="mt-4 text-sm">A trilha começa com a primeira varredura</p>
+            <p className="mt-4 text-sm">Nenhum registro disponível para este perfil</p>
             <p className="mt-2 text-xs text-muted-foreground">
-              Os hashes serão calculados a partir das suas ações, sem registros fictícios
-              pré-gerados.
+              Os registros demonstrativos iniciais estão na auditoria global do Tabelião. Suas
+              novas ações serão registradas nesta sessão.
             </p>
           </div>
         ) : (

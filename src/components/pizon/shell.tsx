@@ -53,7 +53,7 @@ const legalNotices = [
   },
   {
     title: "Proteção da marca PizoN",
-    text: "O nome PizoN, a expressão PizoN T-Scan, o símbolo hexagonal, as cores e a apresentação visual identificam este projeto e não podem ser usados, imitados ou associados a produtos e serviços de terceiros sem autorização, nos termos da Lei nº 9.279/1996 (Propriedade Industrial), inclusive quanto à concorrência desleal e à confusão do público.",
+    text: "O nome PizoN, a expressão PizoN T-Scan, o brasão notarial-tecnológico, as cores e a apresentação visual identificam este projeto e não podem ser usados, imitados ou associados a produtos e serviços de terceiros sem autorização, nos termos da Lei nº 9.279/1996 (Propriedade Industrial), inclusive quanto à concorrência desleal e à confusão do público.",
   },
   {
     title: "Uso permitido",

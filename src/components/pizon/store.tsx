@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode, ReactElement } from "react";
-import { familyCases, jurisdictions, hashPayload } from "@/lib/pizon";
+import { familyCases, jurisdictions } from "@/lib/pizon";
 import type { FamilyCase, Jurisdiction, LedgerEvent } from "@/lib/pizon";
 import {
   ACCESS_RULE,
@@ -46,6 +46,7 @@ import { EVENT_RULE, TRUSTED_TOTAL, eventChannels } from "@/lib/lifecycle";
 import type { Destination } from "@/lib/lifecycle";
 import { canTrackKey, findKey, keyAudit, primaryKey } from "@/lib/documents";
 import type { DocumentKey } from "@/lib/documents";
+import { initialLedger, nextLedgerEvent } from "@/lib/ledger";
 
 interface Certificate {
   id: string;
@@ -183,8 +184,8 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const [scanKey, setScanKey] = useState(() => primaryKey(firstCase));
   const [rules, setRules] = useState(jurisdictions);
   const [country, setCountryValue] = useState(firstCase.country);
-  const [ledger, setLedger] = useState<Array<LedgerEvent>>([]);
-  const ledgerRef = useRef<Array<LedgerEvent>>([]);
+  const [ledger, setLedger] = useState<Array<LedgerEvent>>(() => [...initialLedger]);
+  const ledgerRef = useRef<Array<LedgerEvent>>(ledger);
   const queue = useRef<Promise<LedgerEvent | null>>(Promise.resolve(null));
   const scanBusy = useRef(false);
   const [scanning, setScanning] = useState(false);
@@ -233,16 +234,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const append = useCallback(
     (action: string, ruleText: string, actor: string): Promise<LedgerEvent> => {
       const task = queue.current.then(async () => {
-        const payload = {
-          id: `EVT-${String(ledgerRef.current.length + 1).padStart(5, "0")}`,
-          timestamp: new Date().toISOString(),
-          actor,
-          action,
-          rule: ruleText,
-          previousHash: ledgerRef.current.at(-1)?.hash ?? "0".repeat(64),
-        };
-        const hash = await hashPayload(payload);
-        const event = { payload, hash };
+        const event = await nextLedgerEvent(ledgerRef.current, action, ruleText, actor);
         ledgerRef.current = [...ledgerRef.current, event];
         setLedger(ledgerRef.current);
         return event;
@@ -263,19 +255,6 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   ): Promise<LedgerEvent> {
     return append(action, ruleText, actor);
   }
-
-  const initialLogged = useRef(false);
-  useEffect(() => {
-    if (initialLogged.current) {
-      return;
-    }
-    initialLogged.current = true;
-    void append(
-      "Caso inicial carregado · varredura de abertura",
-      firstCase.country,
-      actorLabel(firstProfile),
-    );
-  }, [append, firstCase, firstProfile]);
 
   const [googleAccount, setGoogleAccount] = useState<GoogleAccount | null>(null);
   const googleRef = useRef<Profile | null>(null);

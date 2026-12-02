@@ -1,4 +1,5 @@
 # PizoN T-Scan
+- [x] Atualizar o termo do brasão nos avisos de marca e iniciar a auditoria em 03 com três cadastros demonstrativos SHA-256 válidos.
 - [x] Radar com três famílias, árvore até bisavós e scanner de 1,8 segundos.
 - [x] Validação, testemunhas, contestação, jurisdição e certificado simulado.
 - [x] Regras de países editáveis na sessão.
