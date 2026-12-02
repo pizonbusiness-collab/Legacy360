@@ -79,3 +79,5 @@ them unused.
 - Simulated fees and waiver rules live in `src/lib/billing.ts`; state goes through the root provider and the shared `Checkout`, so every charge or waiver is audited. Never add a real payment provider.
 - Receipts share `ReceiptDocument`/`receiptHtml`; freeze data at issue; provider `downloadReceipt` audits once.
 - Demo case cards call `openDemoCase` (switches to `demoHeir` when blocked, audited); typed searches keep the LGPD block.
+- Dossier lifecycle (states, transitions, guards, 2-of-3 trusted rule, event channels, jury scenarios) is data in `src/lib/lifecycle.ts`; Validation derives eligibility from `dossierState`/`canTransition`, and the Estados page runs the same `scenarios` the vitest suite asserts, so the on-screen PASS is never hardcoded.
+- Holder plan versions come from `versionKind`/`amendPlan` (`src/lib/estate.ts`) and are recorded only in provider `savePlan`, so every timeline entry carries a real audit hash; a case shows a holder only via `caseHolder`.

@@ -77,6 +77,10 @@ export const linaTips = {
     pose: "/lina/explicando.png",
     text: "Defina ainda em vida quem recebe cada parte dos seus ativos fictícios; registrar ou revogar fica gravado na auditoria.",
   },
+  lifecycle: {
+    pose: "/lina/prancheta.png",
+    text: "Aqui você vê cada estado do dossiê, roda os testes das transições em 1 clique e confere o que só cartório, juiz e lei decidem.",
+  },
 } satisfies Record<string, LinaTip>;
 
 export type LinaTipId = keyof typeof linaTips;

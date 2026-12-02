@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuditoriaRouteImport } from './routes/auditoria'
 import { Route as BalcaoRouteImport } from './routes/balcao'
+import { Route as EstadosRouteImport } from './routes/estados'
 import { Route as JurisdicoesRouteImport } from './routes/jurisdicoes'
 import { Route as PlanejamentoRouteImport } from './routes/planejamento'
 import { Route as PortalRouteImport } from './routes/portal'
@@ -31,6 +32,11 @@ const AuditoriaRoute = AuditoriaRouteImport.update({
 const BalcaoRoute = BalcaoRouteImport.update({
   id: '/balcao',
   path: '/balcao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstadosRoute = EstadosRouteImport.update({
+  id: '/estados',
+  path: '/estados',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JurisdicoesRoute = JurisdicoesRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auditoria': typeof AuditoriaRoute
   '/balcao': typeof BalcaoRoute
+  '/estados': typeof EstadosRoute
   '/jurisdicoes': typeof JurisdicoesRoute
   '/planejamento': typeof PlanejamentoRoute
   '/portal': typeof PortalRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auditoria': typeof AuditoriaRoute
   '/balcao': typeof BalcaoRoute
+  '/estados': typeof EstadosRoute
   '/jurisdicoes': typeof JurisdicoesRoute
   '/planejamento': typeof PlanejamentoRoute
   '/portal': typeof PortalRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auditoria': typeof AuditoriaRoute
   '/balcao': typeof BalcaoRoute
+  '/estados': typeof EstadosRoute
   '/jurisdicoes': typeof JurisdicoesRoute
   '/planejamento': typeof PlanejamentoRoute
   '/portal': typeof PortalRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auditoria'
     | '/balcao'
+    | '/estados'
     | '/jurisdicoes'
     | '/planejamento'
     | '/portal'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auditoria'
     | '/balcao'
+    | '/estados'
     | '/jurisdicoes'
     | '/planejamento'
     | '/portal'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auditoria'
     | '/balcao'
+    | '/estados'
     | '/jurisdicoes'
     | '/planejamento'
     | '/portal'
@@ -127,6 +139,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuditoriaRoute: typeof AuditoriaRoute
   BalcaoRoute: typeof BalcaoRoute
+  EstadosRoute: typeof EstadosRoute
   JurisdicoesRoute: typeof JurisdicoesRoute
   PlanejamentoRoute: typeof PlanejamentoRoute
   PortalRoute: typeof PortalRoute
@@ -155,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/balcao'
       fullPath: '/balcao'
       preLoaderRoute: typeof BalcaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estados': {
+      id: '/estados'
+      path: '/estados'
+      fullPath: '/estados'
+      preLoaderRoute: typeof EstadosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jurisdicoes': {
@@ -199,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuditoriaRoute: AuditoriaRoute,
   BalcaoRoute: BalcaoRoute,
+  EstadosRoute: EstadosRoute,
   JurisdicoesRoute: JurisdicoesRoute,
   PlanejamentoRoute: PlanejamentoRoute,
   PortalRoute: PortalRoute,

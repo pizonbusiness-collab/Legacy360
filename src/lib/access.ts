@@ -196,3 +196,8 @@ export function customProfile(draft: ProfileDraft, id: string): Profile {
   }
   return created;
 }
+
+// The living holder linked to a case is the demo holder profile named as its ancestor.
+export function caseHolder(person: FamilyCase): Profile | undefined {
+  return demoProfiles.find((item) => item.role === "holder" && item.name === person.ancestor);
+}

@@ -19,3 +19,4 @@
 - [x] Recibo simulado em cada documento emitido no Balcão Express.
 - [x] Baixar o recibo do Dossiê Jurídico com os mesmos dados financeiros e auditoria única do Balcão Express.
 - [x] Boletim Oficial & Gazeta Cartorial: leitura das fontes de hora em hora, 4 cards de jornal no Portal, faixa de manchetes no rodapé e pergunta direta à Lina.
+- [x] Desafio 06: distribuição do titular com histórico de versões, comunicação por 4 canais, checklist de 4 marcos (2 de 3 pessoas de confiança) e aba Estados & Limites Legais com 5 testes em 1 clique.

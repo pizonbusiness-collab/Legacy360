@@ -7,7 +7,9 @@ import {
   LGPD_DENIED,
   LGPD_RULE,
   actorLabel,
+  can,
   canTrackDocument,
+  caseHolder,
   customProfile,
   demoHeir,
   demoProfiles,
@@ -38,14 +40,27 @@ import { downloadText } from "@/lib/download";
 import { firstDownload, receiptEvent, receiptFileName, receiptHtml } from "@/lib/receipt";
 import type { ReceiptDocument } from "@/lib/receipt";
 import type { ExpressDraft, ExpressRecord } from "@/lib/express";
-import { emptyPlan } from "@/lib/estate";
-import type { EstatePlan } from "@/lib/estate";
+import { emptyPlan, sharesSummary, versionKind } from "@/lib/estate";
+import type { EstatePlan, PlanVersion, VersionKind } from "@/lib/estate";
+import { EVENT_RULE, TRUSTED_TOTAL, eventChannels } from "@/lib/lifecycle";
+import type { Destination } from "@/lib/lifecycle";
 
 interface Certificate {
   id: string;
   hash: string;
   text: string;
+  choice: Destination;
   receipt: ReceiptDocument | null;
+}
+interface Distribution {
+  holder: Profile;
+  plan: EstatePlan;
+  history: Array<PlanVersion>;
+  own: boolean;
+}
+interface EventNotice {
+  eventId: string;
+  at: string;
 }
 interface PizonState {
   selected: FamilyCase;
@@ -70,6 +85,12 @@ interface PizonState {
   customProfiles: Array<Profile>;
   identityOpen: boolean;
   plan: EstatePlan;
+  distribution: Distribution | null;
+  notice: EventNotice | null;
+  notified: boolean;
+  notifyEvent: () => Promise<void>;
+  deathCertified: boolean;
+  setDeathCertified: (value: boolean) => void;
   govOpen: boolean;
   govPhase: GovPhase;
   govVerified: boolean;
@@ -115,6 +136,11 @@ interface OwnedPlan {
   owner: string;
   plan: EstatePlan;
 }
+interface OwnedVersion {
+  owner: string;
+  entry: PlanVersion;
+}
+const noWitnesses = Array.from({ length: TRUSTED_TOTAL }, () => false);
 
 const PizonContext = createContext<PizonState | null>(null);
 const firstCase = familyCases[0];
@@ -165,7 +191,10 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const [living, setLiving] = useState(false);
   const [identity, setIdentity] = useState(false);
   const [biometric, setBiometric] = useState(false);
-  const [witnesses, setWitnesses] = useState([false, false]);
+  const [witnesses, setWitnesses] = useState(noWitnesses);
+  const [deathCertified, setDeathCertified] = useState(false);
+  const [notice, setNotice] = useState<EventNotice | null>(null);
+  const [versions, setVersions] = useState<Array<OwnedVersion>>([]);
   const [windowClosed, setWindowClosed] = useState(false);
   const [dossier, setDossier] = useState(false);
   const [certificate, setCertificate] = useState<Certificate | null>(null);
@@ -349,7 +378,9 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     setLiving(false);
     setIdentity(false);
     setBiometric(false);
-    setWitnesses([false, false]);
+    setWitnesses(noWitnesses);
+    setDeathCertified(false);
+    setNotice(null);
     setWindowClosed(false);
     setDossier(false);
     setCertificate(null);
@@ -542,11 +573,64 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   }
 
   function savePlan(next: EstatePlan, action: string): void {
+    const owner = profile.id;
+    const kind = versionKind(plan, next);
     setPlans((current) => [
-      ...current.filter((item) => item.owner !== profile.id),
-      { owner: profile.id, plan: next },
+      ...current.filter((item) => item.owner !== owner),
+      { owner, plan: next },
     ]);
-    void log(action, PLAN_RULE);
+    void recordVersion(owner, next, kind, action);
+  }
+
+  async function recordVersion(
+    owner: string,
+    next: EstatePlan,
+    kind: VersionKind | null,
+    action: string,
+  ): Promise<void> {
+    try {
+      const event = await log(action, PLAN_RULE);
+      if (kind === null) {
+        return;
+      }
+      const entry: PlanVersion = {
+        version: next.version,
+        kind,
+        at: event.payload.timestamp,
+        eventId: event.payload.id,
+        hash: event.hash,
+        shares: sharesSummary(next),
+      };
+      setVersions((current) => [...current, { owner, entry }]);
+    } catch {
+      setError("Não foi possível registrar a auditoria. Tente novamente.");
+    }
+  }
+
+  function historyOf(owner: string): Array<PlanVersion> {
+    return versions.filter((item) => item.owner === owner).map((item) => item.entry);
+  }
+
+  const holder = can(profile, "planEstate") ? profile : caseHolder(selected);
+  const distribution: Distribution | null =
+    holder === undefined
+      ? null
+      : {
+          holder,
+          plan: plans.find((item) => item.owner === holder.id)?.plan ?? emptyPlan,
+          history: historyOf(holder.id),
+          own: holder.id === profile.id,
+        };
+
+  async function notifyEvent(): Promise<void> {
+    if (notice !== null) {
+      return;
+    }
+    const event = await log(
+      `Evento sucessório comunicado (simulação) · ${eventChannels.map((item) => item.label).join(" · ")}`,
+      EVENT_RULE,
+    );
+    setNotice({ eventId: event.payload.id, at: event.payload.timestamp });
   }
 
   function setCountry(id: string): void {
@@ -585,6 +669,12 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         customProfiles,
         identityOpen,
         plan,
+        distribution,
+        notice,
+        notified: notice !== null,
+        notifyEvent,
+        deathCertified,
+        setDeathCertified,
         govOpen,
         govPhase,
         govVerified,

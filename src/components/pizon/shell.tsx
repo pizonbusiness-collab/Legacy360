@@ -16,6 +16,7 @@ import {
   Scale,
   ShieldCheck,
   Stamp,
+  Workflow,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { can, roleLabels } from "@/lib/access";
@@ -33,6 +34,7 @@ const navigation = [
   { to: "/", label: "PizoN T-Scan", icon: Radar, tip: "scan" },
   { to: "/validacao", label: "Validação & Reivindicação", icon: Scale, tip: "validation" },
   { to: "/jurisdicoes", label: "Motor de Jurisdições", icon: Globe2, tip: "jurisdictions" },
+  { to: "/estados", label: "Estados & Limites Legais", icon: Workflow, tip: "lifecycle" },
   { to: "/auditoria", label: "Trilha de Auditoria", icon: Fingerprint, tip: "audit" },
   { to: "/balcao", label: "Balcão Express", icon: Stamp, tip: "express" },
   { to: "/portal", label: "Portal do Cartório", icon: Newspaper, tip: "portal" },

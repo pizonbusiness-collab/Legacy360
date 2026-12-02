@@ -22,6 +22,16 @@ import { usePizon } from "./store";
 import { EmptyDossier, PageHeading } from "./shell";
 import { RestrictedNotice } from "./identity";
 import { GovButton } from "./govbr";
+import { DistributionBlock, EventCard, MilestoneCard } from "./succession";
+import {
+  TRUSTED_REQUIRED,
+  TRUSTED_TOTAL,
+  canTransition,
+  dossierState,
+  factsFor,
+  proofComplete,
+} from "@/lib/lifecycle";
+import type { Destination } from "@/lib/lifecycle";
 import { apostilleFor } from "@/lib/express";
 import {
   NOTARIAL_FEE,
@@ -35,8 +45,8 @@ import {
 export function ValidationPage(): ReactElement {
   const state = usePizon();
   const [step, setStep] = useState(0);
-  const [witnessNames, setWitnessNames] = useState(["Ana Costa", "Pedro Santos"]);
-  const [witnessDocs, setWitnessDocs] = useState(["SIM-TEST-001", "SIM-TEST-002"]);
+  const [witnessNames, setWitnessNames] = useState(["Ana Costa", "Pedro Santos", "Carla Nunes"]);
+  const [witnessDocs, setWitnessDocs] = useState(["SIM-TEST-001", "SIM-TEST-002", "SIM-TEST-003"]);
   const [tutor, setTutor] = useState("Mariana Mendes");
   const [tutorConfirmed, setTutorConfirmed] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -48,18 +58,41 @@ export function ValidationPage(): ReactElement {
   const mediator = can(state.profile, "mediateConflicts");
   const validator = can(state.profile, "validateWitnesses");
   const financial = calculateRedemption(state.selected, state.rule);
-  const proofReady =
-    state.identity &&
-    state.biometric &&
-    state.witnesses.length === 2 &&
-    state.witnesses.every(Boolean);
+  const facts = factsFor(
+    state.selected,
+    state.rule,
+    state,
+    tutorConfirmed && tutor.trim().length > 0,
+  );
+  const proofReady = proofComplete(facts);
+  // The lifecycle decides: a destination is only open once the opinion is issued.
   const eligible =
-    proofReady &&
-    state.windowClosed &&
-    !opinion.blocked &&
-    (!opinion.minor || (tutorConfirmed && tutor.trim().length > 0));
+    dossierState({ ...facts, outcome: null }) === "PARECER_EMITIDO" &&
+    canTransition("PARECER_EMITIDO", "ASSUMIDO", facts);
 
-  async function certify(choice: string): Promise<void> {
+  const proofStep = proofReady
+    ? "Encerre a janela de 15 dias na etapa 02."
+    : "Conclua o atestado de óbito, a identidade, a biometria e a confirmação de 2 das 3 pessoas de confiança na etapa 01.";
+  const laterStep =
+    proofReady && state.windowClosed
+      ? "Confirme o tutor legal para assumir a posição da beneficiária menor."
+      : proofStep;
+  const pendingStep = state.notified
+    ? laterStep
+    : "Comunique o evento sucessório pelos 4 canais oficiais, no card acima.";
+
+  function closeWindow(): void {
+    state.setWindowClosed(true);
+    void state.log("Prazo de contestação de 15 dias encerrado (simulação)");
+  }
+
+  function contest(): void {
+    state.setConflict(true);
+    state.setCertificate(null);
+    void state.log("Nova impugnação sucessória registrada · bloqueio preventivo");
+  }
+
+  async function certify(choice: Destination): Promise<void> {
     if (
       !eligible ||
       generating ||
@@ -86,7 +119,7 @@ export function ValidationPage(): ReactElement {
         `Ativo: ${state.selected.asset}`,
         `Valor de origem: ${money(state.selected.value, state.selected.currency)}`,
         `Tutor: ${opinion.minor ? tutor : "Não aplicável"}`,
-        `Testemunhas: ${witnessNames.join(", ")}`,
+        `Pessoas de confiança confirmadas: ${witnessNames.filter((_, index) => state.witnesses[index] === true).join(", ")}`,
         `Imposto simulado: ${String(state.rule.tax)}%`,
         `Taxa de Sucesso Sucessória: ${successRateLabel}, apenas em transferência ou resgate efetivo`,
         `Valor líquido simulado (dinheiro): ${money(financial.net)}`,
@@ -100,6 +133,7 @@ export function ValidationPage(): ReactElement {
         id,
         text,
         hash,
+        choice,
         receipt: paper === null ? null : {
           service: "dossier",
           title: "Varredura e Emissão Notarial · Dossiê Jurídico",
@@ -164,6 +198,7 @@ export function ValidationPage(): ReactElement {
           ) : undefined
         }
       />
+      <DistributionBlock />
       {restricted ? (
         <RestrictedNotice
           title="Dossiê restrito a outro perfil"
@@ -200,6 +235,15 @@ export function ValidationPage(): ReactElement {
                 ))}
               </select>
             </label>
+          </div>
+          <div className="mb-7 grid gap-5 xl:grid-cols-2">
+            <EventCard />
+            <MilestoneCard
+              facts={facts}
+              mediator={mediator}
+              onContest={contest}
+              onClose={closeWindow}
+            />
           </div>
           <div className="mb-7 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[
@@ -241,8 +285,13 @@ export function ValidationPage(): ReactElement {
                     APOSTILA DE HAIA EXPRESS VINCULADA · {apostille.seal}
                   </p>
                 )}
-                <div className="my-5 grid gap-3 md:grid-cols-2">
+                <div className="my-5 grid gap-3 md:grid-cols-3">
                   {[
+                    {
+                      label: "Atestado de óbito validado (simulação)",
+                      value: state.deathCertified,
+                      setter: state.setDeathCertified,
+                    },
                     {
                       label: "Documento oficial validado (simulação)",
                       value: state.identity,
@@ -272,7 +321,10 @@ export function ValidationPage(): ReactElement {
                     </label>
                   ))}
                 </div>
-                <h3 className="mb-4 mt-7 text-sm font-medium">Duas pessoas de confiança</h3>
+                <h3 className="mb-4 mt-7 text-sm font-medium">
+                  Pessoas de confiança · {String(TRUSTED_REQUIRED)} de {String(TRUSTED_TOTAL)}{" "}
+                  precisam confirmar
+                </h3>
                 {!validator && (
                   <p className="mb-4 border-l-2 border-gold bg-gold/5 p-3 text-xs leading-5 text-gold">
                     Você indica as pessoas; a confirmação é feita pelo Tabelião / Auditor Oficial.
@@ -280,7 +332,7 @@ export function ValidationPage(): ReactElement {
                   </p>
                 )}
                 <div className="space-y-3">
-                  {[0, 1].map((index) => (
+                  {witnessNames.map((_, index) => (
                     <div
                       key={index}
                       className="grid items-end gap-3 border-b border-border pb-4 md:grid-cols-[1fr_1fr_auto]"
@@ -329,9 +381,8 @@ export function ValidationPage(): ReactElement {
                           !validator ||
                           (witnessNames[index] ?? "").trim() === "" ||
                           (witnessDocs[index] ?? "").trim() === "" ||
-                          (index === 1 &&
-                            (witnessDocs[0] === witnessDocs[1] ||
-                              witnessNames[0] === witnessNames[1]))
+                          witnessDocs.indexOf(witnessDocs[index] ?? "") !== index ||
+                          witnessNames.indexOf(witnessNames[index] ?? "") !== index
                         }
                         onClick={() => {
                           state.setWitnesses(
@@ -415,10 +466,7 @@ export function ValidationPage(): ReactElement {
                   <Button
                     variant="outline"
                     disabled={state.windowClosed}
-                    onClick={() => {
-                      state.setWindowClosed(true);
-                      void state.log("Prazo de contestação de 15 dias encerrado (simulação)");
-                    }}
+                    onClick={closeWindow}
                   >
                     Simular encerramento do prazo
                   </Button>
@@ -462,11 +510,7 @@ export function ValidationPage(): ReactElement {
                   <Button
                     variant="outline"
                     disabled={state.conflict || !mediator}
-                    onClick={() => {
-                      state.setConflict(true);
-                      state.setCertificate(null);
-                      void state.log("Nova impugnação sucessória registrada · bloqueio preventivo");
-                    }}
+                    onClick={contest}
                   >
                     + Simular nova contestação / impugnação
                   </Button>
@@ -565,11 +609,7 @@ export function ValidationPage(): ReactElement {
                   >
                     {opinion.blocked
                       ? opinion.explanation
-                      : proofReady
-                        ? state.windowClosed
-                          ? "Confirme o tutor legal para assumir a posição da beneficiária menor."
-                          : "Encerre a janela de 15 dias na etapa 02."
-                        : "Conclua a validação documental, biometria e confirmação das duas testemunhas na etapa 01."}
+                      : pendingStep}
                   </p>
                 )}
                 {opinion.minor && (
@@ -670,7 +710,7 @@ export function ValidationPage(): ReactElement {
                       className="mt-5 w-full"
                       disabled={
                         !eligible ||
-                        !opinion.cashAllowed ||
+                        !canTransition("PARECER_EMITIDO", "RESGATADO", facts) ||
                         generating ||
                         state.certificate !== null
                       }
