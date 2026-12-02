@@ -8,6 +8,17 @@ export interface FeeLine {
   note: string;
 }
 
+export interface Receipt {
+  owner: string;
+  scope: string;
+  kind: "paid" | "exempt";
+  eventId: string;
+  issuedAt: string;
+  proof: string;
+}
+
+export const RECEIPT_TITLE = "RECIBO SIMULADO DE EMOLUMENTOS — nenhuma cobrança real foi efetuada";
+
 export const NOTARIAL_FEE = 49.9;
 export const SIMPLE_FEE = 14.9;
 export const EXPRESS_SCOPE = "balcao-express";
@@ -64,4 +75,40 @@ export function chargeLabel(amount: number, waived: boolean): string {
 
 export function waiverReady(declared: boolean, proof: string): boolean {
   return declared && proof.trim() !== "";
+}
+
+export function findReceipt(
+  receipts: Array<Receipt>,
+  owner: string,
+  scope: string,
+): Receipt | null {
+  const own = receipts.filter((item) => item.owner === owner);
+  return (
+    own.find((item) => item.kind === "exempt") ??
+    own.find((item) => item.kind === "paid" && item.scope === scope) ??
+    null
+  );
+}
+
+export function receiptLines(receipt: Receipt | null, amount: number): Array<string> {
+  if (receipt === null) {
+    return [RECEIPT_TITLE, "Situação: emolumento simulado não quitado por este perfil"];
+  }
+  if (receipt.kind === "exempt") {
+    return [
+      RECEIPT_TITLE,
+      `Valor: ${WAIVER_TOTAL}`,
+      `Situação: ${WAIVER_BADGE} · declaração de hipossuficiência (art. 98 do CPC)`,
+      `Comprovante simulado: ${receipt.proof}`,
+      `Concedida em: ${receipt.issuedAt}`,
+      `Registro de auditoria: ${receipt.eventId}`,
+    ];
+  }
+  return [
+    RECEIPT_TITLE,
+    `Valor: ${money(amount)}`,
+    `Situação: ${PAID_BADGE} · PIX / Cartão (simulado)`,
+    `Aprovado em: ${receipt.issuedAt}`,
+    `Registro de auditoria: ${receipt.eventId}`,
+  ];
 }

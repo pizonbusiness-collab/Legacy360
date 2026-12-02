@@ -22,7 +22,14 @@ import { EmptyDossier, PageHeading } from "./shell";
 import { RestrictedNotice } from "./identity";
 import { GovButton } from "./govbr";
 import { apostilleFor } from "@/lib/express";
-import { NOTARIAL_FEE, WAIVER_BADGE, chargeLabel, successRateLabel } from "@/lib/billing";
+import {
+  NOTARIAL_FEE,
+  RECEIPT_TITLE,
+  WAIVER_BADGE,
+  dossierScope,
+  receiptLines,
+  successRateLabel,
+} from "@/lib/billing";
 
 export function ValidationPage(): ReactElement {
   const state = usePizon();
@@ -79,10 +86,11 @@ export function ValidationPage(): ReactElement {
         `Tutor: ${opinion.minor ? tutor : "Não aplicável"}`,
         `Testemunhas: ${witnessNames.join(", ")}`,
         `Imposto simulado: ${String(state.rule.tax)}%`,
-        `Emolumentos simulados: ${chargeLabel(NOTARIAL_FEE, state.feeWaived)}${state.feeWaived ? ` · ${WAIVER_BADGE}` : ""}`,
         `Taxa de Sucesso Sucessória: ${successRateLabel}, apenas em transferência ou resgate efetivo`,
         `Valor líquido simulado (dinheiro): ${money(financial.net)}`,
         "Nenhuma operação ou transferência real foi realizada.",
+        "",
+        ...receiptLines(state.receipt(dossierScope(state.selected.id)), NOTARIAL_FEE),
       ].join("\n");
       const hash = await sha256(text);
       await state.log(`Certificado ${id} · ${choice} · SHA-256 ${hash}`);
@@ -686,6 +694,19 @@ export function ValidationPage(): ReactElement {
                         </Link>
                       </Button>
                     </div>
+                    <ul
+                      aria-label="Recibo simulado"
+                      className="mt-5 space-y-1 rounded-md border border-border bg-background p-4 font-mono text-xs leading-5 text-muted-foreground"
+                    >
+                      {state.certificate.text
+                        .slice(state.certificate.text.indexOf(RECEIPT_TITLE))
+                        .split("\n")
+                        .map((line) => (
+                          <li key={line} className="break-words">
+                            {line}
+                          </li>
+                        ))}
+                    </ul>
                     <p className="mt-4 text-xs text-muted-foreground">
                       Sem validade jurídica. Nenhuma transferência real foi efetuada.
                     </p>

@@ -28,9 +28,10 @@ import {
   WAIVER_RULE,
   chargeLabel,
   scopeKey,
+  findReceipt,
   settlementOf,
 } from "@/lib/billing";
-import type { Settlement } from "@/lib/billing";
+import type { Receipt, Settlement } from "@/lib/billing";
 import type { ExpressDraft, ExpressRecord } from "@/lib/express";
 import { emptyPlan } from "@/lib/estate";
 import type { EstatePlan } from "@/lib/estate";
@@ -69,6 +70,7 @@ interface PizonState {
   expressRecords: Array<ExpressRecord>;
   feeWaived: boolean;
   settlement: (scope: string) => Settlement;
+  receipt: (scope: string) => Receipt | null;
   payScope: (scope: string, summary: string) => Promise<void>;
   grantWaiver: (proof: string, hash: string) => Promise<void>;
   setGovOpen: (value: boolean) => void;
@@ -168,6 +170,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const [verifiedIds, setVerifiedIds] = useState<Array<string>>([]);
   const [expressRecords, setExpressRecords] = useState<Array<ExpressRecord>>([]);
   const [paidScopes, setPaidScopes] = useState<Array<string>>([]);
+  const [receipts, setReceipts] = useState<Array<Receipt>>([]);
   const [exemptIds, setExemptIds] = useState<Array<string>>([]);
   const feeWaived = exemptIds.includes(profile.id);
   const govVerified = verifiedIds.includes(profile.id);
@@ -421,18 +424,48 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     return settlementOf(feeWaived, paidScopes.includes(scopeKey(profile.id, scope)));
   }
 
+  function receipt(scope: string): Receipt | null {
+    return findReceipt(receipts, profile.id, scope);
+  }
+
   async function payScope(scope: string, summary: string): Promise<void> {
-    const key = scopeKey(profile.id, scope);
-    await log(`Pagamento simulado aprovado via PIX / Cartão · ${summary}`, BILLING_RULE);
+    const owner = profile.id;
+    const key = scopeKey(owner, scope);
+    const event = await log(
+      `Pagamento simulado aprovado via PIX / Cartão · ${summary}`,
+      BILLING_RULE,
+    );
+    setReceipts((current) => [
+      ...current,
+      {
+        owner,
+        scope,
+        kind: "paid",
+        eventId: event.payload.id,
+        issuedAt: event.payload.timestamp,
+        proof: "",
+      },
+    ]);
     setPaidScopes((current) => (current.includes(key) ? current : [...current, key]));
   }
 
   async function grantWaiver(proof: string, hash: string): Promise<void> {
     const acting = profile;
-    await log(
+    const event = await log(
       `ISENÇÃO INTEGRAL CONCEDIDA · declaração de hipossuficiência (art. 98 do CPC) · comprovante ${proof} · SHA-256 ${hash} · total R$ 0,00`,
       WAIVER_RULE,
     );
+    setReceipts((current) => [
+      ...current,
+      {
+        owner: acting.id,
+        scope: "",
+        kind: "exempt",
+        eventId: event.payload.id,
+        issuedAt: event.payload.timestamp,
+        proof,
+      },
+    ]);
     setExemptIds((current) => (current.includes(acting.id) ? current : [...current, acting.id]));
   }
 
@@ -509,6 +542,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         expressRecords,
         feeWaived,
         settlement,
+        receipt,
         payScope,
         grantWaiver,
         setGovOpen,

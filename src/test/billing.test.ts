@@ -5,9 +5,12 @@ import {
   WAIVER_TOTAL,
   amountDue,
   chargeLabel,
+  findReceipt,
+  receiptLines,
   settlementOf,
   waiverReady,
 } from "@/lib/billing";
+import type { Receipt } from "@/lib/billing";
 import { expressServices } from "@/lib/express";
 import { calculateRedemption, familyCases, jurisdictions } from "@/lib/pizon";
 
@@ -40,6 +43,38 @@ describe("Monetização simulada", () => {
     expect(settlementOf(false, false)).toBe("pending");
     expect(settlementOf(false, true)).toBe("paid");
     expect(settlementOf(true, false)).toBe("exempt");
+  });
+
+  it("emite recibo com o valor pago ou com a isenção, que prevalece sobre o pagamento", () => {
+    const paid: Receipt = {
+      owner: "lucas",
+      scope: "dossie:lucas",
+      kind: "paid",
+      eventId: "EVT-00004",
+      issuedAt: "2026-12-02T05:00:00.000Z",
+      proof: "",
+    };
+    const waived: Receipt = {
+      ...paid,
+      scope: "",
+      kind: "exempt",
+      eventId: "EVT-00005",
+      proof: "cad.pdf",
+    };
+    expect(findReceipt([paid], "sofia", "dossie:lucas")).toBeNull();
+    expect(findReceipt([paid], "lucas", "balcao-express")).toBeNull();
+    const receipt = receiptLines(findReceipt([paid], "lucas", "dossie:lucas"), NOTARIAL_FEE).join(
+      " ",
+    );
+    expect(receipt).toContain("49,90");
+    expect(receipt).toContain("EVT-00004");
+    const free = receiptLines(
+      findReceipt([paid, waived], "lucas", "dossie:lucas"),
+      NOTARIAL_FEE,
+    ).join(" ");
+    expect(free).toContain("R$ 0,00 (ISENÇÃO INTEGRAL CONCEDIDA)");
+    expect(free).toContain("GRATUIDADE LEGAL VERIFICADA");
+    expect(free).toContain("cad.pdf");
   });
 
   it("exige a declaração marcada e um comprovante para conceder a isenção", () => {
