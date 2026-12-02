@@ -56,7 +56,7 @@ export function JurisdictionsPage(): ReactElement {
     );
   }
   return (
-    <main className="page-content dock-clearance">
+    <main className="page-content dock-clearance" data-lina-tip="jurisdictions">
       <PageHeading
         eyebrow="NO-CODE RULES / MOTOR INTERNACIONAL"
         title="Motor de Jurisdições"
