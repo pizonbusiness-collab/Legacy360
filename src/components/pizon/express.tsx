@@ -26,6 +26,7 @@ import { usePizon } from "./store";
 import { PageHeading } from "./shell";
 import { GovButton } from "./govbr";
 import { Checkout } from "./checkout";
+import { SavedDocumentList, useSavedDocuments } from "./saved-documents";
 
 const icons: Record<ServiceId, LucideIcon> = {
   signature: FileSignature,
@@ -75,6 +76,7 @@ export function ExpressPage(): ReactElement {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [check, setCheck] = useState("");
+  const saved = useSavedDocuments();
   const template = documentTemplates.find((item) => item.id === templateId);
   const target = cases.find((item) => item.id === caseId) ?? cases[0];
   const targetRule = state.rules.find((rule) => rule.id === target?.country);
@@ -105,19 +107,23 @@ export function ExpressPage(): ReactElement {
     await issue({ service, title, hash: await sha256(stamped), ...link });
   }
 
-  async function authenticate(name: string, source: Blob): Promise<void> {
+  async function authenticate(name: string, source: Blob, keep: File | null): Promise<void> {
     const bytes = await source.arrayBuffer();
     if (bytes.byteLength > MAX_BYTES) {
       setNotice("Arquivo grande demais para a demonstração. Use um arquivo de até 15 MB.");
       return;
     }
+    const hash = await sha256Bytes(bytes);
     await issue({
       service: "copy",
       title: `Cópia fiel · ${name}`,
-      hash: await sha256Bytes(bytes),
+      hash,
       rule: EXPRESS_RULE,
       caseId: "",
     });
+    if (keep !== null) {
+      saved.keep(keep, hash);
+    }
   }
 
   async function verify(file: File): Promise<void> {
@@ -222,7 +228,7 @@ export function ExpressPage(): ReactElement {
                 const file = event.target.files?.[0];
                 event.target.value = "";
                 if (file !== undefined) {
-                  void authenticate(file.name, file);
+                  void authenticate(file.name, file, file);
                 }
               }}
             />
@@ -232,12 +238,19 @@ export function ExpressPage(): ReactElement {
             disabled={busy || locked}
             className="h-auto min-h-9 whitespace-normal py-2"
             onClick={() => {
-              void authenticate(SAMPLE_NAME, new Blob([SAMPLE_TEXT]));
+              void authenticate(SAMPLE_NAME, new Blob([SAMPLE_TEXT]), null);
             }}
           >
             <Stamp />
             Usar arquivo fictício de teste
           </Button>
+          <SavedDocumentList
+            saved={saved}
+            disabled={busy || locked}
+            onFile={(file) => {
+              void authenticate(file.name, file, file);
+            }}
+          />
         </ServiceCard>
         <ServiceCard id="firma">
           <div className="grid gap-3 sm:grid-cols-2">

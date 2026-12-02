@@ -1,19 +1,61 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Landmark, LoaderCircle, Search } from "lucide-react";
+import { History, Landmark, LoaderCircle, RefreshCw, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askPortal } from "@/lib/portal.functions";
 import { PORTAL_NOTE, notaryOffices, portalBlocks, portalTopics } from "@/lib/portal";
+import { deletePortalSearch, listPortalSearches, savePortalSearch, savedAt } from "@/lib/history";
+import type { PortalRow } from "@/lib/history";
 import { PageHeading } from "./shell";
+import { usePizon } from "./store";
 
 export function PortalPage(): ReactElement {
   const [draft, setDraft] = useState("");
   const [asked, setAsked] = useState("");
   const ask = useServerFn(askPortal);
-  const search = useMutation({ mutationFn: (query: string) => ask({ data: { query } }) });
+  const { googleAccount } = usePizon();
+  const client = useQueryClient();
+  const userId = googleAccount?.id ?? null;
+  const historyKey = ["portal-history", userId];
+  const history = useQuery({
+    queryKey: historyKey,
+    queryFn: listPortalSearches,
+    enabled: userId !== null,
+  });
+  const stored = userId === null ? [] : (history.data ?? []);
+  const [picked, setPicked] = useState<PortalRow | null>(null);
+  const [saveProblem, setSaveProblem] = useState("");
+  const search = useMutation({
+    mutationFn: (input: { query: string; title: string }) => ask({ data: { query: input.query } }),
+    onSuccess: async (result, input) => {
+      if (userId === null || result.answer === null) {
+        return;
+      }
+      try {
+        await savePortalSearch(input.title, input.query, result.answer);
+        await client.invalidateQueries({ queryKey: historyKey });
+      } catch {
+        setSaveProblem("A pesquisa apareceu, mas não consegui guardá-la na sua conta.");
+      }
+    },
+  });
   const reply = search.data;
+  const answer = picked === null ? (reply?.answer ?? null) : picked.answer;
+  const failed = picked === null && (search.isError || reply?.answer === null);
+
+  async function forget(row: PortalRow): Promise<void> {
+    try {
+      await deletePortalSearch(row.id);
+      if (picked?.id === row.id) {
+        setPicked(null);
+      }
+      await client.invalidateQueries({ queryKey: historyKey });
+    } catch {
+      setSaveProblem("Não consegui apagar essa pesquisa.");
+    }
+  }
   const ready = draft.trim().length >= 3 && !search.isPending;
 
   function run(query: string, title: string): void {
@@ -21,7 +63,9 @@ export function PortalPage(): ReactElement {
       return;
     }
     setAsked(title);
-    search.mutate(query);
+    setPicked(null);
+    setSaveProblem("");
+    search.mutate({ query, title });
   }
 
   return (
@@ -80,7 +124,7 @@ export function PortalPage(): ReactElement {
         </div>
       </section>
 
-      {(search.isPending || reply !== undefined || search.isError) && (
+      {(picked !== null || search.isPending || reply !== undefined || search.isError) && (
         <section className="panel mt-5 p-5" aria-live="polite">
           <h2 className="text-lg font-medium">{asked}</h2>
           {search.isPending && (
@@ -89,15 +133,30 @@ export function PortalPage(): ReactElement {
               Buscando na internet… isso pode levar alguns segundos.
             </p>
           )}
-          {!search.isPending && (search.isError || reply?.answer === null) && (
+          {picked !== null && !search.isPending && (
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+              <span>Pesquisa guardada em {savedAt(picked.created_at)}.</span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  run(picked.query, picked.title);
+                }}
+              >
+                <RefreshCw />
+                Buscar de novo
+              </Button>
+            </div>
+          )}
+          {!search.isPending && failed && (
             <p role="alert" className="mt-4 text-sm text-destructive">
               {reply?.error ?? "Não consegui buscar agora. Tente de novo em instantes."}
             </p>
           )}
-          {!search.isPending && reply !== undefined && reply.answer !== null && (
+          {!search.isPending && answer !== null && (
             <>
               <div className="mt-4 space-y-4">
-                {portalBlocks(reply.answer).map((block) => (
+                {portalBlocks(answer).map((block) => (
                   <article
                     key={block.heading}
                     className="rounded-md border border-border bg-background p-4"
@@ -116,6 +175,59 @@ export function PortalPage(): ReactElement {
           )}
         </section>
       )}
+
+      <section className="panel mt-5 p-5">
+        <h2 className="flex items-center gap-2 text-lg font-medium">
+          <History size={18} className="text-primary" />
+          Pesquisas guardadas
+        </h2>
+        {userId === null ? (
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            Entre com sua conta Google (botão do perfil, no topo) para guardar cada pesquisa e
+            reabrir depois sem digitar de novo.
+          </p>
+        ) : stored.length === 0 ? (
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            Cada pesquisa que você fizer fica guardada aqui, na sua conta Google.
+          </p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {stored.map((row) => (
+              <li key={row.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                <button
+                  type="button"
+                  className="min-w-0 rounded-md border border-border bg-background p-3 text-left transition-colors hover:border-primary"
+                  onClick={() => {
+                    setPicked(row);
+                    setAsked(row.title);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                >
+                  <span className="block truncate text-sm">{row.title}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {savedAt(row.created_at)}
+                  </span>
+                </button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Apagar pesquisa ${row.title}`}
+                  onClick={() => {
+                    void forget(row);
+                  }}
+                >
+                  <Trash2 />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {saveProblem !== "" && (
+          <p role="alert" className="mt-3 text-sm text-destructive">
+            {saveProblem}
+          </p>
+        )}
+      </section>
 
       <section className="mt-8">
         <h2 className="text-lg font-medium">O que cada cartório faz</h2>

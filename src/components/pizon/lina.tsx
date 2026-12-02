@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SendHorizontal, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { visibleRecords } from "@/lib/express";
 import { useLocation } from "@tanstack/react-router";
 import { canViewCase, roleLabels } from "@/lib/access";
 import { getOpinion } from "@/lib/pizon";
+import { clearLinaMessages, listLinaMessages, saveLinaExchange } from "@/lib/history";
 import { usePizon } from "./store";
 
 const linaImage = "/lina-ola.png";
@@ -22,7 +23,29 @@ interface ChatMessage {
 export function LinaDock(): ReactElement {
   const state = usePizon();
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Array<ChatMessage>>([]);
+  const [fresh, setMessages] = useState<Array<ChatMessage>>([]);
+  const client = useQueryClient();
+  const userId = state.googleAccount?.id ?? null;
+  const historyKey = ["lina-history", userId];
+  // Loaded once per account: messages of this visit stay in `fresh`, so nothing shows twice.
+  const past = useQuery({
+    queryKey: historyKey,
+    queryFn: listLinaMessages,
+    enabled: userId !== null,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const [saveProblem, setSaveProblem] = useState("");
+  const stored: Array<ChatMessage> =
+    userId === null
+      ? []
+      : (past.data ?? []).map((row, index) => ({
+          id: -(index + 1),
+          from: row.sender === "user" ? "user" : "lina",
+          text: row.body,
+        }));
+  const messages = [...stored, ...fresh];
   const [draft, setDraft] = useState("");
   const [writing, setWriting] = useState<string | null>(null);
   const [visibleLetters, setVisibleLetters] = useState(0);
@@ -42,6 +65,11 @@ export function LinaDock(): ReactElement {
       } else {
         setVisibleLetters(0);
         setWriting(text);
+        if (userId !== null) {
+          saveLinaExchange(variables.question, text).catch(() => {
+            setSaveProblem("Não consegui guardar esta resposta na sua conta.");
+          });
+        }
       }
     },
     onError: (_error, variables) => {
@@ -90,6 +118,16 @@ export function LinaDock(): ReactElement {
     `Quais são as regras do país em análise (${state.rule.country})?`,
     "O que é o código SHA-256 da auditoria?",
   ];
+  async function forget(owner: string): Promise<void> {
+    try {
+      await clearLinaMessages(owner);
+      client.setQueryData(historyKey, []);
+      setMessages([]);
+      setSaveProblem("");
+    } catch {
+      setSaveProblem("Não consegui apagar a conversa guardada.");
+    }
+  }
   const sendQuestion = (typed: string): void => {
     const question = typed.trim();
     if (question.length < 2 || generated.isPending || writing !== null) {
@@ -217,6 +255,25 @@ export function LinaDock(): ReactElement {
             <div ref={endRef} />
           </div>
           <div className="border-t border-border p-3">
+            <p className="mb-2 flex flex-wrap items-center gap-x-2 text-xs leading-5 text-muted-foreground">
+              {saveProblem === ""
+                ? userId === null
+                  ? "Entre com Google para guardar esta conversa."
+                  : "Conversa guardada na sua conta Google."
+                : saveProblem}
+              {userId !== null && messages.length > 0 ? (
+                <button
+                  type="button"
+                  className="underline underline-offset-2 hover:text-foreground"
+                  disabled={generated.isPending || writing !== null}
+                  onClick={() => {
+                    void forget(userId);
+                  }}
+                >
+                  Apagar conversa
+                </button>
+              ) : null}
+            </p>
             <details
               key={messages.length === 0 ? "initial" : "conversation"}
               open={messages.length === 0}

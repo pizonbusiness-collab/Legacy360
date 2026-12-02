@@ -14,7 +14,93 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      lina_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          sender: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          sender: string
+          user_id?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          sender?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      portal_searches: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          query: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          query: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          query?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      saved_documents: {
+        Row: {
+          created_at: string
+          hash: string
+          id: string
+          mime_type: string
+          name: string
+          size_bytes: number
+          storage_path: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          hash: string
+          id?: string
+          mime_type: string
+          name: string
+          size_bytes: number
+          storage_path: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          hash?: string
+          id?: string
+          mime_type?: string
+          name?: string
+          size_bytes?: number
+          storage_path?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

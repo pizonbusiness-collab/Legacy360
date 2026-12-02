@@ -23,6 +23,7 @@ import {
 } from "@/lib/billing";
 import { sha256, sha256Bytes } from "@/lib/pizon";
 import { usePizon } from "./store";
+import { SavedDocumentList, useSavedDocuments } from "./saved-documents";
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const wrapButton = "h-auto min-h-10 w-full gap-2 whitespace-normal py-2 text-xs";
@@ -49,6 +50,7 @@ export function Checkout({
   const [proof, setProof] = useState<Proof | null>(null);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState("");
+  const saved = useSavedDocuments();
 
   async function pay(): Promise<void> {
     setPaying(true);
@@ -72,7 +74,9 @@ export function Checkout({
       return;
     }
     setProblem("");
-    setProof({ name: file.name, hash: await sha256Bytes(bytes) });
+    const hash = await sha256Bytes(bytes);
+    setProof({ name: file.name, hash });
+    saved.keep(file, hash);
   }
 
   async function attachSample(): Promise<void> {
@@ -219,6 +223,13 @@ export function Checkout({
           >
             Usar Comprovante CadÚnico Fictício
           </Button>
+          <SavedDocumentList
+            saved={saved}
+            disabled={saving}
+            onFile={(file) => {
+              void attach(file);
+            }}
+          />
           {proof !== null && (
             <p role="status" className="break-words text-xs text-success">
               Comprovante anexado: {proof.name}
