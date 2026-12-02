@@ -65,8 +65,8 @@ them unused.
 - Derive lineage profiles from the active case; mark ancestors beyond the known chain as unavailable, never inventing relationships or shares.
 - Profiles and access control are a session-only simulation: every permission check goes through the pure helpers in `src/lib/access.ts` (role → permission grants), never inline role comparisons in components, so a new role or permission is one data change. Never present it as real authentication or real Gov.br.
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents, because non-notary profiles see only their own audit rows.
-- Living-holder planning rules: `src/lib/estate.ts`; plans are per profile in the root provider.
-- Lina's typing timer lives in the dock, so closing the dialog does not restart a reply.
+- Living-holder planning rules: `src/lib/estate.ts`; plans are per profile in the provider.
+- Lina's typing timer lives in the dock, so closing the dialog keeps the reply.
 - Balcão Express services, document templates and their legal force (Gov.br signature vs notarial) are data in `src/lib/express.ts`; issued seals live in the root provider and every issue goes through `issueExpress`, so each one gets an audit entry and a new service is one data change.
 - The simulated gov.br login is per-profile state in the root provider (`startGov`), opened only by the shared `GovButton`, so badge and audit entry never diverge.
 - Lina keeps her existing Gateway model and gets real-time data from the Responses `web_search` tool plus a server-side exchange-rate lookup gated by `needsLiveRates` in `src/lib/lina.ts`; a failed lookup yields an "unavailable" note, never a thrown error or an estimated rate.
