@@ -131,7 +131,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           </div>
           <Button
             variant="ghost"
-            className="mt-4 h-auto w-full justify-start gap-3 whitespace-normal px-2 py-2 text-left"
+            className="mt-4 h-auto w-full justify-start gap-3 whitespace-normal rounded-md border border-gold/60 px-2 py-2 text-left hover:border-gold"
             data-lina-tip="identity"
             aria-label="Identidade e acesso: trocar perfil ou criar conta"
             onClick={() => {
