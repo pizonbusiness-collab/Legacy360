@@ -29,6 +29,7 @@ import {
   chargeLabel,
   scopeKey,
   findReceipt,
+  receiptLines,
   settlementOf,
 } from "@/lib/billing";
 import type { Receipt, Settlement } from "@/lib/billing";
@@ -487,6 +488,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       issuedAt: event.payload.timestamp,
       actor: event.payload.actor,
       charge,
+      receipt: receiptLines(findReceipt(receipts, profile.id, EXPRESS_SCOPE), price),
     };
     setExpressRecords((current) => [record, ...current]);
     return record;

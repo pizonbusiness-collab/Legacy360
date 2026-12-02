@@ -31,6 +31,7 @@ const record: ExpressRecord = {
   issuedAt: "2026-12-01T00:00:00.000Z",
   actor: "Lucas Almeida · Herdeiro / Requerente",
   charge: "R$ 14,90",
+  receipt: [],
 };
 
 describe("Balcão Express", () => {

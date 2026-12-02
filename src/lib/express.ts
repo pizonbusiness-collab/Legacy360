@@ -37,6 +37,7 @@ export interface ExpressRecord extends ExpressDraft {
   issuedAt: string;
   actor: string;
   charge: string;
+  receipt: Array<string>;
 }
 
 export const forces: Array<LegalForce> = ["govbr", "notarial"];

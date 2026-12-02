@@ -384,6 +384,18 @@ function SealRow({ record }: { record: ExpressRecord }): ReactElement {
         <p className="mt-1 font-mono text-[11px] text-muted-foreground">
           {record.id} · {new Date(record.issuedAt).toLocaleString("pt-BR")}
         </p>
+        <details className="mt-3 rounded-md border border-border bg-background">
+          <summary className="cursor-pointer px-3 py-2 text-xs font-semibold text-foreground">
+            Recibo simulado
+          </summary>
+          <ul className="space-y-1 px-3 pb-3 font-mono text-xs leading-5 text-muted-foreground">
+            {record.receipt.map((line) => (
+              <li key={line} className="break-words">
+                {line}
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
       <div className="shrink-0 rounded bg-foreground p-1.5">
         <QRCodeSVG

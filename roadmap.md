@@ -16,3 +16,4 @@
 - [x] Acionar a instalação diretamente em “Baixe App” quando o celular permitir, sem prometer instalação automática.
 - [x] Emolumentos simulados (R$ 49,90 / R$ 14,90 / 1,5%), pagamento PIX / Cartão simulado e isenção por hipossuficiência no Balcão Express e antes do dossiê.
 - [x] Recibo simulado (valor pago ou isenção) no certificado baixado e na tela.
+- [x] Recibo simulado em cada documento emitido no Balcão Express.
