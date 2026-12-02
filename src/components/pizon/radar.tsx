@@ -23,6 +23,8 @@ import { Button } from "@/components/ui/button";
 import { canViewCase } from "@/lib/access";
 import { NOTARIAL_FEE, dossierScope } from "@/lib/billing";
 import { familyCases, money } from "@/lib/pizon";
+import { detectKind, documentType, documentTypes, findKey, keyTag } from "@/lib/documents";
+import type { DocumentKind } from "@/lib/documents";
 import { usePizon } from "./store";
 import { Metrics, PageHeading } from "./shell";
 import { LineageDetails } from "./lineage-details";
@@ -136,6 +138,8 @@ const DETAILS_OPEN_MS = 5000;
 export function RadarPage(): ReactElement {
   const state = usePizon();
   const [document, setDocument] = useState("");
+  const [kind, setKind] = useState<DocumentKind>("cpf");
+  const activeType = documentType(kind);
   const dossierReady =
     state.scanned &&
     !state.scanning &&
@@ -180,23 +184,46 @@ export function RadarPage(): ReactElement {
           </span>
         </div>
         <form
-          className="flex flex-col gap-3 sm:flex-row"
+          className="flex flex-col gap-3 lg:flex-row"
           onSubmit={(event) => {
             event.preventDefault();
+            const match = findKey(document);
+            if (match !== null) {
+              setKind(match.key.kind);
+            }
             void state.scan(document);
           }}
         >
-          <div className="relative flex-1">
-            <Fingerprint size={18} className="absolute left-4 top-3.5 text-muted-foreground" />
-            <input
-              aria-label="CPF ou passaporte do requerente"
-              className="field scanner-input h-12 font-mono"
-              placeholder="Digite o CPF ou passaporte do requerente"
-              value={document}
-              onChange={(event) => {
-                setDocument(event.target.value);
-              }}
-            />
+          <div className="doc-search flex-1">
+            <div className="doc-kinds" role="radiogroup" aria-label="Tipo de documento oficial">
+              {documentTypes.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={kind === item.id}
+                  title={`${item.hint} — ex.: ${item.example}`}
+                  className="doc-kind"
+                  onClick={() => {
+                    setKind(item.id);
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <div className="relative min-w-0 flex-1">
+              <Fingerprint size={18} className="absolute left-4 top-3.5 text-muted-foreground" />
+              <input
+                aria-label={`Número do documento · ${activeType.label}`}
+                className="doc-input scanner-input h-12 font-mono"
+                placeholder={`Ex.: ${activeType.example}`}
+                value={document}
+                onChange={(event) => {
+                  setDocument(event.target.value);
+                }}
+              />
+            </div>
           </div>
           <span className="grid" data-lina-tip="scan">
             <Button
@@ -222,7 +249,8 @@ export function RadarPage(): ReactElement {
           </p>
         )}
         <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-          <LockKeyhole size={11} /> Consulta simulada. Nenhum dado pessoal real é acessado.
+          <LockKeyhole size={11} className="shrink-0" /> {activeType.label}: {activeType.hint}.
+          Consulta simulada. Nenhum dado pessoal real é acessado.
         </div>
       </section>
       <div className="mb-3 flex items-center justify-between">
@@ -240,6 +268,7 @@ export function RadarPage(): ReactElement {
             className={`case-button ${state.selected.id === person.id ? "selected" : ""}`}
             onClick={() => {
               setDocument(person.document);
+              setKind(detectKind(person.document));
               void state.openDemoCase(person);
             }}
           >
@@ -270,6 +299,12 @@ export function RadarPage(): ReactElement {
               </h2>
               <span className="font-mono text-[11px] text-muted-foreground">T-SCAN / 03</span>
             </div>
+            <p className="px-5 pb-4">
+              <span className="technical-pill max-w-full break-all" data-testid="scan-key">
+                <Fingerprint size={12} className="shrink-0" />
+                {keyTag(state.scanKey)}
+              </span>
+            </p>
             <Lineage
               generation={generation}
               onSelect={(nextGeneration) => {

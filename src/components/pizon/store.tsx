@@ -44,6 +44,8 @@ import { emptyPlan, sharesSummary, versionKind } from "@/lib/estate";
 import type { EstatePlan, PlanVersion, VersionKind } from "@/lib/estate";
 import { EVENT_RULE, TRUSTED_TOTAL, eventChannels } from "@/lib/lifecycle";
 import type { Destination } from "@/lib/lifecycle";
+import { canTrackKey, findKey, keyAudit, primaryKey } from "@/lib/documents";
+import type { DocumentKey } from "@/lib/documents";
 
 interface Certificate {
   id: string;
@@ -69,6 +71,7 @@ interface PizonState {
   ledger: Array<LedgerEvent>;
   scanning: boolean;
   scanned: boolean;
+  scanKey: DocumentKey;
   conflict: boolean;
   taxPaid: boolean;
   revoked: boolean;
@@ -177,6 +180,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     throw new Error("Casos de demonstração indisponíveis");
   }
   const [selected, setSelected] = useState(firstCase);
+  const [scanKey, setScanKey] = useState(() => primaryKey(firstCase));
   const [rules, setRules] = useState(jurisdictions);
   const [country, setCountryValue] = useState(firstCase.country);
   const [ledger, setLedger] = useState<Array<LedgerEvent>>([]);
@@ -348,11 +352,10 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     if (scanBusy.current) {
       return;
     }
-    const normalized = normalizeDocument(document);
     const actor = actorLabel(acting);
     setError("");
     setAccessDenied(false);
-    if (!canTrackDocument(acting, document)) {
+    if (!canTrackKey(acting, document)) {
       setAccessDenied(true);
       setError(LGPD_DENIED);
       void append(
@@ -362,15 +365,17 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       );
       return;
     }
-    const person = familyCases.find((item) => normalizeDocument(item.document) === normalized);
-    if (person === undefined) {
+    const match = findKey(document);
+    if (match === null) {
       setError("Documento não encontrado. Use um dos três casos fictícios disponíveis.");
       return;
     }
+    const person = match.person;
     scanBusy.current = true;
     setScanning(true);
     setScanned(false);
     setSelected(person);
+    setScanKey(match.key);
     setCountryValue(person.country);
     setConflict(person.conflict);
     setTaxPaid(false);
@@ -386,7 +391,11 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     setCertificate(null);
     try {
       await Promise.all([
-        append("Varredura genealógica iniciada", person.country, actor),
+        append(
+          `Varredura genealógica iniciada · ${keyAudit(match.key)}`,
+          person.country,
+          actor,
+        ),
         new Promise<void>((resolve) => {
           setTimeout(resolve, 1800);
         }),
@@ -653,6 +662,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         ledger,
         scanning,
         scanned,
+        scanKey,
         conflict,
         taxPaid,
         revoked,
