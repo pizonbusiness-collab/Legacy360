@@ -49,7 +49,7 @@ const planningLink = {
 const legalNotices = [
   {
     title: "Direitos autorais",
-    text: "Textos, layout, identidade visual, ícones, fluxos, código-fonte e documentação do PizoN T-Scan são obras protegidas pela Lei nº 9.610/1998 (Direitos Autorais) e pela Lei nº 9.609/1998 (Lei do Software). É proibido copiar, reproduzir, modificar, distribuir ou explorar comercialmente qualquer parte sem autorização prévia e por escrito dos titulares.",
+    text: "Os elementos proprietários do PizoN T-Scan, incluindo marca, logotipo, identidade visual, ativos gráficos e textos institucionais, permanecem protegidos pela legislação aplicável, com referência à Lei nº 9.610/1998 (Direitos Autorais) e à Lei nº 9.609/1998 (Lei do Software), esta última no que couber aos programas de computador. O código-fonte aberto deste protótipo é regido pela licença MIT definida no repositório público oficial do GitHub para o Hacklab Glina 2026. Essa licença não concede direitos sobre as marcas PizoN™ e PizoN T-Scan™, sua identidade visual ou sinais distintivos; o uso comercial da marca PizoN™ permanece reservado aos seus titulares e depende de autorização prévia e por escrito.",
   },
   {
     title: "Proteção da marca PizoN",
@@ -57,7 +57,7 @@ const legalNotices = [
   },
   {
     title: "Uso permitido",
-    text: "O acesso é concedido apenas para demonstração e avaliação. Não é permitido fazer engenharia reversa, extrair dados de forma automatizada, criar obras derivadas, remover avisos de autoria ou apresentar o PizoN como serviço próprio. Citações são permitidas com indicação clara da fonte.",
+    text: "Acesso concedido para avaliação técnica e demonstração no Hacklab Glina 2026. O código-fonte deste protótipo segue a licença aberta (MIT) definida no repositório oficial do GitHub para fins de auditoria, estudo e replicação técnica, preservando-se integralmente os direitos exclusivos sobre as marcas PizoN™ e PizoN T-Scan™, bem como sua identidade visual e sinais distintivos.",
   },
   {
     title: "Regras e regulamento",
