@@ -71,7 +71,7 @@ them unused.
 - Lina keeps her Gateway model; live data comes from Responses `web_search` plus a server-side rate lookup gated by `needsLiveRates` (`src/lib/lina.ts`); a failed lookup yields an "unavailable" note, never an estimate.
 - Google sign-in (Lovable Cloud, `lovable.auth.signInWithOAuth`) is the only real account: the single `onAuthStateChange` listener in the root provider maps it to a simulated profile via `googleProfile` (`src/lib/access.ts`).
 - Only Google accounts persist data (Lina chat, Portal searches, uploads): `src/lib/history.ts`.
-- Lina hover tips: `src/lib/lina-tips.ts` + `data-lina-tip`.
+- Lina tips: `src/lib/lina-tips.ts`.
 
 - Custom-profile rules: `draftReady`/`customProfile` (`src/lib/access.ts`); photos stay in session state.
 - Portal search shows only live web-search results (`src/lib/portal.server.ts`). The Boletim is the one exception: hourly RSS via the managed schedule → `/api/public/jobs/boletim` → one row with no public table access, read only through the `getEdition` server function; feeds, relevance and the source-verified curated reserve are data in `src/lib/boletim.ts`. Never add an unverified reserve item.
