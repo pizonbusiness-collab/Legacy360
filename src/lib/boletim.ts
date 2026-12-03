@@ -33,6 +33,8 @@ export interface FeedSource {
   always: boolean;
 }
 
+// Public bodies and official notary entities only, each feed checked live before it was added.
+// Cards carry headline, short excerpt, credit and link: never the full text.
 export const feedSources: Array<FeedSource> = [
   { tag: "ANOREG/BR · CARTÓRIOS", url: "https://www.anoreg.org.br/site/feed/", always: true },
   { tag: "CONJUR", url: "https://www.conjur.com.br/rss.xml", always: false },
@@ -49,6 +51,37 @@ export const feedSources: Array<FeedSource> = [
   {
     tag: "AGÊNCIA BRASIL · JUSTIÇA",
     url: "https://agenciabrasil.ebc.com.br/rss/justica/feed.xml",
+    always: false,
+  },  { tag: "ARPEN BRASIL · REGISTRO CIVIL", url: "https://arpenbrasil.org.br/feed/", always: true },
+  { tag: "STF · SUPREMO TRIBUNAL FEDERAL", url: "https://noticias.stf.jus.br/feed/", always: false },
+  {
+    tag: "TJPR · TRIBUNAL DE JUSTIÇA",
+    url: "https://www.tjpr.jus.br/noticias/-/asset_publisher/9jZB/rss",
+    always: false,
+  },
+  {
+    tag: "CÂMARA · DIREITO E JUSTIÇA",
+    url: "https://www.camara.leg.br/noticias/rss/dinamico/DIREITO-E-JUSTICA",
+    always: false,
+  },
+  {
+    tag: "CÂMARA · CIDADES",
+    url: "https://www.camara.leg.br/noticias/rss/dinamico/CIDADES",
+    always: false,
+  },
+  {
+    tag: "AGÊNCIA BRASIL · GERAL",
+    url: "https://agenciabrasil.ebc.com.br/rss/geral/feed.xml",
+    always: false,
+  },
+  {
+    tag: "AGÊNCIA BRASIL · ECONOMIA",
+    url: "https://agenciabrasil.ebc.com.br/rss/economia/feed.xml",
+    always: false,
+  },
+  {
+    tag: "AGÊNCIA BRASIL · DIREITOS HUMANOS",
+    url: "https://agenciabrasil.ebc.com.br/rss/direitos-humanos/feed.xml",
     always: false,
   },
 ];
