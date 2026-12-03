@@ -12,13 +12,6 @@ export const panelTools = [
     tip: "scan",
   },
   {
-    to: "/jurisdicoes",
-    label: "Motor de Jurisdições A/B",
-    text: "Compare as duas regras fictícias: documentos, prazos e taxas.",
-    icon: Globe2,
-    tip: "jurisdictions",
-  },
-  {
     to: "/validacao",
     label: "Validação & Reivindicação",
     text: "Conferência das testemunhas, do prazo e a Revisão Humana do Analista.",
@@ -26,11 +19,11 @@ export const panelTools = [
     tip: "validation",
   },
   {
-    to: "/auditoria",
-    label: "Trilha de Auditoria",
-    text: "Tudo o que foi feito, com registro SHA-256 e sem CPF na área pública.",
-    icon: Fingerprint,
-    tip: "audit",
+    to: "/jurisdicoes",
+    label: "Motor de Jurisdições A/B",
+    text: "Compare as duas regras fictícias: documentos, prazos e taxas.",
+    icon: Globe2,
+    tip: "jurisdictions",
   },
   {
     to: "/estados",
@@ -38,6 +31,13 @@ export const panelTools = [
     text: "Em que etapa cada pedido está e os testes em 1 clique.",
     icon: Workflow,
     tip: "lifecycle",
+  },
+  {
+    to: "/auditoria",
+    label: "Trilha de Auditoria",
+    text: "Tudo o que foi feito, com registro SHA-256 e sem CPF na área pública.",
+    icon: Fingerprint,
+    tip: "audit",
   },
   {
     to: "/balcao",
