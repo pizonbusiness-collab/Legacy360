@@ -126,6 +126,17 @@ export function PlanningPage(): ReactElement {
   const locked = plan.status === "active";
   const editingAsset = !locked && editing?.list === "asset" ? editing.id : null;
   const editingHeir = !locked && editing?.list === "heir" ? editing.id : null;
+  // The pencil works in one click: a registered plan is reopened first, with the same audited
+  // revocation as the red button, so nothing changes without a ledger entry.
+  const startEdit = (list: "asset" | "heir", id: number): void => {
+    if (locked) {
+      savePlan(
+        revokePlan(plan),
+        `Disposição em vida v${String(plan.version)} revogada pelo titular para alteração`,
+      );
+    }
+    setEditing({ list, id });
+  };
   const total = allocatedShare(plan);
   const value = Number(assetValue);
   const share = Number(heirShare);
@@ -240,10 +251,9 @@ export function PlanningPage(): ReactElement {
                     <Button
                       size="icon"
                       variant="ghost"
-                      disabled={locked}
                       aria-label={`Editar ativo ${asset.name}`}
                       onClick={() => {
-                        setEditing({ list: "asset", id: asset.id });
+                        startEdit("asset", asset.id);
                       }}
                     >
                       <Pencil />
@@ -365,10 +375,9 @@ export function PlanningPage(): ReactElement {
                     <Button
                       size="icon"
                       variant="ghost"
-                      disabled={locked}
                       aria-label={`Editar beneficiário ${person.name}`}
                       onClick={() => {
-                        setEditing({ list: "heir", id: person.id });
+                        startEdit("heir", person.id);
                       }}
                     >
                       <Pencil />
@@ -475,7 +484,7 @@ export function PlanningPage(): ReactElement {
             <Coins size={18} className="text-gold" />
             <p className="min-w-0 flex-1 text-xs leading-5 text-muted-foreground">
               {locked
-                ? "Disposição vigente e travada. Para mudar ativos ou beneficiários, revogue-a primeiro."
+                ? "Disposição registrada. Clique no lápis de uma linha para alterar; ela é reaberta e você registra de novo ao terminar."
                 : "Registre a disposição quando houver ao menos um ativo e 100% distribuído."}
             </p>
             <Button
