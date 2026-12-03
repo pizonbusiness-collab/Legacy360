@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             alt="PizoN T-Scan — Three Generation Scan"
           />
         </Link>
-        <p className="sidebar-label sidebar-start">Comece por aqui</p>
+        <p className="sidebar-label sidebar-start">Comece Por Aqui.</p>
         <nav className="space-y-2 px-4" aria-label="Menu principal">
           <GoalNav />
           {links.map((item) => (
