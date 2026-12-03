@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
-import { BadgeCheck, KeyRound, LogOut, ShieldX, UserRound, UsersRound, Zap } from "lucide-react";
+import { BadgeCheck, KeyRound, LogOut, Save, ShieldX, UserRound, UsersRound, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -266,8 +266,16 @@ export function IdentityDialog(): ReactElement {
             <p className="mt-2 text-xs leading-4 text-muted-foreground">{roleNotes[role]}</p>
             <Button
               type="submit"
+              className="mt-4 h-auto min-h-10 w-full whitespace-normal py-2 text-sm"
+              disabled={!ready || state.scanning}
+            >
+              <Save />
+              Salvar
+            </Button>
+            <Button
+              type="submit"
               variant="success"
-              className="mt-4 h-auto min-h-10 w-full whitespace-normal py-2 text-xs"
+              className="mt-2 h-auto min-h-10 w-full whitespace-normal py-2 text-xs"
               disabled={!ready || state.scanning}
             >
               <BadgeCheck />
