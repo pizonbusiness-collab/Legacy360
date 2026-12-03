@@ -60,7 +60,7 @@ function RowEditor(props: RowEditorProps): ReactElement {
   const ready = amount.trim() !== "" && props.valid(name, number);
   return (
     <form
-      className="data-row grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_140px_auto_auto]"
+      className="border-b border-border py-3"
       onSubmit={(event) => {
         event.preventDefault();
         if (ready) {
@@ -68,41 +68,45 @@ function RowEditor(props: RowEditorProps): ReactElement {
         }
       }}
     >
-      <label className="min-w-0 text-xs text-muted-foreground">
-        {props.label}
-        <input
-          className="field mt-2"
-          value={name}
-          maxLength={80}
-          autoFocus
-          onChange={(event) => {
-            setName(event.target.value);
-          }}
-        />
-      </label>
-      <label className="text-xs text-muted-foreground">
-        {props.amountLabel}
-        <input
-          className="field mt-2 font-mono"
-          type="number"
-          min="1"
-          max={props.max}
-          value={amount}
-          onChange={(event) => {
-            setAmount(event.target.value);
-          }}
-        />
-      </label>
-      <Button type="submit" variant="outline" disabled={!ready}>
-        <Check />
-        Salvar
-      </Button>
-      <Button type="button" variant="ghost" onClick={props.onCancel}>
-        <X />
-        Cancelar
-      </Button>
+      <div className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_150px]">
+        <label className="min-w-0 text-xs text-muted-foreground">
+          {props.label}
+          <input
+            className="field mt-2"
+            value={name}
+            maxLength={80}
+            autoFocus
+            onChange={(event) => {
+              setName(event.target.value);
+            }}
+          />
+        </label>
+        <label className="text-xs text-muted-foreground">
+          {props.amountLabel}
+          <input
+            className="field mt-2 font-mono"
+            type="number"
+            min="1"
+            max={props.max}
+            value={amount}
+            onChange={(event) => {
+              setAmount(event.target.value);
+            }}
+          />
+        </label>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button type="submit" variant="outline" disabled={!ready}>
+          <Check />
+          Salvar
+        </Button>
+        <Button type="button" variant="ghost" onClick={props.onCancel}>
+          <X />
+          Cancelar
+        </Button>
+      </div>
       {!ready && (
-        <p role="alert" className="text-xs leading-5 text-destructive sm:col-span-4">
+        <p role="alert" className="mt-2 text-xs leading-5 text-destructive">
           {props.max === undefined
             ? "Informe um nome e um valor maior que zero."
             : "Confira: nome sem repetir outra pessoa e soma de no máximo 100%."}
