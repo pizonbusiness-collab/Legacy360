@@ -313,7 +313,7 @@ export function PlanningPage(): ReactElement {
               )}
             </section>
           </div>
-          <section className="panel mt-5 flex flex-wrap items-center gap-3 p-5">
+          <section className="panel mt-5 flex flex-wrap items-center gap-3 p-5 pr-20 md:pr-64">
             <Coins size={18} className="text-gold" />
             <p className="min-w-0 flex-1 text-xs leading-5 text-muted-foreground">
               {locked
