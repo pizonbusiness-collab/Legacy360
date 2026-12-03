@@ -24,7 +24,7 @@ import {
 } from "@/lib/boletim";
 import type { Edition, ThemedPhoto } from "@/lib/boletim";
 import { loadEdition } from "@/lib/boletim-store";
-import { heritageTopic } from "@/lib/portal";
+import { SHOWCASE_LABEL } from "@/lib/showcase";
 import notarial1 from "@/assets/gazeta-notarial-1.jpg.asset.json";
 import notarial2 from "@/assets/gazeta-notarial-2.jpg.asset.json";
 import notarial3 from "@/assets/gazeta-notarial-3.jpg.asset.json";
@@ -66,7 +66,7 @@ const photoPool: Array<ThemedPhoto> = [
 
 const gazetteTabs = [
   { id: "news", label: "Notícias do cartório" },
-  { id: "heritage", label: heritageTopic.label },
+  { id: "heritage", label: SHOWCASE_LABEL },
 ] as const;
 type GazetteTab = (typeof gazetteTabs)[number]["id"];
 

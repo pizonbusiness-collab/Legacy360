@@ -81,7 +81,7 @@ them unused.
 - Dossier lifecycle (states, transitions, guards, 2-of-3 trusted rule, event channels, jury scenarios) is data in `src/lib/lifecycle.ts`; Validation derives eligibility from `dossierState`/`canTransition`; Estados runs the vitest `scenarios` (PASS never hardcoded).
 - Holder plan versions: `versionKind`/`amendPlan` (`src/lib/estate.ts`), live ones recorded only in provider `savePlan`; demo families and pre-loaded versions are data in `src/lib/families.ts` (`verifyFamily`), outside the ledger; holder only via `caseHolder` (matches case `holderId`, never names).
 - Gazeta renders once in the shell; photos only via `assignPhotos` (no repeats).
-- Gazeta tab `heritage.tsx`: live Portal search (`heritageTopic`); never hardcode notices (real people).
+- Gazeta tab `heritage.tsx`: only `publicNotices` (`src/lib/showcase.ts`); no names, documents or values.
 - Document types and cross-keys: `src/lib/documents.ts` (`findKey`/`canTrackKey`).
 - Rules are fictitious jurisdictions (`src/lib/pizon.ts`), never real countries; execution items: `executionGate` (`src/lib/lifecycle.ts`).
 - Beneficiary journey: `src/lib/journey.ts`; records a choice only, execution stays in Validation.
