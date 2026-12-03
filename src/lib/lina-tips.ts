@@ -15,7 +15,7 @@ export const linaTips = {
   },
   jurisdictions: {
     pose: "/lina/comparando.png",
-    text: "Cruzo automaticamente as leis do país do ativo com as regras do herdeiro — e você pode cadastrar novos países sem programar.",
+    text: "Comparo as duas regras fictícias, A e B, e mostro o que cada uma pede — e você pode cadastrar uma nova regra sem programar.",
   },
   audit: {
     pose: "/lina/bracos-cruzados.png",

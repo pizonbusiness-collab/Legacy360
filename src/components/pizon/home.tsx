@@ -7,9 +7,9 @@ import { PANEL } from "./tools";
 export function HomePage(): ReactElement {
   return (
     <main className="page-content dock-clearance">
-      <h1 className="text-2xl font-semibold md:text-[28px]">O que você quer fazer?</h1>
+      <h1 className="text-2xl font-semibold md:text-[28px]">PizoN T-Scan</h1>
       <p className="mb-6 mt-2 text-sm leading-6 text-muted-foreground">
-        Escolha uma opção. Em 1 clique você chega lá.
+        O que você quer fazer? Escolha uma opção e chegue lá em 1 clique.
       </p>
       <GoalCards />
       <Link
@@ -18,7 +18,7 @@ export function HomePage(): ReactElement {
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"
       >
         <LayoutGrid size={16} />
-        Sou do cartório: abrir o {PANEL.label}
+        Sou do cartório: abrir o Painel do Cartório
         <ArrowRight size={14} />
       </Link>
     </main>

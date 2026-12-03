@@ -1,7 +1,7 @@
 import { Fingerprint, Globe2, Newspaper, Radar, Scale, Stamp, Workflow } from "lucide-react";
 
 // Every technical tool lives behind "Painel do Cartório": a new tool is one entry here.
-export const PANEL = { to: "/painel", label: "Painel do Cartório", tip: "panel" } as const;
+export const PANEL = { to: "/painel", label: "Painel do Cartório (Auditoria & Regras)", tip: "panel" } as const;
 
 export const panelTools = [
   {
@@ -13,22 +13,22 @@ export const panelTools = [
   },
   {
     to: "/jurisdicoes",
-    label: "Tabela de Regras A/B",
+    label: "Motor de Jurisdições A/B",
     text: "Compare as duas regras fictícias: documentos, prazos e taxas.",
     icon: Globe2,
     tip: "jurisdictions",
   },
   {
     to: "/validacao",
-    label: "Revisão Humana do Analista",
-    text: "Conferência das testemunhas, do prazo e a aprovação do Analista.",
+    label: "Validação & Reivindicação",
+    text: "Conferência das testemunhas, do prazo e a Revisão Humana do Analista.",
     icon: Scale,
     tip: "validation",
   },
   {
     to: "/auditoria",
     label: "Trilha de Auditoria",
-    text: "Tudo o que foi feito, com registro SHA-256 e documentos protegidos.",
+    text: "Tudo o que foi feito, com registro SHA-256 e sem CPF na área pública.",
     icon: Fingerprint,
     tip: "audit",
   },
@@ -48,7 +48,7 @@ export const panelTools = [
   },
   {
     to: "/portal",
-    label: "Gazeta Cartorial & Portal",
+    label: "Portal do Cartório (Gazeta)",
     text: "Notícias, mudanças na lei e pesquisa sobre cartórios.",
     icon: Newspaper,
     tip: "portal",

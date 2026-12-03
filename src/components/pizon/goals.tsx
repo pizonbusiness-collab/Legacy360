@@ -12,7 +12,7 @@ export const goals = [
     icon: HandCoins,
     title: "Sou Investidor",
     text: "Escolher quem vai receber",
-    long: "Quero definir para quem deixar meus investimentos",
+    long: "Quero definir para quem deixar minha herança",
     view: "VISÃO DO INVESTIDOR",
     viewText: "Quem cadastra e altera os herdeiros.",
     tip: "planning",

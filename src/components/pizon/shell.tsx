@@ -25,6 +25,7 @@ import { InstallAppButton } from "./install";
 import { LinaDock } from "./lina";
 import { GoalNav } from "./goals";
 import { PANEL, isPanelPath, panelTools } from "./tools";
+import { PanelTabs } from "./panel-tabs";
 import { BoletimSection, BoletimTicker } from "./boletim";
 import { LinaSmartTooltip } from "./lina-tips";
 import logoPizon from "@/assets/logo-pizon-tscan.png.asset.json";
@@ -102,8 +103,8 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           >
             <LayoutGrid size={19} strokeWidth={1.6} />
             <span className="min-w-0">
-              <span className="block font-medium">{PANEL.label}</span>
-              <span className="goal-hint">Ferramentas técnicas</span>
+              <span className="block font-medium">Painel do Cartório</span>
+              <span className="goal-hint">(Auditoria & Regras)</span>
             </span>
           </Link>
         </nav>
@@ -238,6 +239,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             </div>
           </div>
         </header>
+        {inPanel && <PanelTabs />}
         {children}
         <BoletimSection />
         <BoletimTicker />

@@ -10,7 +10,7 @@ export function PanelPage(): ReactElement {
       <PageHeading
         eyebrow="PAINEL DO CARTÓRIO"
         title="Painel do Cartório"
-        description="Todas as ferramentas técnicas em um só lugar. Escolha uma para abrir."
+        description="Auditoria, regras e as outras ferramentas técnicas em um só lugar. Escolha uma aba ou um cartão."
       />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {panelTools.map((item) => (

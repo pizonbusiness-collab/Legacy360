@@ -32,6 +32,12 @@ import { LineageDetails } from "./lineage-details";
 import { RestrictedNotice } from "./identity";
 import { Checkout } from "./checkout";
 
+// The two featured fictitious families come first; complementary cases follow.
+const demoCards = [
+  ...familyCases.filter((person) => familyOfCase(person.id) !== undefined),
+  ...familyCases.filter((person) => familyOfCase(person.id) === undefined),
+];
+
 function Lineage({
   generation,
   onSelect,
@@ -41,7 +47,7 @@ function Lineage({
 }): ReactElement {
   const { selected, scanning, scanned } = usePizon();
   const nodes = [
-    { name: selected.name, detail: "REQUERENTE · BRASIL", kind: "requester", icon: UserRound },
+    { name: selected.name, detail: "REQUERENTE", kind: "requester", icon: UserRound },
     { name: selected.parent, detail: "1ª GERAÇÃO · ASCENDENTE", kind: "parent", icon: Users },
     {
       name: selected.grandparent,
@@ -261,7 +267,7 @@ export function RadarPage(): ReactElement {
         </span>
       </div>
       <div className="mb-7 grid gap-3 md:grid-cols-3" data-lina-tip="cases">
-        {familyCases.map((person, index) => (
+        {demoCards.map((person, index) => (
           <Button
             key={person.id}
             variant="outline"
@@ -287,7 +293,7 @@ export function RadarPage(): ReactElement {
             <span className="flex w-full items-center justify-between gap-1 text-[11px] text-muted-foreground">
               {person.description}
               <span className={person.id === "lucas" ? "text-destructive" : "text-gold"}>
-                {person.id === "lucas" ? "DISPUTA" : person.id === "sofia" ? "MENOR" : "IMPOSTO"}
+                {person.id === "lucas" ? "DISPUTA" : person.id === "sofia" ? "MENOR" : "REVISÃO"}
               </span>
             </span>
           </Button>
