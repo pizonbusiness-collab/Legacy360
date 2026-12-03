@@ -83,5 +83,5 @@ them unused.
 - Gazeta carousel and ticker render once in the shell; photos only from `assignPhotos`, so none repeats.
 - Document types and cross-keys: `src/lib/documents.ts` (`findKey`/`canTrackKey`).
 - Rules are fictitious jurisdictions (`src/lib/pizon.ts`), never real countries; execution items: `executionGate` (`src/lib/lifecycle.ts`).
-- Beneficiary journey: `src/lib/journey.ts`, per-case provider state; records a choice only, execution stays in Validation; costs from rule `portabilityFee`/`tax`.
-- Investor/heir entry points all go through `useGoal` (`src/components/pizon/goals.tsx`) + `goalProfile` (`src/lib/access.ts`), so every shortcut switches profile the same audited way.
+- Beneficiary journey: `src/lib/journey.ts`; records a choice only, execution stays in Validation.
+- Investor/heir shortcuts: `useGoal` (`goals.tsx`) + `goalProfile`, one audited switch.
