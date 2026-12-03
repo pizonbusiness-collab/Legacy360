@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { SendHorizontal, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { askLina } from "@/lib/lina.functions";
+import { z } from "zod";
+import { LINA_EMPTY, LINA_FAILED } from "@/lib/lina";
+import type { LinaQuestion } from "@/lib/lina";
 import { visibleRecords } from "@/lib/express";
 import { useLocation } from "@tanstack/react-router";
 import { canViewCase, roleLabels } from "@/lib/access";
@@ -18,6 +19,49 @@ interface ChatMessage {
   id: number;
   from: "lina" | "user";
   text: string;
+}
+
+const refusalSchema = z.object({ error: z.string() });
+// Four letters every 12 ms: fast enough to keep up with the answer as it arrives.
+const TICK_MS = 12;
+const LETTERS_PER_TICK = 4;
+
+interface LinaReply {
+  answer: string | null;
+  error: string | null;
+}
+
+async function readPieces(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  decoder: TextDecoder,
+  onPiece: (piece: string) => void,
+  read: string,
+): Promise<string> {
+  const chunk = await reader.read();
+  if (chunk.done) {
+    return read;
+  }
+  const piece = decoder.decode(chunk.value, { stream: true });
+  onPiece(piece);
+  return readPieces(reader, decoder, onPiece, read + piece);
+}
+
+// Reads the answer as it arrives, handing each piece to `onPiece` so the chat can show it.
+async function streamLina(
+  payload: LinaQuestion,
+  onPiece: (piece: string) => void,
+): Promise<LinaReply> {
+  const response = await fetch("/api/lina", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok || response.body === null) {
+    const refusal = refusalSchema.safeParse(await response.json().catch(() => null));
+    return { answer: null, error: refusal.success ? refusal.data.error : LINA_FAILED };
+  }
+  const answer = await readPieces(response.body.getReader(), new TextDecoder(), onPiece, "");
+  return answer.trim() === "" ? { answer: null, error: LINA_EMPTY } : { answer, error: null };
 }
 
 export function LinaDock(): ReactElement {
@@ -50,33 +94,39 @@ export function LinaDock(): ReactElement {
   const [writing, setWriting] = useState<string | null>(null);
   const [visibleLetters, setVisibleLetters] = useState(0);
   const endRef = useRef<HTMLDivElement>(null);
-  const ask = useServerFn(askLina);
+  // What has arrived so far and whether it is complete; read by the writing timer.
+  const incoming = useRef({ text: "", done: false });
+  function stopWriting(): void {
+    incoming.current = { text: "", done: false };
+    setWriting(null);
+    setVisibleLetters(0);
+  }
   const generated = useMutation({
-    mutationFn: (payload: { question: string; history: Array<string>; screen: string }) =>
-      ask({ data: payload }),
+    mutationFn: (payload: LinaQuestion) =>
+      streamLina(payload, (piece) => {
+        incoming.current.text += piece;
+        setWriting(incoming.current.text);
+      }),
     onSuccess: (reply, variables) => {
-      const text = reply.answer ?? reply.error ?? "Não consegui responder agora.";
       if (reply.answer === null) {
+        const text = reply.error ?? LINA_FAILED;
+        stopWriting();
         setMessages((current) => [...current, { id: current.length + 1, from: "lina", text }]);
         setDraft(variables.question);
       } else {
-        setVisibleLetters(0);
-        setWriting(text);
+        incoming.current.done = true;
         if (userId !== null) {
-          saveLinaExchange(variables.question, text).catch(() => {
+          saveLinaExchange(variables.question, reply.answer).catch(() => {
             setSaveProblem("Não consegui guardar esta resposta na sua conta.");
           });
         }
       }
     },
     onError: (_error, variables) => {
+      stopWriting();
       setMessages((current) => [
         ...current,
-        {
-          id: current.length + 1,
-          from: "lina",
-          text: "Não consegui responder agora. Tente de novo em instantes.",
-        },
+        { id: current.length + 1, from: "lina", text: LINA_FAILED },
       ]);
       setDraft(variables.question);
     },
@@ -169,30 +219,29 @@ export function LinaDock(): ReactElement {
     }
   }, [open, generated.isPending]);
 
+  const isWriting = writing !== null;
   useEffect(() => {
-    let timer: number | undefined;
-    if (writing !== null) {
-      const letters = Array.from(writing);
-      let count = 0;
-      timer = window.setInterval(() => {
-        count += 1;
-        setVisibleLetters(count);
-        if (count >= letters.length) {
-          window.clearInterval(timer);
-          setMessages((current) => [
-            ...current,
-            { id: current.length + 1, from: "lina", text: writing },
-          ]);
-          setWriting(null);
-        }
-      }, 12);
-    }
-    return () => {
-      if (timer !== undefined) {
-        window.clearInterval(timer);
+    let count = 0;
+    const timer = window.setInterval(() => {
+      if (!isWriting) {
+        return;
       }
+      const { text, done } = incoming.current;
+      const total = Array.from(text).length;
+      count = Math.min(total, count + LETTERS_PER_TICK);
+      setVisibleLetters(count);
+      if (done && count >= total) {
+        window.clearInterval(timer);
+        incoming.current = { text: "", done: false };
+        setMessages((current) => [...current, { id: current.length + 1, from: "lina", text }]);
+        setWriting(null);
+        setVisibleLetters(0);
+      }
+    }, TICK_MS);
+    return (): void => {
+      window.clearInterval(timer);
     };
-  }, [writing]);
+  }, [isWriting]);
 
   return (
     <div className="lina-dock">
@@ -254,7 +303,7 @@ export function LinaDock(): ReactElement {
                 {message.text}
               </p>
             ))}
-            {generated.isPending ? (
+            {generated.isPending && writing === null ? (
               <p className="lina-message lina-typing">Lina está escrevendo…</p>
             ) : null}
             {writing === null ? null : (

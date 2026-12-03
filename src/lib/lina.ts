@@ -17,21 +17,82 @@ export function formatLinaHistory(history: Array<string>): string {
 const casualTag = "[CONVERSA]";
 const technicalTag = "[TECNICA]";
 
+function stripMarks(raw: string): string {
+  return raw
+    .replaceAll(casualTag, "")
+    .replaceAll(technicalTag, "")
+    .replaceAll(/\[([^\]]+)\]\([^)\s]+\)/gu, "$1");
+}
+
 // The model opens each answer with a marker. Only an explicit casual marker skips the
 // reminder, so a missing or unexpected marker still gets it.
 export function finishLinaAnswer(raw: string): string {
   const text = raw.trim();
   const casual = text.startsWith(casualTag);
-  const body = text
-    .replaceAll(casualTag, "")
-    .replaceAll(technicalTag, "")
-    .replaceAll(/\[([^\]]+)\]\([^)\s]+\)/gu, "$1")
-    .trim();
+  const body = stripMarks(text).trim();
   if (body === "") {
     return "";
   }
   return casual ? body : `${body}\n\n${linaAiReminder}`;
 }
+
+const HOLD_LIMIT = 400;
+
+// Text that is safe to show while the answer is still arriving: an open "[" may still turn
+// into a marker or a markdown link, so everything from it on waits for the next piece.
+function shownSoFar(raw: string): string {
+  const body = stripMarks(raw);
+  const open = body.lastIndexOf("[");
+  const tail = open === -1 ? "" : body.slice(open);
+  const unsettled =
+    open !== -1 &&
+    tail.length <= HOLD_LIMIT &&
+    (!tail.includes("]") || tail.endsWith("]") || /^\[[^\]]*\]\([^)]*$/u.test(tail));
+  return (unsettled ? body.slice(0, open) : body).trim();
+}
+
+export interface LinaWriter {
+  push: (delta: string) => string;
+  end: () => string;
+}
+
+// Turns the model's pieces into the pieces sent to the browser. Joined together they are
+// exactly `finishLinaAnswer` of the whole text, so the reminder is still added in code.
+export function createLinaWriter(): LinaWriter {
+  let raw = "";
+  let sent = "";
+  function next(target: string): string {
+    if (!target.startsWith(sent)) {
+      return "";
+    }
+    const piece = target.slice(sent.length);
+    sent = target;
+    return piece;
+  }
+  return {
+    push: (delta) => {
+      raw += delta;
+      return next(shownSoFar(raw));
+    },
+    end: () => {
+      const answer = finishLinaAnswer(raw);
+      if (answer.startsWith(sent)) {
+        return next(answer);
+      }
+      return answer.endsWith(linaAiReminder) ? `\n\n${linaAiReminder}` : "";
+    },
+  };
+}
+
+export const linaQuestionSchema = z.object({
+  question: z.string().trim().min(2).max(600),
+  history: linaHistorySchema,
+  screen: z.string().max(3000),
+});
+export type LinaQuestion = z.infer<typeof linaQuestionSchema>;
+
+export const LINA_FAILED = "Não consegui responder agora. Tente de novo em instantes.";
+export const LINA_EMPTY = "Não consegui montar uma resposta agora. Tente perguntar de outro jeito.";
 
 export interface LiveRate {
   code: string;

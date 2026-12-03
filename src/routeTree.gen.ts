@@ -20,6 +20,7 @@ import { Route as PlanejamentoRouteImport } from './routes/planejamento'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as ValidacaoRouteImport } from './routes/validacao'
+import { Route as ApiLinaRouteImport } from './routes/api/lina'
 import { Route as ApiPublicJobsBoletimRouteImport } from './routes/api/public/jobs/boletim'
 
 const IndexRoute = IndexRouteImport.update({
@@ -77,6 +78,11 @@ const ValidacaoRoute = ValidacaoRouteImport.update({
   path: '/validacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLinaRoute = ApiLinaRouteImport.update({
+  id: '/api/lina',
+  path: '/api/lina',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsBoletimRoute = ApiPublicJobsBoletimRouteImport.update({
   id: '/api/public/jobs/boletim',
   path: '/api/public/jobs/boletim',
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/portal': typeof PortalRoute
   '/radar': typeof RadarRoute
   '/validacao': typeof ValidacaoRoute
+  '/api/lina': typeof ApiLinaRoute
   '/api/public/jobs/boletim': typeof ApiPublicJobsBoletimRoute
 }
 export interface FileRoutesByTo {
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/portal': typeof PortalRoute
   '/radar': typeof RadarRoute
   '/validacao': typeof ValidacaoRoute
+  '/api/lina': typeof ApiLinaRoute
   '/api/public/jobs/boletim': typeof ApiPublicJobsBoletimRoute
 }
 export interface FileRoutesById {
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/portal': typeof PortalRoute
   '/radar': typeof RadarRoute
   '/validacao': typeof ValidacaoRoute
+  '/api/lina': typeof ApiLinaRoute
   '/api/public/jobs/boletim': typeof ApiPublicJobsBoletimRoute
 }
 export interface FileRouteTypes {
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/radar'
     | '/validacao'
+    | '/api/lina'
     | '/api/public/jobs/boletim'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -154,6 +164,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/radar'
     | '/validacao'
+    | '/api/lina'
     | '/api/public/jobs/boletim'
   id:
     | '__root__'
@@ -168,6 +179,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/radar'
     | '/validacao'
+    | '/api/lina'
     | '/api/public/jobs/boletim'
   fileRoutesById: FileRoutesById
 }
@@ -183,6 +195,7 @@ export interface RootRouteChildren {
   PortalRoute: typeof PortalRoute
   RadarRoute: typeof RadarRoute
   ValidacaoRoute: typeof ValidacaoRoute
+  ApiLinaRoute: typeof ApiLinaRoute
   ApiPublicJobsBoletimRoute: typeof ApiPublicJobsBoletimRoute
 }
 
@@ -265,6 +278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ValidacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/lina': {
+      id: '/api/lina'
+      path: '/api/lina'
+      fullPath: '/api/lina'
+      preLoaderRoute: typeof ApiLinaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/boletim': {
       id: '/api/public/jobs/boletim'
       path: '/api/public/jobs/boletim'
@@ -287,6 +307,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalRoute: PortalRoute,
   RadarRoute: RadarRoute,
   ValidacaoRoute: ValidacaoRoute,
+  ApiLinaRoute: ApiLinaRoute,
   ApiPublicJobsBoletimRoute: ApiPublicJobsBoletimRoute,
 }
 export const routeTree = rootRouteImport

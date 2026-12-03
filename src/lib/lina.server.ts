@@ -5,13 +5,19 @@ import {
   streamResponse,
 } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
-import { describeRates, finishLinaAnswer, formatLinaHistory, needsLiveRates } from "./lina";
-import type { LiveRate } from "./lina";
+import {
+  LINA_FAILED,
+  createLinaWriter,
+  describeRates,
+  formatLinaHistory,
+  needsLiveRates,
+} from "./lina";
+import type { LinaQuestion, LiveRate } from "./lina";
 
-export interface LinaReply {
-  answer: string | null;
-  error: string | null;
-}
+// Either the answer arriving piece by piece, or the reason it could not start.
+export type LinaStream =
+  | { body: ReadableStream<Uint8Array>; error: null }
+  | { body: null; error: string };
 
 const instructions = `Você é a Lina, a guia de inteligência artificial da PizoN T-Scan — Three Generation Scan, um simulador de cartório digital criado para o Hacklab Glina 2026.
 Personalidade: inteligente, didática e acolhedora. Explique como uma boa professora: comece pelo essencial, use exemplos do dia a dia e convide a pessoa a continuar perguntando.
@@ -70,15 +76,41 @@ async function fetchLiveRates(): Promise<Array<LiveRate>> {
   }
 }
 
-function failure(error: string): LinaReply {
-  return { answer: null, error };
+// Forwards each readable piece as it arrives, so the visitor sees the first words at once.
+async function forward<Event>(
+  events: AsyncIterable<Event>,
+  textOf: (event: Event) => string,
+  controller: ReadableStreamDefaultController<Uint8Array>,
+): Promise<void> {
+  const writer = createLinaWriter();
+  const encoder = new TextEncoder();
+  try {
+    for await (const event of events) {
+      const delta = textOf(event);
+      const piece = delta === "" ? "" : writer.push(delta);
+      if (piece !== "") {
+        controller.enqueue(encoder.encode(piece));
+      }
+    }
+    const rest = writer.end();
+    if (rest !== "") {
+      controller.enqueue(encoder.encode(rest));
+    }
+    controller.close();
+  } catch (error) {
+    controller.error(error);
+  }
 }
 
-export async function answerLinaQuestion(
-  question: string,
-  history: Array<string>,
-  screen: string,
-): Promise<LinaReply> {
+function failure(error: string): LinaStream {
+  return { body: null, error };
+}
+
+export async function streamLinaAnswer({
+  question,
+  history,
+  screen,
+}: LinaQuestion): Promise<LinaStream> {
   const transcript = formatLinaHistory(history);
   const rates = needsLiveRates(question) ? describeRates(await fetchLiveRates()) : "";
   const input = [
@@ -99,24 +131,16 @@ export async function answerLinaQuestion(
       text: { verbosity: "low" },
       tools: [{ type: "web_search" }],
     });
-    let text = "";
-    let refusal = "";
-    for await (const event of stream) {
-      if (event.type === "response.output_text.delta") {
-        text += event.delta;
-      } else if (event.type === "response.refusal.done") {
-        refusal = event.refusal;
-      }
-    }
-    const answer = finishLinaAnswer(text);
-    if (answer === "") {
-      return failure(
-        refusal === ""
-          ? "Não consegui montar uma resposta agora. Tente perguntar de outro jeito."
-          : "Não consegui responder a essa pergunta. Tente perguntar de outro jeito.",
-      );
-    }
-    return { answer, error: null };
+    const body = new ReadableStream<Uint8Array>({
+      start(controller): void {
+        void forward(
+          stream,
+          (event) => (event.type === "response.output_text.delta" ? event.delta : ""),
+          controller,
+        );
+      },
+    });
+    return { body, error: null };
   } catch (error) {
     if (error instanceof PaymentRequiredError) {
       return failure(
@@ -127,7 +151,7 @@ export async function answerLinaQuestion(
       return failure("Recebi muitas perguntas de uma vez. Espere um instante e pergunte de novo.");
     }
     if (error instanceof GatewayError) {
-      return failure("Não consegui responder agora. Tente de novo em instantes.");
+      return failure(LINA_FAILED);
     }
     throw error;
   }

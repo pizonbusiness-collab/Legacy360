@@ -58,7 +58,7 @@ them unused.
 - Simulator modules are leaf routes under one root provider (state survives navigation).
 - Jurisdiction decisions use the pure data-driven legal engine: no per-rule branches.
 - Cases, billing, seals and audit are session-only (Web Crypto, chained hashes); never claim persistence, legal authentication or financial execution.
-- Generate Lina's answers only in `src/lib/lina.server.ts` through the Lovable AI Gateway SDK, sending the screen summary built in `lina.tsx`; `finishLinaAnswer` in `src/lib/lina.ts` appends the fixed AI reminder in code unless the model marks the reply as casual, so the reminder never depends on the model writing it.
+- Generate Lina's answers only in `src/lib/lina.server.ts` (AI Gateway SDK, screen summary from `lina.tsx`), streamed as text by `/api/lina` so words show while the rest is written; `createLinaWriter`/`finishLinaAnswer` (`src/lib/lina.ts`) add the fixed AI reminder in code unless the reply is marked casual.
 - AI Gateway model types: `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway` (lint-exempt).
 - Installable by manifest only; no service worker (cached shells break previews).
 - App icons are CDN asset pointers; the favicon stays in public.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  createLinaWriter,
   describeRates,
   finishLinaAnswer,
   formatLinaHistory,
@@ -71,5 +72,26 @@ describe("Cotações em tempo real da Lina", () => {
     const text = describeRates([{ code: "USD", bid: 5.4321, quotedAt: "2026-12-01 20:40:00" }]);
     expect(text).toContain("1 USD = R$ 5,4321");
     expect(describeRates([])).toContain("indisponíveis");
+  });
+});
+
+describe("Resposta da Lina chegando aos poucos", () => {
+  const samples = [
+    "[TECNICA]\nO SHA-256 é uma impressão digital. Fonte: ([cnj.jus.br](https://www.cnj.jus.br/a?b=1)). Veja o item [1] da regra.",
+    "[CONVERSA]\nOi! Tudo bem por aqui. ",
+    "Resposta sem marcador.",
+    "[TECNICA]",
+  ];
+  it("letra por letra, o texto enviado é igual à resposta final, com o lembrete no fim", () => {
+    for (const sample of samples) {
+      const writer = createLinaWriter();
+      const shown = Array.from(sample)
+        .map((letter) => writer.push(letter))
+        .join("");
+      expect(shown).not.toContain("[TECNICA");
+      expect(shown).not.toContain("[CONVERSA");
+      expect(shown).not.toContain("](");
+      expect(shown + writer.end()).toBe(finishLinaAnswer(sample));
+    }
   });
 });
