@@ -1,18 +1,10 @@
 import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BellRing,
-  Check,
-  FlaskConical,
-  HandCoins,
-  Lock,
-  Send,
-  UserRound,
-} from "lucide-react";
+import { ArrowRight, BellRing, Check, FlaskConical, Lock, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { canViewCase } from "@/lib/access";
+import type { Goal } from "@/lib/access";
 import { LAB_BANNER, money } from "@/lib/pizon";
 import {
   PROOF_MIN,
@@ -28,39 +20,27 @@ import { eventChannels } from "@/lib/lifecycle";
 import { successRateLabel } from "@/lib/billing";
 import { usePizon } from "./store";
 import { PageHeading } from "./shell";
+import { goals, useGoal } from "./goals";
 import { RestrictedNotice } from "./identity";
 
-const views = [
-  {
-    id: "investor",
-    to: "/planejamento",
-    icon: HandCoins,
-    label: "VISÃO DO INVESTIDOR",
-    text: "Quem cadastra e altera os herdeiros.",
-  },
-  {
-    id: "heir",
-    to: "/jornada",
-    icon: UserRound,
-    label: "VISÃO DO HERDEIRO / BENEFICIÁRIO",
-    text: "Quem recebe a notícia e resgata.",
-  },
-] as const;
-
 // The same strip on both pages, so it is always clear which side of the story is on screen.
-export function ViewSwitch({ active }: { active: "investor" | "heir" }): ReactElement {
+export function ViewSwitch({ active }: { active: Goal }): ReactElement {
+  const go = useGoal();
   return (
     <nav aria-label="Visão do Investidor ou do Herdeiro" className="mb-6 grid gap-3 sm:grid-cols-2">
-      {views.map((view) => (
-        <Link
+      {goals.map((view) => (
+        <button
           key={view.id}
-          to={view.to}
+          type="button"
           aria-current={view.id === active ? "page" : undefined}
-          className={`flex items-center gap-3 border p-4 transition-colors ${
+          className={`flex items-center gap-3 border p-4 text-left transition-colors ${
             view.id === active
               ? "border-primary bg-primary/10"
               : "border-border bg-card hover:border-primary/60"
           }`}
+          onClick={() => {
+            go(view.id);
+          }}
         >
           <view.icon
             size={22}
@@ -69,13 +49,13 @@ export function ViewSwitch({ active }: { active: "investor" | "heir" }): ReactEl
             }
           />
           <span className="min-w-0">
-            <span className="block font-mono text-xs tracking-wide">{view.label}</span>
-            <span className="mt-1 block text-sm text-muted-foreground">{view.text}</span>
+            <span className="block font-mono text-xs tracking-wide">{view.view}</span>
+            <span className="mt-1 block text-sm text-muted-foreground">{view.viewText}</span>
           </span>
           {view.id === active && (
             <span className="technical-pill verified ml-auto shrink-0">VOCÊ ESTÁ AQUI</span>
           )}
-        </Link>
+        </button>
       ))}
     </nav>
   );
@@ -196,6 +176,14 @@ export function JourneyPage(): ReactElement {
       </p>
       {canViewCase(state.profile, person) ? (
         <div className="grid gap-4">
+          <p
+            className="border border-primary/60 bg-primary/5 p-4 text-base leading-7"
+            data-testid="heir-answer"
+          >
+            <span className="text-muted-foreground">Quem deixou herança para você: </span>
+            <strong className="font-medium">{person.ancestor}</strong>
+            <span className="text-muted-foreground"> · {person.asset}</span>
+          </p>
           <StepCard index={0} current={current}>
             <div className="flex items-start gap-3 border border-border bg-background p-4">
               <BellRing size={20} className="mt-0.5 shrink-0 text-primary" />

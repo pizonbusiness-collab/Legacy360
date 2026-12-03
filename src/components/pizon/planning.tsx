@@ -68,6 +68,19 @@ export function PlanningPage(): ReactElement {
       <ViewSwitch active="investor" />
       {can(profile, "planEstate") ? (
         <>
+          <p
+            className="mb-5 border border-primary/60 bg-primary/5 p-4 text-base leading-7"
+            data-testid="investor-answer"
+          >
+            <span className="text-muted-foreground">Quem recebe hoje: </span>
+            <strong className="font-medium">
+              {plan.beneficiaries.length === 0
+                ? "ninguém escolhido ainda"
+                : plan.beneficiaries
+                    .map((person) => `${person.name} (${String(person.share)}%)`)
+                    .join(" · ")}
+            </strong>
+          </p>
           <div className="grid gap-5 xl:grid-cols-2">
             <section className="panel p-5">
               <h2 className="flex items-center gap-2 text-sm font-medium">

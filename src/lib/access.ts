@@ -213,3 +213,19 @@ export function customProfile(draft: ProfileDraft, id: string): Profile {
 export function caseHolder(person: FamilyCase): Profile | undefined {
   return demoProfiles.find((item) => item.role === "holder" && item.id === person.holderId);
 }
+
+export type Goal = "investor" | "heir";
+
+// Profile a one-click shortcut must switch to; null keeps the active one.
+export function goalProfile(goal: Goal, profile: Profile, person: FamilyCase): Profile | null {
+  if (goal === "investor") {
+    if (can(profile, "planEstate")) {
+      return null;
+    }
+    return caseHolder(person) ?? demoProfiles.find((item) => item.role === "holder") ?? null;
+  }
+  if (profile.role === "heir" && canViewCase(profile, person)) {
+    return null;
+  }
+  return demoHeir(person);
+}

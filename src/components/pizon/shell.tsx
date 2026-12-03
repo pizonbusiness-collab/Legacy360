@@ -5,12 +5,12 @@ import {
   Activity,
   ArrowUpRight,
   Bell,
-  BellRing,
   BookOpen,
+  ChevronDown,
   ChevronRight,
   Fingerprint,
   Globe2,
-  HandCoins,
+  LayoutGrid,
   LockKeyhole,
   Newspaper,
   Radar,
@@ -20,7 +20,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { can, roleLabels } from "@/lib/access";
+import { roleLabels } from "@/lib/access";
 import { initialLedger } from "@/lib/ledger";
 import { ProfilePhoto } from "./photo-field";
 import { usePizon } from "./store";
@@ -28,26 +28,26 @@ import { IdentityDialog } from "./identity";
 import { GOV_BADGE, GovButton, GovDialog } from "./govbr";
 import { InstallAppButton } from "./install";
 import { LinaDock } from "./lina";
+import { GoalNav } from "./goals";
 import { BoletimSection, BoletimTicker } from "./boletim";
 import { LinaSmartTooltip } from "./lina-tips";
 import logoPizon from "@/assets/logo-pizon-tscan.png.asset.json";
 
-const navigation = [
-  { to: "/", label: "PizoN T-Scan", icon: Radar, tip: "scan" },
+const home = { to: "/", label: "PizoN T-Scan", icon: Radar, tip: "scan" };
+const tools = [
   { to: "/validacao", label: "Validação & Reivindicação", icon: Scale, tip: "validation" },
-  { to: "/jornada", label: "Jornada do Beneficiário", icon: BellRing, tip: "journey" },
   { to: "/jurisdicoes", label: "Motor de Jurisdições", icon: Globe2, tip: "jurisdictions" },
   { to: "/estados", label: "Estados & Limites Legais", icon: Workflow, tip: "lifecycle" },
   { to: "/auditoria", label: "Trilha de Auditoria", icon: Fingerprint, tip: "audit" },
   { to: "/balcao", label: "Balcão Express", icon: Stamp, tip: "express" },
   { to: "/portal", label: "Portal do Cartório", icon: Newspaper, tip: "portal" },
 ];
-const planningLink = {
-  to: "/planejamento",
-  label: "Planejamento em Vida",
-  icon: HandCoins,
-  tip: "planning",
-};
+const titles = [
+  home,
+  ...tools,
+  { to: "/jornada", label: "Jornada do Beneficiário" },
+  { to: "/planejamento", label: "Planejamento em Vida" },
+];
 
 const legalNotices = [
   {
@@ -81,8 +81,10 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const state = usePizon();
   const [notifications, setNotifications] = useState(false);
   const [tips, setTips] = useState(true);
-  const current = [...navigation, planningLink].find((item) => item.to === location.pathname);
-  const links = can(state.profile, "planEstate") ? [...navigation, planningLink] : navigation;
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const current = titles.find((item) => item.to === location.pathname);
+  const showTools = toolsOpen || tools.some((item) => item.to === location.pathname);
+  const links = showTools ? [home, ...tools] : [home];
   const initials = state.profile.name
     .split(" ")
     .map((part) => part.slice(0, 1))
@@ -104,8 +106,9 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             alt="PizoN T-Scan — Three Generation Scan"
           />
         </Link>
-        <p className="sidebar-label eyebrow px-7 pb-3 pt-6">Workspace / Cartório digital</p>
-        <nav className="space-y-2 px-4">
+        <p className="sidebar-label eyebrow px-7 pb-3 pt-6">Comece por aqui</p>
+        <nav className="space-y-2 px-4" aria-label="Menu principal">
+          <GoalNav />
           {links.map((item) => (
             <Link
               key={item.to}
@@ -120,6 +123,21 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
               )}
             </Link>
           ))}
+          <button
+            type="button"
+            className="nav-item w-full text-left"
+            aria-expanded={showTools}
+            onClick={() => {
+              setToolsOpen(!showTools);
+            }}
+          >
+            <LayoutGrid size={19} strokeWidth={1.6} />
+            <span>{showTools ? "Mostrar menos" : "Área do Cartório"}</span>
+            <ChevronDown
+              size={14}
+              className={`ml-auto hidden md:block ${showTools ? "rotate-180" : ""}`}
+            />
+          </button>
         </nav>
         <div className="sidebar-bottom mt-auto px-5 pb-5">
           <div className="border-b border-border pb-5" data-lina-tip="protection">

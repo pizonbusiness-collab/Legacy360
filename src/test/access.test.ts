@@ -7,6 +7,7 @@ import {
   canViewCase,
   customProfile,
   demoHeir,
+  goalProfile,
   draftReady,
   isPhotoLink,
   demoProfiles,
@@ -177,5 +178,36 @@ describe("cards de demonstração trocam o perfil ativo", () => {
         expect(canTrackDocument(heir, other.document)).toBe(false);
       }
     }
+  });
+});
+
+describe("atalhos de um clique · Investidor e Herdeiro", () => {
+  const lucas = familyCases.find((item) => item.id === "lucas");
+  const sofia = familyCases.find((item) => item.holderId === null);
+
+  it("leva o Investidor ao titular ligado ao caso", () => {
+    if (lucas === undefined) {
+      throw new Error("Caso ausente");
+    }
+    expect(goalProfile("investor", profile("tabeliao"), lucas)?.id).toBe("antonio");
+    expect(goalProfile("investor", profile("lucas"), lucas)?.id).toBe("antonio");
+    expect(goalProfile("investor", profile("antonio"), lucas)).toBeNull();
+  });
+
+  it("usa um titular de demonstração quando o caso não tem titular ligado", () => {
+    if (sofia === undefined) {
+      throw new Error("Caso ausente");
+    }
+    expect(goalProfile("investor", profile("tabeliao"), sofia)?.role).toBe("holder");
+  });
+
+  it("leva o Herdeiro ao beneficiário do caso aberto", () => {
+    if (lucas === undefined) {
+      throw new Error("Caso ausente");
+    }
+    expect(goalProfile("heir", profile("tabeliao"), lucas)?.id).toBe("lucas");
+    expect(goalProfile("heir", profile("antonio"), lucas)?.id).toBe("lucas");
+    expect(goalProfile("heir", profile("sofia"), lucas)?.id).toBe("lucas");
+    expect(goalProfile("heir", profile("lucas"), lucas)).toBeNull();
   });
 });

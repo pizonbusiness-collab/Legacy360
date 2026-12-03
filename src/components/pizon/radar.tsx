@@ -28,6 +28,7 @@ import { detectKind, documentType, documentTypes, findKey, keyTag } from "@/lib/
 import type { DocumentKind } from "@/lib/documents";
 import { usePizon } from "./store";
 import { Metrics, PageHeading } from "./shell";
+import { GoalCards } from "./goals";
 import { LineageDetails } from "./lineage-details";
 import { RestrictedNotice } from "./identity";
 import { Checkout } from "./checkout";
@@ -175,6 +176,7 @@ export function RadarPage(): ReactElement {
           </span>
         }
       />
+      <GoalCards />
       <Metrics />
       <section className="mb-6">
         <div className="mb-3 flex items-center gap-2">
