@@ -28,7 +28,6 @@ import { detectKind, documentType, documentTypes, findKey, keyTag } from "@/lib/
 import type { DocumentKind } from "@/lib/documents";
 import { usePizon } from "./store";
 import { Metrics, PageHeading } from "./shell";
-import { GoalCards } from "./goals";
 import { LineageDetails } from "./lineage-details";
 import { RestrictedNotice } from "./identity";
 import { Checkout } from "./checkout";
@@ -168,7 +167,7 @@ export function RadarPage(): ReactElement {
     <main className="page-content dock-clearance" data-lina-tip="scan">
       <PageHeading
         eyebrow="INTELIGÊNCIA SUCESSÓRIA & RASTREAMENTO PATRIMONIAL"
-        title="PizoN T-Scan"
+        title="Radar 3 Gerações"
         description="Um documento. Três gerações. Uma nova conexão com o seu patrimônio."
         action={
           <span className="technical-pill mt-2">
@@ -176,7 +175,6 @@ export function RadarPage(): ReactElement {
           </span>
         }
       />
-      <GoalCards />
       <Metrics />
       <section className="mb-6">
         <div className="mb-3 flex items-center gap-2">

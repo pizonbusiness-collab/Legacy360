@@ -1,18 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RadarPage } from "@/components/pizon/radar";
+import { HomePage } from "@/components/pizon/home";
 import shareLogo from "@/assets/pizon-link-logo.jpg.asset.json";
 
 const shareImage = new URL(shareLogo.url, "https://pizon-t-scan-cartorio.lovable.app").href;
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PizoN T-Scan — Radar Genealógico & Patrimonial" },
+      { title: "PizoN T-Scan — Herança simples para investidor e herdeiro" },
       {
         name: "description",
         content:
-          "Rastreie três gerações em casos fictícios e sinalize ativos internacionais no simulador PizoN T-Scan.",
+          "Defina para quem deixar seus investimentos ou descubra quem deixou herança para você, em um simulador com dados fictícios.",
       },
-      { property: "og:title", content: "PizoN T-Scan — Radar Genealógico & Patrimonial" },
+      { property: "og:title", content: "PizoN T-Scan — Herança simples para investidor e herdeiro" },
       {
         property: "og:description",
         content: "Cartório digital sucessório de demonstração para o Hacklab Glina 2026.",
@@ -34,5 +34,5 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  component: RadarPage,
+  component: HomePage,
 });
