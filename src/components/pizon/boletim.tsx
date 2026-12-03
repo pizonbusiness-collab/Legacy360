@@ -24,6 +24,7 @@ import {
 } from "@/lib/boletim";
 import type { Edition, ThemedPhoto } from "@/lib/boletim";
 import { loadEdition } from "@/lib/boletim-store";
+import { heritageTopic } from "@/lib/portal";
 import notarial1 from "@/assets/gazeta-notarial-1.jpg.asset.json";
 import notarial2 from "@/assets/gazeta-notarial-2.jpg.asset.json";
 import notarial3 from "@/assets/gazeta-notarial-3.jpg.asset.json";
@@ -40,6 +41,7 @@ import financas1 from "@/assets/gazeta-financas-1.jpg.asset.json";
 import financas2 from "@/assets/gazeta-financas-2.jpg.asset.json";
 import financas3 from "@/assets/gazeta-financas-3.jpg.asset.json";
 import financas4 from "@/assets/gazeta-financas-4.jpg.asset.json";
+import { HeritageNotices } from "./heritage";
 import { usePizon } from "./store";
 
 // Sixteen illustrations for at most sixteen cards, so none repeats; add photos before raising EDITION_LIMIT.
@@ -61,6 +63,12 @@ const photoPool: Array<ThemedPhoto> = [
   { theme: "financas", url: financas3.url, alt: "Porta de cofre de banco entreaberta" },
   { theme: "financas", url: financas4.url, alt: "Mãos organizando recibos e pastas em uma caixa de arquivo" },
 ];
+
+const gazetteTabs = [
+  { id: "news", label: "Notícias do cartório" },
+  { id: "heritage", label: heritageTopic.label },
+] as const;
+type GazetteTab = (typeof gazetteTabs)[number]["id"];
 
 const SLIDE_MS = 6000;
 const CARD_GAP = 20;
@@ -101,6 +109,8 @@ export function BoletimSection(): ReactElement {
   const track = useRef<HTMLDivElement>(null);
   // Starts on its own at the user's request; the pause button stays for whoever wants it still.
   const [playing, setPlaying] = useState(true);
+  const [tab, setTab] = useState<GazetteTab>("news");
+  const news = tab === "news";
   const count = items.length;
 
   function slide(direction: number): void {
@@ -122,7 +132,7 @@ export function BoletimSection(): ReactElement {
 
   useEffect(() => {
     const timer =
-      playing && count > 0
+      playing && news && count > 0
         ? window.setInterval(() => {
             const box = track.current;
             if (box === null || box.matches(":hover") || box.contains(document.activeElement)) {
@@ -141,7 +151,7 @@ export function BoletimSection(): ReactElement {
         window.clearInterval(timer);
       }
     };
-  }, [playing, count]);
+  }, [playing, news, count]);
 
   return (
     <section className="gazette-section" aria-labelledby="boletim-title" data-lina-tip="portal">
@@ -167,7 +177,26 @@ export function BoletimSection(): ReactElement {
         </p>
       </div>
 
-      {count > 0 && (
+      <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Seções da Gazeta">
+        {gazetteTabs.map((item) => (
+          <Button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.id}
+            variant={tab === item.id ? "default" : "outline"}
+            className="h-11 text-sm"
+            onClick={() => {
+              setTab(item.id);
+            }}
+          >
+            {item.label}
+          </Button>
+        ))}
+      </div>
+
+      {!news && <HeritageNotices />}
+      {news && count > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <p className="mr-auto text-sm text-muted-foreground">
             {String(count)} notícias em carrossel automático
@@ -209,7 +238,7 @@ export function BoletimSection(): ReactElement {
           </Button>
         </div>
       )}
-      {count > 0 && (
+      {news && count > 0 && (
         <div ref={track} className="gazette-carousel mt-4" data-testid="gazette-carousel">
           {items.map((item, index) => (
             <article key={item.url} className="panel flex min-w-0 flex-col overflow-hidden rounded-xl">
@@ -260,10 +289,12 @@ export function BoletimSection(): ReactElement {
           ))}
         </div>
       )}
-      <p className="mt-4 text-xs leading-5 text-muted-foreground">
-        Manchetes e resumos vêm das próprias fontes; as fotos são ilustrativas. Confirme sempre na
-        fonte oficial.
-      </p>
+      {news && (
+        <p className="mt-4 text-xs leading-5 text-muted-foreground">
+          Manchetes e resumos vêm das próprias fontes; as fotos são ilustrativas. Confirme sempre na
+          fonte oficial.
+        </p>
+      )}
     </section>
   );
 }

@@ -24,6 +24,21 @@ export const portalTopics: Array<PortalTopic> = [
   },
 ];
 
+// Opened from the Gazeta tab; like every Portal topic it is answered only by a live web search.
+export const heritageTopic: PortalTopic = {
+  id: "heritage",
+  label: "Heranças & Editais Públicos",
+  query:
+    "Quais editais e notícias recentes no Brasil falam de herança sem herdeiro conhecido (jacente ou vacante), chamada de herdeiros e valores esquecidos de pessoas falecidas (Valores a Receber do Banco Central, PIS/Pasep, FGTS)? Diga o que há, quem pode pedir e onde consultar.",
+};
+
+export const HERITAGE_INTRO =
+  "Avisos públicos e notícias reais sobre heranças à espera de herdeiros e valores esquecidos de quem já faleceu. A busca é feita na internet na hora em que você abre esta aba. Aqui é só informação: o PizoN T-Scan não consulta o seu CPF em bases oficiais.";
+
+export function heritageQuestion(heading: string): string {
+  return `Explique em palavras simples este aviso sobre herança e o que um possível herdeiro deve fazer: "${heading}"`;
+}
+
 export interface NotaryOffice {
   name: string;
   summary: string;
