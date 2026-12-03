@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { canViewCase } from "@/lib/access";
 import { NOTARIAL_FEE, dossierScope } from "@/lib/billing";
 import { familyCases, money } from "@/lib/pizon";
+import { familyOfCase } from "@/lib/families";
 import { detectKind, documentType, documentTypes, findKey, keyTag } from "@/lib/documents";
 import type { DocumentKind } from "@/lib/documents";
 import { usePizon } from "./store";
@@ -272,6 +273,9 @@ export function RadarPage(): ReactElement {
               void state.openDemoCase(person);
             }}
           >
+            <span className="w-full break-words text-xs font-medium text-primary">
+              {familyOfCase(person.id)?.title ?? "Caso complementar (Jurisdição A)"}
+            </span>
             <div className="flex w-full items-center gap-2">
               <span className="grid size-6 shrink-0 place-items-center rounded bg-secondary font-mono text-[11px] text-primary">
                 0{index + 1}

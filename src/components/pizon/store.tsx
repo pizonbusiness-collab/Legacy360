@@ -40,7 +40,16 @@ import { downloadText } from "@/lib/download";
 import { firstDownload, receiptEvent, receiptFileName, receiptHtml } from "@/lib/receipt";
 import type { ReceiptDocument } from "@/lib/receipt";
 import type { ExpressDraft, ExpressRecord } from "@/lib/express";
-import { emptyPlan, sharesSummary, versionKind } from "@/lib/estate";
+import {
+  LATE_CHANGE_ALERT,
+  emptyPlan,
+  isLateChange,
+  replacedNomination,
+  sharesSummary,
+  versionKind,
+} from "@/lib/estate";
+import { demoFamilies, familyOfHolder } from "@/lib/families";
+import type { DemoFamily } from "@/lib/families";
 import type { EstatePlan, PlanVersion, VersionKind } from "@/lib/estate";
 import { EVENT_RULE, TRUSTED_TOTAL, eventChannels } from "@/lib/lifecycle";
 import type { Destination } from "@/lib/lifecycle";
@@ -59,6 +68,8 @@ interface Distribution {
   holder: Profile;
   plan: EstatePlan;
   history: Array<PlanVersion>;
+  family: DemoFamily | null;
+  analysis: boolean;
   own: boolean;
 }
 interface EventNotice {
@@ -153,23 +164,13 @@ const firstCase = familyCases[0];
 const firstRule = jurisdictions[1];
 const firstProfile = demoProfiles.find((item) => item.role === "notary");
 const PLAN_RULE = "Planejamento sucessório · disposição em vida";
-const starterPlans: Array<OwnedPlan> = [
-  {
-    owner: "antonio",
-    plan: {
-      assets: [
-        { id: 1, name: "Cotas fictícias · Fundo patrimonial Helvetia", value: 1_580_250 },
-        { id: 2, name: "Cotas tokenizadas Glina (simuladas)", value: 420_000 },
-      ],
-      beneficiaries: [
-        { id: 1, name: "José Almeida", share: 60 },
-        { id: 2, name: "Roberto Almeida", share: 40 },
-      ],
-      version: 0,
-      status: "draft",
-    },
-  },
-];
+const starterPlans: Array<OwnedPlan> = demoFamilies.map((family) => ({
+  owner: family.holderId,
+  plan: family.plan,
+}));
+const starterVersions: Array<OwnedVersion> = demoFamilies.flatMap((family) =>
+  family.history.map((entry) => ({ owner: family.holderId, entry })),
+);
 
 const GOOGLE_ROLE_KEY = "pizon-google-role";
 const googleMeta = z.object({ full_name: z.string().optional(), name: z.string().optional() });
@@ -202,7 +203,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const [witnesses, setWitnesses] = useState(noWitnesses);
   const [deathCertified, setDeathCertified] = useState(false);
   const [notice, setNotice] = useState<EventNotice | null>(null);
-  const [versions, setVersions] = useState<Array<OwnedVersion>>([]);
+  const [versions, setVersions] = useState(starterVersions);
   const [windowClosed, setWindowClosed] = useState(false);
   const [dossier, setDossier] = useState(false);
   const [certificate, setCertificate] = useState<Certificate | null>(null);
@@ -563,11 +564,23 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   function savePlan(next: EstatePlan, action: string): void {
     const owner = profile.id;
     const kind = versionKind(plan, next);
+    const replaces = replacedNomination(plan, kind);
+    const late = isLateChange(kind, analysisOf(owner));
     setPlans((current) => [
       ...current.filter((item) => item.owner !== owner),
       { owner, plan: next },
     ]);
-    void recordVersion(owner, next, kind, action);
+    const detail = [
+      action,
+      ...(replaces === "" ? [] : [`revoga a indicação anterior ${replaces}`]),
+      ...(late ? [LATE_CHANGE_ALERT] : []),
+    ].join(" · ");
+    void recordVersion(owner, next, kind, detail, { replaces, late });
+  }
+
+  // Analysis has started once the event was communicated or the dossier opened for that holder's case.
+  function analysisOf(owner: string): boolean {
+    return (notice !== null || dossier) && caseHolder(selected)?.id === owner;
   }
 
   async function recordVersion(
@@ -575,6 +588,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     next: EstatePlan,
     kind: VersionKind | null,
     action: string,
+    flags: { replaces: string; late: boolean },
   ): Promise<void> {
     try {
       const event = await log(action, PLAN_RULE);
@@ -588,6 +602,9 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         eventId: event.payload.id,
         hash: event.hash,
         shares: sharesSummary(next),
+        replaces: flags.replaces,
+        late: flags.late,
+        preloaded: false,
       };
       setVersions((current) => [...current, { owner, entry }]);
     } catch {
@@ -607,6 +624,8 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
           holder,
           plan: plans.find((item) => item.owner === holder.id)?.plan ?? emptyPlan,
           history: historyOf(holder.id),
+          family: familyOfHolder(holder.id) ?? null,
+          analysis: analysisOf(holder.id),
           own: holder.id === profile.id,
         };
 

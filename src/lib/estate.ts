@@ -25,9 +25,30 @@ export function allocatedShare(plan: EstatePlan): number {
   return plan.beneficiaries.reduce((total, person) => total + person.share, 0);
 }
 
-export function canAddBeneficiary(plan: EstatePlan, share: number): boolean {
+function nameKey(name: string): string {
+  return name
+    .normalize("NFD")
+    .replaceAll(/\p{M}/gu, "")
+    .replaceAll(/\s+/gu, " ")
+    .trim()
+    .toLowerCase();
+}
+
+// The same person written with other capitals, accents or spacing is still a duplicate.
+export function isDuplicateBeneficiary(plan: EstatePlan, name: string): boolean {
+  const key = nameKey(name);
+  return key !== "" && plan.beneficiaries.some((person) => nameKey(person.name) === key);
+}
+
+export function hasDuplicateBeneficiaries(plan: EstatePlan): boolean {
+  const keys = plan.beneficiaries.map((person) => nameKey(person.name));
+  return new Set(keys).size !== keys.length;
+}
+
+export function canAddBeneficiary(plan: EstatePlan, name: string, share: number): boolean {
   return (
     plan.status !== "active" &&
+    !isDuplicateBeneficiary(plan, name) &&
     Number.isFinite(share) &&
     share > 0 &&
     allocatedShare(plan) + share <= 100
@@ -35,7 +56,12 @@ export function canAddBeneficiary(plan: EstatePlan, share: number): boolean {
 }
 
 export function canRegister(plan: EstatePlan): boolean {
-  return plan.status !== "active" && plan.assets.length > 0 && allocatedShare(plan) === 100;
+  return (
+    plan.status !== "active" &&
+    plan.assets.length > 0 &&
+    allocatedShare(plan) === 100 &&
+    !hasDuplicateBeneficiaries(plan)
+  );
 }
 
 export function registerPlan(plan: EstatePlan): EstatePlan {
@@ -59,6 +85,24 @@ export interface PlanVersion {
   eventId: string;
   hash: string;
   shares: string;
+  replaces: string;
+  late: boolean;
+  preloaded: boolean;
+}
+
+export const LATE_CHANGE_ALERT =
+  "ALERTA: instrução do titular alterada após o início da análise — conferência humana necessária antes de qualquer decisão.";
+
+// Only a signature or a revocation counts as a change; drafts never raise the alert.
+export function isLateChange(kind: VersionKind | null, analysisStarted: boolean): boolean {
+  return kind !== null && analysisStarted;
+}
+
+// What a newly signed version revokes: the nomination that was in force before it.
+export function replacedNomination(previous: EstatePlan, kind: VersionKind | null): string {
+  return kind === "signed" && previous.version > 0
+    ? `v${String(previous.version)}: ${sharesSummary(previous)}`
+    : "";
 }
 
 export function sharesSummary(plan: EstatePlan): string {
@@ -69,6 +113,7 @@ export function sharesSummary(plan: EstatePlan): string {
 export function amendPlan(plan: EstatePlan, shares: Array<number>): EstatePlan {
   const valid =
     plan.assets.length > 0 &&
+    !hasDuplicateBeneficiaries(plan) &&
     shares.length === plan.beneficiaries.length &&
     shares.every((share) => Number.isFinite(share) && share > 0) &&
     shares.reduce((total, share) => total + share, 0) === 100;

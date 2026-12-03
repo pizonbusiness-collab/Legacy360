@@ -104,9 +104,9 @@ describe("Disposição em vida", () => {
     status: "draft",
   };
   it("percentuais dos beneficiários nunca passam de 100%", () => {
-    expect(canAddBeneficiary(draft, 40)).toBe(true);
-    expect(canAddBeneficiary(draft, 41)).toBe(false);
-    expect(canAddBeneficiary(draft, 0)).toBe(false);
+    expect(canAddBeneficiary(draft, "Nova Pessoa", 40)).toBe(true);
+    expect(canAddBeneficiary(draft, "Nova Pessoa", 41)).toBe(false);
+    expect(canAddBeneficiary(draft, "Nova Pessoa", 0)).toBe(false);
   });
   it("registro exige ao menos um ativo e exatamente 100% distribuído", () => {
     expect(canRegister(draft)).toBe(false);
@@ -126,7 +126,7 @@ describe("Disposição em vida", () => {
     const active = registerPlan(full);
     expect(active.status).toBe("active");
     expect(active.version).toBe(1);
-    expect(canAddBeneficiary({ ...active, beneficiaries: [] }, 10)).toBe(false);
+    expect(canAddBeneficiary({ ...active, beneficiaries: [] }, "Nova Pessoa", 10)).toBe(false);
     const revoked = revokePlan(active);
     expect(revoked.status).toBe("revoked");
     expect(registerPlan(revoked).version).toBe(2);

@@ -1,12 +1,23 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
-import { Coins, FilePenLine, Landmark, Plus, ShieldCheck, Trash2, UsersRound } from "lucide-react";
+import {
+  Coins,
+  FilePenLine,
+  History,
+  Landmark,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  UsersRound,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { can } from "@/lib/access";
 import {
   allocatedShare,
   canAddBeneficiary,
   canRegister,
+  hasDuplicateBeneficiaries,
+  isDuplicateBeneficiary,
   nextId,
   registerPlan,
   revokePlan,
@@ -16,6 +27,7 @@ import { money } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { PageHeading } from "./shell";
 import { RestrictedNotice } from "./identity";
+import { VersionTimeline } from "./succession";
 
 const statusLabels: Record<PlanStatus, string> = {
   draft: "RASCUNHO · NÃO REGISTRADA",
@@ -24,7 +36,7 @@ const statusLabels: Record<PlanStatus, string> = {
 };
 
 export function PlanningPage(): ReactElement {
-  const { profile, plan, savePlan } = usePizon();
+  const { profile, plan, savePlan, distribution } = usePizon();
   const [assetName, setAssetName] = useState("");
   const [assetValue, setAssetValue] = useState("");
   const [heirName, setHeirName] = useState("");
@@ -34,7 +46,9 @@ export function PlanningPage(): ReactElement {
   const value = Number(assetValue);
   const share = Number(heirShare);
   const assetReady = !locked && assetName.trim().length >= 2 && Number.isFinite(value) && value > 0;
-  const heirReady = heirName.trim().length >= 2 && canAddBeneficiary(plan, share);
+  const heirReady = heirName.trim().length >= 2 && canAddBeneficiary(plan, heirName, share);
+  const duplicate = !locked && isDuplicateBeneficiary(plan, heirName);
+  const overflow = !locked && Number.isFinite(share) && share > 0 && total + share > 100;
 
   return (
     <main className="page-content dock-clearance" data-lina-tip="planning">
@@ -223,6 +237,23 @@ export function PlanningPage(): ReactElement {
                   Nomear
                 </Button>
               </form>
+              {duplicate && (
+                <p role="alert" className="mt-3 text-xs leading-5 text-destructive">
+                  Beneficiário duplicado: {heirName.trim()} já foi indicado nesta instrução. Altere o
+                  percentual existente em vez de indicar a mesma pessoa duas vezes.
+                </p>
+              )}
+              {overflow && (
+                <p role="alert" className="mt-3 text-xs leading-5 text-destructive">
+                  A soma ficaria em {String(total + share)}%. A distribuição precisa fechar
+                  exatamente em 100%.
+                </p>
+              )}
+              {!locked && hasDuplicateBeneficiaries(plan) && (
+                <p role="alert" className="mt-3 text-xs leading-5 text-destructive">
+                  Há beneficiário repetido nesta instrução. Remova a duplicidade para registrar.
+                </p>
+              )}
               {!locked && total < 100 && (
                 <p className="mt-3 text-xs text-muted-foreground">
                   Faltam {String(100 - total)}% para completar a distribuição.
@@ -267,6 +298,20 @@ export function PlanningPage(): ReactElement {
               Revogar / Alterar Disposição em Vida
             </Button>
           </section>
+          {distribution !== null && distribution.own && (
+            <section className="panel mt-5 p-5">
+              <h2 className="flex items-center gap-2 text-sm font-medium">
+                <History size={17} className="shrink-0 text-primary" />
+                Histórico de versões e revogações
+              </h2>
+              {distribution.family !== null && (
+                <p className="mt-2 break-words text-xs font-medium text-primary">
+                  {distribution.family.title}
+                </p>
+              )}
+              <VersionTimeline history={distribution.history} />
+            </section>
+          )}
           <p className="mt-4 text-xs leading-5 text-muted-foreground">
             Simulação sem validade de testamento ou escritura. Cada alteração é registrada na Trilha
             de Auditoria SHA-256 e vale apenas nesta sessão.
@@ -275,7 +320,7 @@ export function PlanningPage(): ReactElement {
       ) : (
         <RestrictedNotice
           title="Área exclusiva do Titular em Vida"
-          text="Somente o titular cadastra ativos, nomeia beneficiários e revoga a própria disposição. Entre como Antônio / Titular em Vida para experimentar."
+          text="Somente o titular cadastra ativos, nomeia beneficiários e revoga a própria disposição. Entre como Antônio / Titular em Vida (Família Alpha) ou Yukio / Titular em Vida (Família Beta) para experimentar."
         />
       )}
     </main>

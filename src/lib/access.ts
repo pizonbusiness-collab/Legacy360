@@ -69,6 +69,13 @@ export const demoProfiles: Array<Profile> = [
     quickLabel: "Antônio / Titular em Vida",
   },
   {
+    id: "yukio",
+    name: "Yukio Takahashi",
+    document: "JP-5530127",
+    role: "holder",
+    quickLabel: "Yukio / Titular em Vida (Família Beta)",
+  },
+  {
     id: "tabeliao",
     name: "Tabelião Oficial",
     document: "TAB-SIM-0001",

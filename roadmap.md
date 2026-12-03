@@ -24,7 +24,8 @@
 - [x] Desafio 06: distribuição do titular com histórico de versões, comunicação por 4 canais, checklist de 4 marcos (2 de 3 pessoas de confiança) e aba Estados & Limites Legais com 5 testes em 1 clique.
 - [x] Gazeta em cards abertos no fim de todas as páginas e faixa de manchetes mais lenta.
 - [x] Desafio 06 · item 1: Jurisdições Fictícias A e B, aviso de laboratório, tabela comparativa e Revisão Humana do Analista na regra B.
-- [ ] Desafio 06 · item 2: Famílias Fictícias Alpha e Beta, versões v1/v2 com revogação, soma 100% e beneficiário duplicado (aguarda aprovação).
+- [x] Desafio 06 · item 2: Famílias Fictícias Alpha e Beta, versões v1/v2 com revogação, soma 100%, beneficiário duplicado e alerta de alteração após o início da análise.
+- [ ] Valores das Jurisdições A e B (prazos, percentuais, documentos): aguardam o usuário informar.
 - [ ] Desafio 06 · item 3: Jornada do Beneficiário Notificado (aguarda aprovação).
 - [ ] Desafio 06 · item 4: linha de estados, segregação de funções, idempotência e 3 selos (aguarda aprovação).
 - [ ] Desafio 06 · item 5: auditoria estruturada, privacidade nos registros públicos e Escopo do Protótipo (aguarda aprovação).
