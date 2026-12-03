@@ -28,15 +28,10 @@ import { detectKind, documentType, documentTypes, findKey, keyTag } from "@/lib/
 import type { DocumentKind } from "@/lib/documents";
 import { usePizon } from "./store";
 import { Metrics, PageHeading } from "./shell";
+import { GoalCards } from "./goals";
 import { LineageDetails } from "./lineage-details";
 import { RestrictedNotice } from "./identity";
 import { Checkout } from "./checkout";
-
-// The two featured fictitious families come first; complementary cases follow.
-const demoCards = [
-  ...familyCases.filter((person) => familyOfCase(person.id) !== undefined),
-  ...familyCases.filter((person) => familyOfCase(person.id) === undefined),
-];
 
 function Lineage({
   generation,
@@ -47,7 +42,7 @@ function Lineage({
 }): ReactElement {
   const { selected, scanning, scanned } = usePizon();
   const nodes = [
-    { name: selected.name, detail: "REQUERENTE", kind: "requester", icon: UserRound },
+    { name: selected.name, detail: "REQUERENTE · BRASIL", kind: "requester", icon: UserRound },
     { name: selected.parent, detail: "1ª GERAÇÃO · ASCENDENTE", kind: "parent", icon: Users },
     {
       name: selected.grandparent,
@@ -173,7 +168,7 @@ export function RadarPage(): ReactElement {
     <main className="page-content dock-clearance" data-lina-tip="scan">
       <PageHeading
         eyebrow="INTELIGÊNCIA SUCESSÓRIA & RASTREAMENTO PATRIMONIAL"
-        title="Radar 3 Gerações"
+        title="PizoN T-Scan"
         description="Um documento. Três gerações. Uma nova conexão com o seu patrimônio."
         action={
           <span className="technical-pill mt-2">
@@ -181,6 +176,7 @@ export function RadarPage(): ReactElement {
           </span>
         }
       />
+      <GoalCards />
       <Metrics />
       <section className="mb-6">
         <div className="mb-3 flex items-center gap-2">
@@ -267,7 +263,7 @@ export function RadarPage(): ReactElement {
         </span>
       </div>
       <div className="mb-7 grid gap-3 md:grid-cols-3" data-lina-tip="cases">
-        {demoCards.map((person, index) => (
+        {familyCases.map((person, index) => (
           <Button
             key={person.id}
             variant="outline"
@@ -293,7 +289,7 @@ export function RadarPage(): ReactElement {
             <span className="flex w-full items-center justify-between gap-1 text-[11px] text-muted-foreground">
               {person.description}
               <span className={person.id === "lucas" ? "text-destructive" : "text-gold"}>
-                {person.id === "lucas" ? "DISPUTA" : person.id === "sofia" ? "MENOR" : "REVISÃO"}
+                {person.id === "lucas" ? "DISPUTA" : person.id === "sofia" ? "MENOR" : "IMPOSTO"}
               </span>
             </span>
           </Button>

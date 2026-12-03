@@ -6,13 +6,18 @@ import {
   ArrowUpRight,
   Bell,
   BookOpen,
+  ChevronDown,
   ChevronRight,
   Fingerprint,
   Globe2,
   LayoutGrid,
   LockKeyhole,
+  Newspaper,
   Radar,
+  Scale,
   ShieldCheck,
+  Stamp,
+  Workflow,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { roleLabels } from "@/lib/access";
@@ -24,17 +29,24 @@ import { GOV_BADGE, GovButton, GovDialog } from "./govbr";
 import { InstallAppButton } from "./install";
 import { LinaDock } from "./lina";
 import { GoalNav } from "./goals";
-import { PANEL, isPanelPath, panelTools } from "./tools";
-import { PanelTabs } from "./panel-tabs";
 import { BoletimSection, BoletimTicker } from "./boletim";
 import { LinaSmartTooltip } from "./lina-tips";
 import logoPizon from "@/assets/logo-pizon-tscan.png.asset.json";
 
+const home = { to: "/", label: "PizoN T-Scan", icon: Radar, tip: "scan" };
+const tools = [
+  { to: "/validacao", label: "Validação & Reivindicação", icon: Scale, tip: "validation" },
+  { to: "/jurisdicoes", label: "Motor de Jurisdições", icon: Globe2, tip: "jurisdictions" },
+  { to: "/estados", label: "Estados & Limites Legais", icon: Workflow, tip: "lifecycle" },
+  { to: "/auditoria", label: "Trilha de Auditoria", icon: Fingerprint, tip: "audit" },
+  { to: "/balcao", label: "Balcão Express", icon: Stamp, tip: "express" },
+  { to: "/portal", label: "Portal do Cartório", icon: Newspaper, tip: "portal" },
+];
 const titles = [
-  PANEL,
-  ...panelTools,
-  { to: "/jornada", label: "Sou Herdeiro" },
-  { to: "/planejamento", label: "Sou Investidor" },
+  home,
+  ...tools,
+  { to: "/jornada", label: "Jornada do Beneficiário" },
+  { to: "/planejamento", label: "Planejamento em Vida" },
 ];
 
 const legalNotices = [
@@ -69,8 +81,10 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const state = usePizon();
   const [notifications, setNotifications] = useState(false);
   const [tips, setTips] = useState(true);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const current = titles.find((item) => item.to === location.pathname);
-  const inPanel = isPanelPath(location.pathname);
+  const showTools = toolsOpen || tools.some((item) => item.to === location.pathname);
+  const links = showTools ? [home, ...tools] : [home];
   const initials = state.profile.name
     .split(" ")
     .map((part) => part.slice(0, 1))
@@ -95,18 +109,35 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         <p className="sidebar-label sidebar-start">Comece Por Aqui.</p>
         <nav className="space-y-2 px-4" aria-label="Menu principal">
           <GoalNav />
-          <Link
-            to={PANEL.to}
-            data-lina-tip={PANEL.tip}
-            aria-current={inPanel ? "page" : undefined}
-            className={`nav-item goal ${inPanel ? "active" : ""}`}
+          {links.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              data-lina-tip={item.tip}
+              className={`nav-item ${location.pathname === item.to ? "active" : ""}`}
+            >
+              <item.icon size={19} strokeWidth={1.6} />
+              <span>{item.label}</span>
+              {location.pathname === item.to && (
+                <ChevronRight size={14} className="ml-auto hidden md:block" />
+              )}
+            </Link>
+          ))}
+          <button
+            type="button"
+            className="nav-item w-full text-left"
+            aria-expanded={showTools}
+            onClick={() => {
+              setToolsOpen(!showTools);
+            }}
           >
             <LayoutGrid size={19} strokeWidth={1.6} />
-            <span className="min-w-0">
-              <span className="block font-medium">Painel do Cartório</span>
-              <span className="goal-hint">(Auditoria & Regras)</span>
-            </span>
-          </Link>
+            <span>{showTools ? "Mostrar menos" : "Área do Cartório"}</span>
+            <ChevronDown
+              size={14}
+              className={`ml-auto hidden md:block ${showTools ? "rotate-180" : ""}`}
+            />
+          </button>
         </nav>
         <div className="sidebar-bottom mt-auto px-5 pb-5">
           <div className="border-b border-border pb-5" data-lina-tip="protection">
@@ -239,7 +270,6 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             </div>
           </div>
         </header>
-        {inPanel && <PanelTabs />}
         {children}
         <BoletimSection />
         <BoletimTicker />

@@ -91,13 +91,6 @@ export function canChoose(journey: Journey, option: JourneyOption): boolean {
   return currentStep(journey) === journeySteps.length - 1 && option.allowed;
 }
 
-// The button says what happens in everyday words, with the formal name beside it.
-export function choiceAction(choice: JourneyChoice): string {
-  return choice === "portability"
-    ? "Transferir para meu nome (Portabilidade)"
-    : "Sacar valor (Resgate)";
-}
-
 export function choiceLabel(choice: JourneyChoice): string {
   return choice === "portability" ? "Portabilidade" : "Resgate";
 }

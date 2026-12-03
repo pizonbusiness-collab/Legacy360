@@ -15,10 +15,8 @@ import { Route as BalcaoRouteImport } from './routes/balcao'
 import { Route as EstadosRouteImport } from './routes/estados'
 import { Route as JornadaRouteImport } from './routes/jornada'
 import { Route as JurisdicoesRouteImport } from './routes/jurisdicoes'
-import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PlanejamentoRouteImport } from './routes/planejamento'
 import { Route as PortalRouteImport } from './routes/portal'
-import { Route as RadarRouteImport } from './routes/radar'
 import { Route as ValidacaoRouteImport } from './routes/validacao'
 import { Route as ApiPublicJobsBoletimRouteImport } from './routes/api/public/jobs/boletim'
 
@@ -52,11 +50,6 @@ const JurisdicoesRoute = JurisdicoesRouteImport.update({
   path: '/jurisdicoes',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PainelRoute = PainelRouteImport.update({
-  id: '/painel',
-  path: '/painel',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PlanejamentoRoute = PlanejamentoRouteImport.update({
   id: '/planejamento',
   path: '/planejamento',
@@ -65,11 +58,6 @@ const PlanejamentoRoute = PlanejamentoRouteImport.update({
 const PortalRoute = PortalRouteImport.update({
   id: '/portal',
   path: '/portal',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RadarRoute = RadarRouteImport.update({
-  id: '/radar',
-  path: '/radar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ValidacaoRoute = ValidacaoRouteImport.update({
@@ -90,10 +78,8 @@ export interface FileRoutesByFullPath {
   '/estados': typeof EstadosRoute
   '/jornada': typeof JornadaRoute
   '/jurisdicoes': typeof JurisdicoesRoute
-  '/painel': typeof PainelRoute
   '/planejamento': typeof PlanejamentoRoute
   '/portal': typeof PortalRoute
-  '/radar': typeof RadarRoute
   '/validacao': typeof ValidacaoRoute
   '/api/public/jobs/boletim': typeof ApiPublicJobsBoletimRoute
 }
@@ -104,10 +90,8 @@ export interface FileRoutesByTo {
   '/estados': typeof EstadosRoute
   '/jornada': typeof JornadaRoute
   '/jurisdicoes': typeof JurisdicoesRoute
-  '/painel': typeof PainelRoute
   '/planejamento': typeof PlanejamentoRoute
   '/portal': typeof PortalRoute
-  '/radar': typeof RadarRoute
   '/validacao': typeof ValidacaoRoute
   '/api/public/jobs/boletim': typeof ApiPublicJobsBoletimRoute
 }
@@ -119,10 +103,8 @@ export interface FileRoutesById {
   '/estados': typeof EstadosRoute
   '/jornada': typeof JornadaRoute
   '/jurisdicoes': typeof JurisdicoesRoute
-  '/painel': typeof PainelRoute
   '/planejamento': typeof PlanejamentoRoute
   '/portal': typeof PortalRoute
-  '/radar': typeof RadarRoute
   '/validacao': typeof ValidacaoRoute
   '/api/public/jobs/boletim': typeof ApiPublicJobsBoletimRoute
 }
@@ -135,10 +117,8 @@ export interface FileRouteTypes {
     | '/estados'
     | '/jornada'
     | '/jurisdicoes'
-    | '/painel'
     | '/planejamento'
     | '/portal'
-    | '/radar'
     | '/validacao'
     | '/api/public/jobs/boletim'
   fileRoutesByTo: FileRoutesByTo
@@ -149,10 +129,8 @@ export interface FileRouteTypes {
     | '/estados'
     | '/jornada'
     | '/jurisdicoes'
-    | '/painel'
     | '/planejamento'
     | '/portal'
-    | '/radar'
     | '/validacao'
     | '/api/public/jobs/boletim'
   id:
@@ -163,10 +141,8 @@ export interface FileRouteTypes {
     | '/estados'
     | '/jornada'
     | '/jurisdicoes'
-    | '/painel'
     | '/planejamento'
     | '/portal'
-    | '/radar'
     | '/validacao'
     | '/api/public/jobs/boletim'
   fileRoutesById: FileRoutesById
@@ -178,10 +154,8 @@ export interface RootRouteChildren {
   EstadosRoute: typeof EstadosRoute
   JornadaRoute: typeof JornadaRoute
   JurisdicoesRoute: typeof JurisdicoesRoute
-  PainelRoute: typeof PainelRoute
   PlanejamentoRoute: typeof PlanejamentoRoute
   PortalRoute: typeof PortalRoute
-  RadarRoute: typeof RadarRoute
   ValidacaoRoute: typeof ValidacaoRoute
   ApiPublicJobsBoletimRoute: typeof ApiPublicJobsBoletimRoute
 }
@@ -230,13 +204,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JurisdicoesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/painel': {
-      id: '/painel'
-      path: '/painel'
-      fullPath: '/painel'
-      preLoaderRoute: typeof PainelRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/planejamento': {
       id: '/planejamento'
       path: '/planejamento'
@@ -249,13 +216,6 @@ declare module '@tanstack/react-router' {
       path: '/portal'
       fullPath: '/portal'
       preLoaderRoute: typeof PortalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/radar': {
-      id: '/radar'
-      path: '/radar'
-      fullPath: '/radar'
-      preLoaderRoute: typeof RadarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/validacao': {
@@ -282,10 +242,8 @@ const rootRouteChildren: RootRouteChildren = {
   EstadosRoute: EstadosRoute,
   JornadaRoute: JornadaRoute,
   JurisdicoesRoute: JurisdicoesRoute,
-  PainelRoute: PainelRoute,
   PlanejamentoRoute: PlanejamentoRoute,
   PortalRoute: PortalRoute,
-  RadarRoute: RadarRoute,
   ValidacaoRoute: ValidacaoRoute,
   ApiPublicJobsBoletimRoute: ApiPublicJobsBoletimRoute,
 }

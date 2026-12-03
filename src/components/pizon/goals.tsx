@@ -12,7 +12,7 @@ export const goals = [
     icon: HandCoins,
     title: "Sou Investidor",
     text: "Escolher quem vai receber",
-    long: "Quero definir para quem deixar minha herança",
+    long: "Quero escolher quem vai receber o que é meu.",
     view: "VISÃO DO INVESTIDOR",
     viewText: "Quem cadastra e altera os herdeiros.",
     tip: "planning",
@@ -23,7 +23,7 @@ export const goals = [
     icon: UserRound,
     title: "Sou Herdeiro",
     text: "Ver quem me deixou herança",
-    long: "Recebi um aviso ou quero saber quem deixou herança para mim",
+    long: "Quero saber quem me deixou herança e o que fazer.",
     view: "VISÃO DO HERDEIRO / BENEFICIÁRIO",
     viewText: "Quem recebe a notícia e resgata.",
     tip: "journey",
@@ -76,29 +76,30 @@ export function GoalNav(): ReactElement {
 export function GoalCards(): ReactElement {
   const go = useGoal();
   return (
-    <section className="mb-6" aria-label="Escolha: investidor ou herdeiro">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <section className="mb-6" aria-labelledby="goal-title">
+      <h2 id="goal-title" className="mb-3 text-base font-medium">
+        O que você quer fazer?
+      </h2>
+      <div className="grid gap-3 sm:grid-cols-2">
         {goals.map((item) => (
           <button
             key={item.id}
             type="button"
             data-lina-tip={item.tip}
             data-testid={`goal-${item.id}`}
-            className="flex min-h-56 flex-col items-start gap-4 border border-primary/50 bg-primary/5 p-6 text-left transition-colors hover:border-primary hover:bg-primary/10 md:p-8"
+            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border border-primary/50 bg-primary/5 p-5 text-left transition-colors hover:border-primary hover:bg-primary/10"
             onClick={() => {
               go(item.id);
             }}
           >
-            <item.icon size={40} strokeWidth={1.4} className="text-primary" />
+            <item.icon size={28} className="text-primary" />
             <span className="min-w-0">
-              <span className="block text-2xl font-semibold uppercase tracking-wide">{item.title}</span>
-              <span className="mt-2 block text-base leading-7 text-muted-foreground">
+              <span className="block text-lg font-medium">{item.title}</span>
+              <span className="mt-1 block text-sm leading-6 text-muted-foreground">
                 {item.long}
               </span>
             </span>
-            <span className="mt-auto inline-flex items-center gap-2 text-sm text-primary">
-              Abrir <ArrowRight size={18} />
-            </span>
+            <ArrowRight size={20} className="text-primary" />
           </button>
         ))}
       </div>

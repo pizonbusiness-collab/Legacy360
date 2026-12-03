@@ -23,7 +23,7 @@ import {
   revokePlan,
 } from "@/lib/estate";
 import type { PlanStatus } from "@/lib/estate";
-import { LAB_BANNER, money } from "@/lib/pizon";
+import { money } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { PageHeading } from "./shell";
 import { RestrictedNotice } from "./identity";
@@ -37,7 +37,7 @@ const statusLabels: Record<PlanStatus, string> = {
 };
 
 export function PlanningPage(): ReactElement {
-  const { profile, plan, savePlan, distribution, rule, rules, setCountry } = usePizon();
+  const { profile, plan, savePlan, distribution } = usePizon();
   const [assetName, setAssetName] = useState("");
   const [assetValue, setAssetValue] = useState("");
   const [heirName, setHeirName] = useState("");
@@ -55,8 +55,8 @@ export function PlanningPage(): ReactElement {
     <main className="page-content dock-clearance" data-lina-tip="planning">
       <PageHeading
         eyebrow="PLANEJAMENTO SUCESSÓRIO / DISPOSIÇÃO EM VIDA"
-        title="Sou Investidor"
-        description="Escolha quem recebe seus investimentos e quanto cada um recebe. A soma precisa dar 100%. Tudo simulado."
+        title="Planejamento em Vida"
+        description="O titular define, ainda em vida, quem recebe cada parte dos seus ativos fictícios."
         action={
           <span className={`technical-pill mt-2 ${locked ? "verified" : ""}`}>
             <ShieldCheck size={12} />
@@ -81,43 +81,6 @@ export function PlanningPage(): ReactElement {
                     .join(" · ")}
             </strong>
           </p>
-          <section
-            className="panel mb-5 p-5"
-            aria-labelledby="rule-title"
-            data-testid="investor-rule"
-          >
-            <h2 id="rule-title" className="text-base font-medium">
-              Qual regra vale para o seu investimento?
-            </h2>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">{LAB_BANNER}</p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {rules.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={item.id === rule.id}
-                  className={`border p-4 text-left transition-colors ${
-                    item.id === rule.id
-                      ? "border-primary bg-primary/10"
-                      : "border-border bg-card hover:border-primary/60"
-                  }`}
-                  onClick={() => {
-                    if (item.id !== rule.id) {
-                      setCountry(item.id);
-                    }
-                  }}
-                >
-                  <span className="block font-medium">{item.country}</span>
-                  <span className="mt-1 block text-sm leading-6 text-muted-foreground">
-                    Prazo de {String(item.contestDays)} dias · transferir{" "}
-                    {item.portabilityFee.toLocaleString("pt-BR")}% · sacar{" "}
-                    {item.tax.toLocaleString("pt-BR")}%
-                    {item.humanReview ? " · precisa da aprovação de um Analista" : ""}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
           <div className="grid gap-5 xl:grid-cols-2">
             <section className="panel p-5">
               <h2 className="flex items-center gap-2 text-sm font-medium">

@@ -15,7 +15,7 @@ export const linaTips = {
   },
   jurisdictions: {
     pose: "/lina/comparando.png",
-    text: "Comparo as duas regras fictícias, A e B, e mostro o que cada uma pede — e você pode cadastrar uma nova regra sem programar.",
+    text: "Cruzo automaticamente as leis do país do ativo com as regras do herdeiro — e você pode cadastrar novos países sem programar.",
   },
   audit: {
     pose: "/lina/bracos-cruzados.png",
@@ -80,10 +80,6 @@ export const linaTips = {
   journey: {
     pose: "/lina/ola.png",
     text: "Recebeu um aviso de herança? Aqui você vê o que foi deixado, conta qual é o seu vínculo e escolhe entre ficar com o investimento ou resgatar.",
-  },
-  panel: {
-    pose: "/lina/explicando.png",
-    text: "Aqui ficam as ferramentas do cartório: a busca da família, as regras, a conferência, o histórico e as notícias.",
   },
   lifecycle: {
     pose: "/lina/prancheta.png",
