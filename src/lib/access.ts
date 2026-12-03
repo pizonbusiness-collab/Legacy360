@@ -35,6 +35,23 @@ export const roleLabels: Record<Role, string> = {
   notary: "Tabelião / Auditor Oficial",
 };
 
+// Everyday names for the Identidade & Acesso window; `roleLabels` stays the audit wording.
+export const roleNames: Record<Role, string> = {
+  heir: "Herdeiro",
+  holder: "Investidor",
+  notary: "Analista / Tabelião",
+};
+
+export const roleSummaries: Record<Role, string> = {
+  heir: "Consulta e recebe a herança",
+  holder: "Deixa a herança e define beneficiários",
+  notary: "Conferência e auditoria",
+};
+
+export function roleChoice(role: Role): string {
+  return `${roleNames[role]} (${roleSummaries[role]})`;
+}
+
 const grants: Record<Role, ReadonlyArray<Permission>> = {
   heir: ["claimOwnLineage"],
   holder: ["planEstate"],
@@ -62,6 +79,13 @@ export const demoProfiles: Array<Profile> = [
     quickLabel: "Sofia Mendes (Herdeira Menor)",
   },
   {
+    id: "kenji",
+    name: "Kenji Takahashi",
+    document: "JP-8849201",
+    role: "heir",
+    quickLabel: "Kenji Takahashi (Herdeiro)",
+  },
+  {
     id: "antonio",
     name: "Antônio Almeida",
     document: "112.774.900-36",
@@ -83,6 +107,49 @@ export const demoProfiles: Array<Profile> = [
     quickLabel: "Tabelião Oficial",
   },
 ];
+
+// One-click demo cards: a card with several people offers one entry per person.
+export const quickAccess: ReadonlyArray<{
+  id: string;
+  title: string;
+  text: string;
+  profiles: ReadonlyArray<string>;
+}> = [
+  {
+    id: "antonio",
+    title: "Antônio — Investidor (Família Alpha / Regra A)",
+    text: "Cadastra bens, escolhe herdeiros e altera instruções.",
+    profiles: ["antonio"],
+  },
+  {
+    id: "yukio",
+    title: "Yukio — Investidor (Família Beta / Regra B)",
+    text: "Cadastra bens, escolhe herdeiros e revoga versão antiga.",
+    profiles: ["yukio"],
+  },
+  {
+    id: "lucas",
+    title: "Lucas Almeida — Herdeiro (Família Alpha)",
+    text: "Recebe aviso, comprova vínculo e escolhe transferir ou sacar.",
+    profiles: ["lucas"],
+  },
+  {
+    id: "beta-heirs",
+    title: "Kenji / Sofia — Herdeiros (Família Beta)",
+    text: "Recebem aviso, comprovam vínculo e passam pela revisão.",
+    profiles: ["kenji", "sofia"],
+  },
+  {
+    id: "tabeliao",
+    title: "Analista / Tabelião Oficial",
+    text: "Faz a revisão humana, valida testemunhas e audita os registros.",
+    profiles: ["tabeliao"],
+  },
+];
+
+export function quickProfiles(ids: ReadonlyArray<string>): Array<Profile> {
+  return demoProfiles.filter((item) => ids.includes(item.id));
+}
 
 export function demoHeir(person: FamilyCase): Profile {
   const known = demoProfiles.find(
@@ -200,7 +267,7 @@ export function customProfile(draft: ProfileDraft, id: string): Profile {
     name,
     document: draft.document.trim(),
     role: draft.role,
-    quickLabel: `${name} (${roleLabels[draft.role]})`,
+    quickLabel: `${name} (${roleNames[draft.role]})`,
     email: draft.email.trim().toLowerCase(),
   };
   if (draft.photo !== "") {

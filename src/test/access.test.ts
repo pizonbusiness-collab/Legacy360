@@ -11,6 +11,8 @@ import {
   draftReady,
   isPhotoLink,
   demoProfiles,
+  quickAccess,
+  quickProfiles,
   visibleEvents,
 } from "@/lib/access";
 import type { Profile, ProfileDraft } from "@/lib/access";
@@ -209,5 +211,13 @@ describe("atalhos de um clique · Investidor e Herdeiro", () => {
     expect(goalProfile("heir", profile("antonio"), lucas)?.id).toBe("lucas");
     expect(goalProfile("heir", profile("sofia"), lucas)?.id).toBe("lucas");
     expect(goalProfile("heir", profile("lucas"), lucas)).toBeNull();
+  });
+});
+
+describe("quick access cards", () => {
+  it("opens an existing demo profile for every person a card names", () => {
+    for (const card of quickAccess) {
+      expect(quickProfiles(card.profiles)).toHaveLength(card.profiles.length);
+    }
   });
 });

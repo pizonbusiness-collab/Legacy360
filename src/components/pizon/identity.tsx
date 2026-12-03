@@ -10,23 +10,20 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  demoProfiles,
   draftReady,
   isFullName,
   isValidEmail,
-  roleLabels,
+  quickAccess,
+  quickProfiles,
+  roleChoice,
+  roleNames,
+  roleSummaries,
   roles,
 } from "@/lib/access";
 import type { Profile, Role } from "@/lib/access";
 import { lovable } from "@/integrations/lovable";
 import { PhotoField, ProfilePhoto } from "./photo-field";
 import { usePizon } from "./store";
-
-const roleNotes: Record<Role, string> = {
-  heir: "Rastreia somente o próprio CPF ou passaporte.",
-  holder: "Cadastra ativos fictícios, nomeia beneficiários e revoga a disposição em vida.",
-  notary: "Media conflitos, valida as duas pessoas de confiança e audita todos os registros.",
-};
 
 function GoogleLogo(): ReactElement {
   return (
@@ -124,7 +121,7 @@ function GoogleAccess(): ReactElement {
             >
               {roles.map((item) => (
                 <option key={item} value={item}>
-                  {roleLabels[item]}
+                  {roleChoice(item)}
                 </option>
               ))}
             </select>
@@ -171,7 +168,7 @@ export function IdentityDialog(): ReactElement {
           </DialogTitle>
           <DialogDescription className="text-xs leading-5">
             Perfil atual: <span className="text-foreground">{state.profile.name}</span> ·{" "}
-            {roleLabels[state.profile.role]}. Troca simulada, sem senha e sem conexão real com o
+            {roleNames[state.profile.role]}. Troca simulada, sem senha e sem conexão real com o
             Gov.br. Use apenas dados fictícios.
           </DialogDescription>
         </DialogHeader>
@@ -258,12 +255,11 @@ export function IdentityDialog(): ReactElement {
               >
                 {roles.map((item) => (
                   <option key={item} value={item}>
-                    {roleLabels[item]}
+                    {roleChoice(item)}
                   </option>
                 ))}
               </select>
             </label>
-            <p className="mt-2 text-xs leading-4 text-muted-foreground">{roleNotes[role]}</p>
             <Button
               type="submit"
               className="mt-4 h-auto min-h-10 w-full whitespace-normal py-2 text-sm"
@@ -288,7 +284,67 @@ export function IdentityDialog(): ReactElement {
               Acesso Rápido de Demonstração (1-Clique)
             </h3>
             <div className="mt-4 space-y-2">
-              {[...demoProfiles, ...state.customProfiles].map((item) => (
+              {quickAccess.map((card) => {
+                const people = quickProfiles(card.profiles);
+                const only = people.length === 1 ? people[0] : undefined;
+                const active = people.some((item) => item.id === state.profile.id);
+                const body = (
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium">{card.title}</span>
+                    <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                      {card.text}
+                    </span>
+                  </span>
+                );
+                if (only !== undefined) {
+                  return (
+                    <Button
+                      key={card.id}
+                      variant="outline"
+                      disabled={state.scanning}
+                      aria-pressed={active}
+                      data-testid={`quick-${card.id}`}
+                      className={`h-auto w-full justify-start gap-3 whitespace-normal px-3 py-2.5 text-left ${active ? "border-primary" : ""}`}
+                      onClick={() => {
+                        enter(only);
+                      }}
+                    >
+                      <UsersRound className="shrink-0 text-primary" />
+                      {body}
+                    </Button>
+                  );
+                }
+                return (
+                  <div
+                    key={card.id}
+                    data-testid={`quick-${card.id}`}
+                    className={`rounded-md border bg-background px-3 py-2.5 ${active ? "border-primary" : "border-input"}`}
+                  >
+                    <div className="flex gap-3">
+                      <UsersRound size={16} className="mt-0.5 shrink-0 text-primary" />
+                      {body}
+                    </div>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      {people.map((item) => (
+                        <Button
+                          key={item.id}
+                          variant="outline"
+                          size="sm"
+                          disabled={state.scanning}
+                          aria-pressed={state.profile.id === item.id}
+                          className={`h-auto min-h-9 whitespace-normal py-1.5 text-xs ${state.profile.id === item.id ? "border-primary" : ""}`}
+                          onClick={() => {
+                            enter(item);
+                          }}
+                        >
+                          Entrar como {item.name.split(" ")[0] ?? item.name}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+              {state.customProfiles.map((item) => (
                 <Button
                   key={item.id}
                   variant="outline"
@@ -305,14 +361,14 @@ export function IdentityDialog(): ReactElement {
                     <ProfilePhoto src={item.photo} className="size-8" />
                   )}
                   <span className="min-w-0">
-                    <span className="block text-xs">{item.quickLabel}</span>
+                    <span className="block text-sm font-medium">{item.quickLabel}</span>
                     {item.email !== undefined && (
                       <span className="mt-0.5 block break-all text-xs text-muted-foreground">
                         {item.email}
                       </span>
                     )}
                     <span className="mt-1 block text-xs text-muted-foreground">
-                      {roleNotes[item.role]}
+                      {roleSummaries[item.role]}
                     </span>
                   </span>
                 </Button>

@@ -372,7 +372,7 @@ export function PlanningPage(): ReactElement {
       ) : (
         <RestrictedNotice
           title="Área exclusiva do Titular em Vida"
-          text="Somente o titular cadastra ativos, nomeia beneficiários e revoga a própria disposição. Entre como Antônio / Titular em Vida (Família Alpha) ou Yukio / Titular em Vida (Família Beta) para experimentar."
+          text="Somente o titular cadastra ativos, nomeia beneficiários e revoga a própria disposição. Entre como Antônio — Investidor (Família Alpha) ou Yukio — Investidor (Família Beta) para experimentar."
         />
       )}
     </main>
