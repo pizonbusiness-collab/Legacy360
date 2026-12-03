@@ -21,8 +21,8 @@ export const demoFamilies: Array<DemoFamily> = [
     holderId: "antonio",
     plan: {
       assets: [
-        { id: 1, name: "Cotas fictícias · Fundo patrimonial Helvetia", value: 1_580_250 },
-        { id: 2, name: "Cotas tokenizadas Glina (simuladas)", value: 420_000 },
+        { id: 1, name: "Cotas fictícias · Fundo patrimonial Helvetia", value: 1_580_250_000 },
+        { id: 2, name: "Cotas tokenizadas Glina (simuladas)", value: 420_000_000 },
       ],
       beneficiaries: [
         { id: 1, name: "José Almeida", share: 60 },
