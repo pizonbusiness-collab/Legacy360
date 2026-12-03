@@ -105,7 +105,7 @@ export function LinaDock(): ReactElement {
     `Jurisdições fictícias cadastradas no Motor de Jurisdições (regras de laboratório, não são leis de países reais): ${state.rules
       .map(
         (item) =>
-          `${item.country} (encargo fictício ${String(item.tax)}%, maioridade ${String(item.minimumAge)} anos, apostila de Haia ${item.apostille ? "exigida" : "não exigida"}, quitação antes da transferência ${item.prepayment ? "sim" : "não"}, prazo de contestação ${String(item.contestDays)} dias, revisão humana de analista ${item.humanReview ? "exigida" : "não exigida"}, resgate em dinheiro ${item.cash ? "permitido" : "não permitido"})`,
+          `${item.country} (penalidade fictícia no resgate ${String(item.tax)}%, taxa fictícia na portabilidade ${String(item.portabilityFee)}%, documentos fictícios exigidos: ${item.documents.join(", ")}, maioridade ${String(item.minimumAge)} anos, apostila de Haia ${item.apostille ? "exigida" : "não exigida"}, quitação antes da transferência ${item.prepayment ? "sim" : "não"}, prazo de contestação ${String(item.contestDays)} dias, revisão humana de analista ${item.humanReview ? "exigida" : "não exigida"}, resgate em dinheiro ${item.cash ? "permitido" : "não permitido"})`,
       )
       .join("; ")}.`,
   ].join("\n");

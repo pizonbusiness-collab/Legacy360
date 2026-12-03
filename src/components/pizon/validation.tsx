@@ -17,7 +17,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { can, canViewCase, maskDocument } from "@/lib/access";
 import { RECEIPT_BUTTON } from "@/lib/receipt";
-import { LAB_BANNER, calculateRedemption, getOpinion, money, sha256 } from "@/lib/pizon";
+import {
+  LAB_BANNER,
+  calculatePortability,
+  calculateRedemption,
+  getOpinion,
+  money,
+  sha256,
+} from "@/lib/pizon";
 import { usePizon } from "./store";
 import { EmptyDossier, PageHeading } from "./shell";
 import { RestrictedNotice } from "./identity";
@@ -62,6 +69,7 @@ export function ValidationPage(): ReactElement {
   const validator = can(state.profile, "validateWitnesses");
   const analyst = can(state.profile, "humanReview");
   const financial = calculateRedemption(state.selected, state.rule);
+  const portability = calculatePortability(state.selected, state.rule);
   const facts = factsFor(
     state.selected,
     state.rule,
@@ -129,7 +137,8 @@ export function ValidationPage(): ReactElement {
         `Valor de origem: ${money(state.selected.value, state.selected.currency)}`,
         `Tutor: ${opinion.minor ? tutor : "Não aplicável"}`,
         `Pessoas de confiança confirmadas: ${witnessNames.filter((_, index) => state.witnesses[index] === true).join(", ")}`,
-        `Imposto simulado: ${String(state.rule.tax)}%`,
+        `Taxa fictícia na portabilidade: ${String(state.rule.portabilityFee)}%`,
+        `Penalidade fictícia no resgate: ${String(state.rule.tax)}%`,
         `Taxa de Sucesso Sucessória: ${successRateLabel}, apenas em transferência ou resgate efetivo`,
         `Valor líquido simulado (dinheiro): ${money(financial.net)}`,
         "Nenhuma operação ou transferência real foi realizada.",
@@ -562,7 +571,7 @@ export function ValidationPage(): ReactElement {
                     <dd className="mt-2">{String(state.rule.minimumAge)} anos</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">Encargo fictício simulado</dt>
+                    <dt className="text-muted-foreground">Penalidade no resgate</dt>
                     <dd className="mt-2">{String(state.rule.tax)}%</dd>
                   </div>
                   <div>
@@ -716,9 +725,9 @@ export function ValidationPage(): ReactElement {
                       <span>{money(state.selected.value, state.selected.currency)}</span>
                     </div>
                     <div className="data-row">
-                      <span className="text-muted-foreground">Imposto simulado</span>
+                      <span className="text-muted-foreground">Taxa de portabilidade</span>
                       <span>
-                        {String(state.rule.tax)}% · {money(financial.tax)}
+                        {String(state.rule.portabilityFee)}% · {money(portability.tax)}
                       </span>
                     </div>
                     <Button
@@ -752,7 +761,8 @@ export function ValidationPage(): ReactElement {
                     </div>
                     <div className="data-row">
                       <span className="text-muted-foreground">
-                        Imposto · {String(state.rule.tax)}% {state.taxPaid ? "(já quitado)" : ""}
+                        Penalidade no resgate · {String(state.rule.tax)}%{" "}
+                        {state.taxPaid ? "(já quitada)" : ""}
                       </span>
                       <span>− {money(financial.tax)}</span>
                     </div>

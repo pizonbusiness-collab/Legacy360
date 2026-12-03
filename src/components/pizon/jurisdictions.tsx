@@ -12,28 +12,22 @@ const comparison: Array<{ label: string; value: (rule: Jurisdiction) => string }
   { label: "Documentos fictícios exigidos", value: (rule) => rule.documents.join(" · ") },
   {
     label: "Confirmações independentes",
-    value: () => `${String(TRUSTED_REQUIRED)} de ${String(TRUSTED_TOTAL)} testemunhas distintas`,
+    value: (rule) =>
+      `${String(TRUSTED_REQUIRED)} testemunhas distintas obrigatórias (de ${String(TRUSTED_TOTAL)} indicadas)${rule.humanReview ? " + Revisão Humana Obrigatória de um Analista" : ""}`,
   },
   {
     label: "Prazo fictício de contestação",
-    value: (rule) => `${String(rule.contestDays)} dias`,
+    value: (rule) => `${String(rule.contestDays)} dias corridos (simulados)`,
   },
-  { label: "Destino", value: destinations },
-  { label: "Fórmula de penalidade simulada no resgate", value: penaltyFormula },
-  {
-    label: "Quitação prévia do encargo",
-    value: (rule) => (rule.prepayment ? "Exigida antes da transferência" : "Não exigida"),
-  },
+  { label: "Destino e penalidade", value: destinations },
+  { label: "Fórmula da penalidade no resgate", value: penaltyFormula },
   {
     label: "Revisão Humana de Analista",
-    value: (rule) => (rule.humanReview ? "Obrigatória para executar" : "Não exigida"),
+    value: (rule) =>
+      rule.humanReview ? "Obrigatória: sem a aprovação, a execução fica bloqueada" : "Não exigida",
   },
   { label: "Maioridade fictícia", value: (rule) => `${String(rule.minimumAge)} anos` },
-  {
-    label: "Apostila fictícia",
-    value: (rule) => (rule.apostille ? "Exigida" : "Não exigida"),
-  },
-  { label: "Observação da regra", value: (rule) => rule.note },
+  { label: "Em resumo", value: (rule) => rule.note },
 ];
 
 export function JurisdictionsPage(): ReactElement {
@@ -42,6 +36,7 @@ export function JurisdictionsPage(): ReactElement {
   const [country, setCountry] = useState("");
   const [age, setAge] = useState(18);
   const [tax, setTax] = useState(10);
+  const [portabilityFee, setPortabilityFee] = useState(0);
   const [apostille, setApostille] = useState(true);
   const [cash, setCash] = useState(true);
   const [prepayment, setPrepayment] = useState(false);
@@ -59,12 +54,15 @@ export function JurisdictionsPage(): ReactElement {
       !Number.isFinite(tax) ||
       tax < 0 ||
       tax > 100 ||
+      !Number.isFinite(portabilityFee) ||
+      portabilityFee < 0 ||
+      portabilityFee > 100 ||
       !Number.isInteger(contestDays) ||
       contestDays < 1 ||
       contestDays > 365
     ) {
       setFeedback(
-        "Informe o nome da jurisdição fictícia, idade de 1 a 100, encargo de 0 a 100% e prazo de 1 a 365 dias.",
+        "Informe o nome da jurisdição fictícia, idade de 1 a 100, taxas de 0 a 100% e prazo de 1 a 365 dias.",
       );
       return;
     }
@@ -82,6 +80,7 @@ export function JurisdictionsPage(): ReactElement {
       flag: "🌐",
       minimumAge: age,
       tax,
+      portabilityFee,
       apostille,
       cash,
       prepayment,
@@ -184,7 +183,7 @@ export function JurisdictionsPage(): ReactElement {
               />
             </label>
             <label className="text-xs text-muted-foreground">
-              Encargo fictício no resgate (%)
+              Penalidade fictícia no resgate (%)
               <input
                 className="field mt-2"
                 type="number"
@@ -195,6 +194,21 @@ export function JurisdictionsPage(): ReactElement {
                 value={tax}
                 onChange={(event) => {
                   setTax(event.target.valueAsNumber);
+                }}
+              />
+            </label>
+            <label className="text-xs text-muted-foreground">
+              Taxa fictícia na portabilidade (%)
+              <input
+                className="field mt-2"
+                type="number"
+                min={0}
+                max={100}
+                step="0.1"
+                required
+                value={portabilityFee}
+                onChange={(event) => {
+                  setPortabilityFee(event.target.valueAsNumber);
                 }}
               />
             </label>

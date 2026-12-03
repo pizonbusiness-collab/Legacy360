@@ -4,6 +4,7 @@ export interface Jurisdiction {
   flag: string;
   minimumAge: number;
   tax: number;
+  portabilityFee: number;
   apostille: boolean;
   cash: boolean;
   prepayment: boolean;
@@ -23,6 +24,7 @@ export interface FamilyCase {
   parent: string;
   grandparent: string;
   ancestor: string;
+  holderId: string | null;
   death: string;
   institution: string;
   asset: string;
@@ -43,47 +45,60 @@ export const jurisdictions: Array<Jurisdiction> = [
     country: "Jurisdição Fictícia A",
     flag: "🅰️",
     minimumAge: 18,
-    tax: 4,
+    tax: 5,
+    portabilityFee: 0,
     apostille: true,
     cash: true,
     prepayment: false,
     documents: [
-      "Atestado de óbito fictício",
-      "Identidade simulada (Gov.br Ouro)",
-      "Certidão fictícia de vínculo familiar",
+      "Comunicado de Óbito Simulado",
+      "Documento de Identidade Fictício",
+      "Comprovante de Vínculo Familiar",
     ],
     contestDays: 15,
     humanReview: false,
-    note: "Regra fictícia A: cumpridos os documentos, as confirmações e o prazo, o beneficiário escolhe entre portabilidade e resgate.",
+    note: "Regra padrão: com os documentos, as 2 testemunhas e o prazo de 15 dias cumpridos, o beneficiário escolhe entre portabilidade gratuita e resgate com 5% de penalidade.",
   },
   {
     id: "b",
     country: "Jurisdição Fictícia B",
     flag: "🅱️",
     minimumAge: 18,
-    tax: 15,
+    tax: 12,
+    portabilityFee: 2,
     apostille: true,
     cash: true,
-    prepayment: true,
+    prepayment: false,
     documents: [
-      "Atestado de óbito fictício",
-      "Identidade simulada (Gov.br Ouro)",
-      "Certidão fictícia de vínculo familiar",
-      "Apostila fictícia de reconhecimento",
-      "Comprovante fictício de quitação prévia do encargo",
+      "Comunicado de Óbito Simulado",
+      "Documento de Identidade Fictício",
+      "Declaração de Herdeiros",
+      "Termo de Ciência Multi-Jurisdição",
     ],
     contestDays: 30,
     humanReview: true,
-    note: "Regra fictícia B: o encargo de 15% é quitado antes da transferência e a execução depende da Revisão Humana de um Analista.",
+    note: "Regra reforçada: além das 2 testemunhas e do prazo de 30 dias, um Analista precisa aprovar. Sem essa aprovação nada é executado.",
   },
 ];
 
+function percent(value: number): string {
+  return `${value.toLocaleString("pt-BR")}%`;
+}
+
+export function portabilityLabel(rule: Jurisdiction): string {
+  return rule.portabilityFee === 0
+    ? "Portabilidade gratuita (0% de taxa)"
+    : `Portabilidade com taxa administrativa de ${percent(rule.portabilityFee)}`;
+}
+
 export function destinations(rule: Jurisdiction): string {
-  return rule.cash ? "Portabilidade ou Resgate" : "Somente Portabilidade";
+  return rule.cash
+    ? `${portabilityLabel(rule)} ou Resgate com penalidade de ${percent(rule.tax)}`
+    : `${portabilityLabel(rule)} · resgate não permitido`;
 }
 
 export function penaltyFormula(rule: Jurisdiction): string {
-  return `Líquido = Bruto − (Bruto × ${String(rule.tax)}%) − (Bruto × ${String(SUCCESS_FEE_RATE).replace(".", ",")}%)`;
+  return `Valor Bruto × ${percent(rule.tax)} de retenção simulada`;
 }
 
 export const familyCases: Array<FamilyCase> = [
@@ -97,6 +112,7 @@ export const familyCases: Array<FamilyCase> = [
     parent: "Roberto Almeida",
     grandparent: "José Almeida",
     ancestor: "Antônio Almeida",
+    holderId: "antonio",
     death: "Falecido em 1998",
     institution: "Helvetia Private Bank · custódia fictícia",
     asset: "Conta dormente · Fundo patrimonial",
@@ -116,6 +132,7 @@ export const familyCases: Array<FamilyCase> = [
     parent: "Mariana Mendes",
     grandparent: "Carlos Mendes",
     ancestor: "Elisa Mendes",
+    holderId: null,
     death: "Falecida em 2021",
     institution: "Glina Digital Custody · custódia fictícia",
     asset: "Cotas tokenizadas Glina",
@@ -135,6 +152,7 @@ export const familyCases: Array<FamilyCase> = [
     parent: "Hiroshi Takahashi",
     grandparent: "Akira Takahashi",
     ancestor: "Yukio Takahashi",
+    holderId: "yukio",
     death: "Falecido em 2009",
     institution: "Sakura Trust · custódia fictícia",
     asset: "Fundo imobiliário patrimonial",
@@ -142,7 +160,7 @@ export const familyCases: Array<FamilyCase> = [
     currency: "JPY",
     exchange: 0.035,
     conflict: false,
-    description: "Jurisdição Fictícia B · Regra local impeditiva",
+    description: "Jurisdição Fictícia B · Revisão humana obrigatória",
   },
 ];
 
@@ -221,6 +239,14 @@ export const SUCCESS_FEE_RATE = 1.5;
 export function calculateRedemption(person: FamilyCase, rule: Jurisdiction): Redemption {
   const gross = person.value * person.exchange;
   const tax = (gross * rule.tax) / 100;
+  const fee = (gross * SUCCESS_FEE_RATE) / 100;
+  return { gross, tax, fee, net: gross - tax - fee };
+}
+
+// Keeping the position: only the administrative fee of the rule and the success fee apply.
+export function calculatePortability(person: FamilyCase, rule: Jurisdiction): Redemption {
+  const gross = person.value * person.exchange;
+  const tax = (gross * rule.portabilityFee) / 100;
   const fee = (gross * SUCCESS_FEE_RATE) / 100;
   return { gross, tax, fee, net: gross - tax - fee };
 }

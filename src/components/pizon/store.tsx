@@ -56,6 +56,16 @@ import type { Destination } from "@/lib/lifecycle";
 import { canTrackKey, findKey, keyAudit, primaryKey } from "@/lib/documents";
 import type { DocumentKey } from "@/lib/documents";
 import { initialLedger, nextLedgerEvent } from "@/lib/ledger";
+import {
+  JOURNEY_RULE,
+  canChoose,
+  choiceLabel,
+  currentStep,
+  emptyJourney,
+  proofReady,
+  proofSeal,
+} from "@/lib/journey";
+import type { Journey, JourneyOption } from "@/lib/journey";
 
 interface Certificate {
   id: string;
@@ -105,6 +115,11 @@ interface PizonState {
   notice: EventNotice | null;
   notified: boolean;
   notifyEvent: () => Promise<void>;
+  journey: Journey;
+  openJourneyNotice: () => Promise<void>;
+  identifyJourneyAsset: () => void;
+  submitJourneyProof: (text: string) => Promise<void>;
+  chooseJourney: (option: JourneyOption) => void;
   deathCertified: boolean;
   setDeathCertified: (value: boolean) => void;
   govOpen: boolean;
@@ -152,6 +167,10 @@ export type GovPhase = "verifying" | "done";
 interface OwnedPlan {
   owner: string;
   plan: EstatePlan;
+}
+interface OwnedJourney {
+  caseId: string;
+  journey: Journey;
 }
 interface OwnedVersion {
   owner: string;
@@ -204,6 +223,8 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const [deathCertified, setDeathCertified] = useState(false);
   const [notice, setNotice] = useState<EventNotice | null>(null);
   const [versions, setVersions] = useState(starterVersions);
+  const [journeys, setJourneys] = useState<Array<OwnedJourney>>([]);
+  const journeyBusy = useRef(false);
   const [windowClosed, setWindowClosed] = useState(false);
   const [dossier, setDossier] = useState(false);
   const [certificate, setCertificate] = useState<Certificate | null>(null);
@@ -640,6 +661,65 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     setNotice({ eventId: event.payload.id, at: event.payload.timestamp });
   }
 
+  const journey = journeys.find((item) => item.caseId === selected.id)?.journey ?? emptyJourney;
+
+  function saveJourney(caseId: string, next: Journey): void {
+    setJourneys((current) => [
+      ...current.filter((item) => item.caseId !== caseId),
+      { caseId, journey: next },
+    ]);
+  }
+
+  async function openJourneyNotice(): Promise<void> {
+    if (currentStep(journey) !== 0 || journeyBusy.current) {
+      return;
+    }
+    journeyBusy.current = true;
+    try {
+      await notifyEvent();
+      saveJourney(selected.id, { ...journey, opened: true });
+      await log(`Beneficiário abriu o aviso do evento · caso ${selected.id}`, JOURNEY_RULE);
+    } finally {
+      journeyBusy.current = false;
+    }
+  }
+
+  function identifyJourneyAsset(): void {
+    if (currentStep(journey) !== 1) {
+      return;
+    }
+    saveJourney(selected.id, { ...journey, identified: true });
+    void log(`Beneficiário reconheceu o investimento · ${selected.asset}`, JOURNEY_RULE);
+  }
+
+  async function submitJourneyProof(text: string): Promise<void> {
+    if (currentStep(journey) !== 2 || !proofReady(text) || journeyBusy.current) {
+      return;
+    }
+    journeyBusy.current = true;
+    try {
+      const proofHash = await proofSeal(selected.id, text);
+      saveJourney(selected.id, { ...journey, proofHash });
+      await log(
+        `Comprovação textual fictícia de vínculo enviada · SHA-256 ${proofHash}`,
+        JOURNEY_RULE,
+      );
+    } finally {
+      journeyBusy.current = false;
+    }
+  }
+
+  function chooseJourney(option: JourneyOption): void {
+    if (!canChoose(journey, option)) {
+      return;
+    }
+    saveJourney(selected.id, { ...journey, choice: option.id });
+    void log(
+      `Beneficiário escolheu ${choiceLabel(option.id)} · custo fictício de ${String(option.rate)}% · nada foi transferido`,
+      `${JOURNEY_RULE} · ${rule.country}`,
+    );
+  }
+
   function setCountry(id: string): void {
     setCountryValue(id);
     setTaxPaid(false);
@@ -683,6 +763,11 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         notice,
         notified: notice !== null,
         notifyEvent,
+        journey,
+        openJourneyNotice,
+        identifyJourneyAsset,
+        submitJourneyProof,
+        chooseJourney,
         deathCertified,
         setDeathCertified,
         govOpen,

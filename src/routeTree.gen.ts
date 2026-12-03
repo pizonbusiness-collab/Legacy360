@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuditoriaRouteImport } from './routes/auditoria'
 import { Route as BalcaoRouteImport } from './routes/balcao'
 import { Route as EstadosRouteImport } from './routes/estados'
+import { Route as JornadaRouteImport } from './routes/jornada'
 import { Route as JurisdicoesRouteImport } from './routes/jurisdicoes'
 import { Route as PlanejamentoRouteImport } from './routes/planejamento'
 import { Route as PortalRouteImport } from './routes/portal'
@@ -37,6 +38,11 @@ const BalcaoRoute = BalcaoRouteImport.update({
 const EstadosRoute = EstadosRouteImport.update({
   id: '/estados',
   path: '/estados',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JornadaRoute = JornadaRouteImport.update({
+  id: '/jornada',
+  path: '/jornada',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JurisdicoesRoute = JurisdicoesRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/auditoria': typeof AuditoriaRoute
   '/balcao': typeof BalcaoRoute
   '/estados': typeof EstadosRoute
+  '/jornada': typeof JornadaRoute
   '/jurisdicoes': typeof JurisdicoesRoute
   '/planejamento': typeof PlanejamentoRoute
   '/portal': typeof PortalRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/auditoria': typeof AuditoriaRoute
   '/balcao': typeof BalcaoRoute
   '/estados': typeof EstadosRoute
+  '/jornada': typeof JornadaRoute
   '/jurisdicoes': typeof JurisdicoesRoute
   '/planejamento': typeof PlanejamentoRoute
   '/portal': typeof PortalRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/auditoria': typeof AuditoriaRoute
   '/balcao': typeof BalcaoRoute
   '/estados': typeof EstadosRoute
+  '/jornada': typeof JornadaRoute
   '/jurisdicoes': typeof JurisdicoesRoute
   '/planejamento': typeof PlanejamentoRoute
   '/portal': typeof PortalRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/auditoria'
     | '/balcao'
     | '/estados'
+    | '/jornada'
     | '/jurisdicoes'
     | '/planejamento'
     | '/portal'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/auditoria'
     | '/balcao'
     | '/estados'
+    | '/jornada'
     | '/jurisdicoes'
     | '/planejamento'
     | '/portal'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/auditoria'
     | '/balcao'
     | '/estados'
+    | '/jornada'
     | '/jurisdicoes'
     | '/planejamento'
     | '/portal'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   AuditoriaRoute: typeof AuditoriaRoute
   BalcaoRoute: typeof BalcaoRoute
   EstadosRoute: typeof EstadosRoute
+  JornadaRoute: typeof JornadaRoute
   JurisdicoesRoute: typeof JurisdicoesRoute
   PlanejamentoRoute: typeof PlanejamentoRoute
   PortalRoute: typeof PortalRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/estados'
       fullPath: '/estados'
       preLoaderRoute: typeof EstadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jornada': {
+      id: '/jornada'
+      path: '/jornada'
+      fullPath: '/jornada'
+      preLoaderRoute: typeof JornadaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jurisdicoes': {
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuditoriaRoute: AuditoriaRoute,
   BalcaoRoute: BalcaoRoute,
   EstadosRoute: EstadosRoute,
+  JornadaRoute: JornadaRoute,
   JurisdicoesRoute: JurisdicoesRoute,
   PlanejamentoRoute: PlanejamentoRoute,
   PortalRoute: PortalRoute,

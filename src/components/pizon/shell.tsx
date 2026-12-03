@@ -5,6 +5,7 @@ import {
   Activity,
   ArrowUpRight,
   Bell,
+  BellRing,
   BookOpen,
   ChevronRight,
   Fingerprint,
@@ -34,6 +35,7 @@ import logoPizon from "@/assets/logo-pizon-tscan.png.asset.json";
 const navigation = [
   { to: "/", label: "PizoN T-Scan", icon: Radar, tip: "scan" },
   { to: "/validacao", label: "Validação & Reivindicação", icon: Scale, tip: "validation" },
+  { to: "/jornada", label: "Jornada do Beneficiário", icon: BellRing, tip: "journey" },
   { to: "/jurisdicoes", label: "Motor de Jurisdições", icon: Globe2, tip: "jurisdictions" },
   { to: "/estados", label: "Estados & Limites Legais", icon: Workflow, tip: "lifecycle" },
   { to: "/auditoria", label: "Trilha de Auditoria", icon: Fingerprint, tip: "audit" },

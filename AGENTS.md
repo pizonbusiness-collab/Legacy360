@@ -66,7 +66,6 @@ them unused.
 - Profiles and access control are a session-only simulation: every permission check goes through the pure helpers in `src/lib/access.ts` (role → permission grants), never inline role comparisons in components, so a new role or permission is one data change. Never present it as real authentication or real Gov.br.
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents, because non-notary profiles see only their own audit rows.
 - Living-holder planning rules: `src/lib/estate.ts`; plans are per profile in the provider.
-- Lina's typing timer lives in the dock, so closing the dialog keeps the reply.
 - Balcão Express services, templates and legal force are data in `src/lib/express.ts`; every issue goes through provider `issueExpress`, so each gets an audit entry.
 - The simulated gov.br login is per-profile state in the root provider (`startGov`), opened only by the shared `GovButton`, so badge and audit entry never diverge.
 - Lina keeps her Gateway model; live data comes from Responses `web_search` plus a server-side rate lookup gated by `needsLiveRates` (`src/lib/lina.ts`); a failed lookup yields an "unavailable" note, never an estimate.
@@ -80,7 +79,8 @@ them unused.
 - Receipts share `ReceiptDocument`/`receiptHtml`; freeze data at issue; provider `downloadReceipt` audits once.
 - Demo case cards call `openDemoCase` (switches to `demoHeir` when blocked, audited); typed searches keep the LGPD block.
 - Dossier lifecycle (states, transitions, guards, 2-of-3 trusted rule, event channels, jury scenarios) is data in `src/lib/lifecycle.ts`; Validation derives eligibility from `dossierState`/`canTransition`, and the Estados page runs the same `scenarios` the vitest suite asserts, so the on-screen PASS is never hardcoded.
-- Holder plan versions: `versionKind`/`amendPlan` (`src/lib/estate.ts`), live ones recorded only in provider `savePlan`; demo families and pre-loaded versions are data in `src/lib/families.ts` (`verifyFamily`), outside the ledger; holder only via `caseHolder`.
-- Gazeta carousel and ticker render once in the shell, not in pages; photos only from `assignPhotos` (pool ≥ `EDITION_LIMIT`), so none repeats.
-- Document types and cross-keys are data in `src/lib/documents.ts`; `runScan` resolves searches via `findKey`/`canTrackKey`.
+- Holder plan versions: `versionKind`/`amendPlan` (`src/lib/estate.ts`), live ones recorded only in provider `savePlan`; demo families and pre-loaded versions are data in `src/lib/families.ts` (`verifyFamily`), outside the ledger; holder only via `caseHolder` (matches case `holderId`, never names).
+- Gazeta carousel and ticker render once in the shell; photos only from `assignPhotos`, so none repeats.
+- Document types and cross-keys: `src/lib/documents.ts` (`findKey`/`canTrackKey`).
 - Rules are fictitious jurisdictions (`src/lib/pizon.ts`), never real countries; execution items: `executionGate` (`src/lib/lifecycle.ts`).
+- Beneficiary journey: `src/lib/journey.ts`, per-case provider state; records a choice only, execution stays in Validation; costs from rule `portabilityFee`/`tax`.

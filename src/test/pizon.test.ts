@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { calculateRedemption, familyCases, getOpinion, jurisdictions } from "@/lib/pizon";
+import {
+  calculatePortability,
+  calculateRedemption,
+  familyCases,
+  getOpinion,
+  jurisdictions,
+  penaltyFormula,
+} from "@/lib/pizon";
+import { caseHolder } from "@/lib/access";
 import type { FamilyCase, Jurisdiction } from "@/lib/pizon";
 
 function personAt(index: number): FamilyCase {
@@ -31,11 +39,40 @@ describe("Regras sucessórias simuladas", () => {
     expect(opinion.cashAllowed).toBe(false);
     expect(opinion.blocked).toBe(false);
   });
-  it("Jurisdição Fictícia B cobra 15% antes de qualquer transferência", () => {
-    expect(ruleAt(1).tax).toBe(15);
-    expect(getOpinion(personAt(2), ruleAt(1), clear).blocked).toBe(true);
-    expect(getOpinion(personAt(2), ruleAt(1), { ...clear, taxPaid: true }).blocked).toBe(false);
-    expect(calculateRedemption(personAt(2), ruleAt(1)).tax).toBeCloseTo(202_125);
+  it("Jurisdição Fictícia A: 15 dias, portabilidade gratuita e resgate com 5%", () => {
+    const rule = ruleAt(0);
+    expect(rule.documents).toEqual([
+      "Comunicado de Óbito Simulado",
+      "Documento de Identidade Fictício",
+      "Comprovante de Vínculo Familiar",
+    ]);
+    expect(rule.contestDays).toBe(15);
+    expect(rule.humanReview).toBe(false);
+    expect(rule.portabilityFee).toBe(0);
+    expect(rule.tax).toBe(5);
+    expect(calculatePortability(personAt(0), rule).tax).toBe(0);
+    expect(calculateRedemption(personAt(0), rule).tax).toBeCloseTo(1_580_250 * 0.05);
+  });
+  it("Jurisdição Fictícia B: 30 dias, analista, portabilidade com 2% e resgate com 12%", () => {
+    const rule = ruleAt(1);
+    expect(rule.documents).toEqual([
+      "Comunicado de Óbito Simulado",
+      "Documento de Identidade Fictício",
+      "Declaração de Herdeiros",
+      "Termo de Ciência Multi-Jurisdição",
+    ]);
+    expect(rule.contestDays).toBe(30);
+    expect(rule.humanReview).toBe(true);
+    expect(rule.portabilityFee).toBe(2);
+    expect(rule.tax).toBe(12);
+    expect(penaltyFormula(rule)).toBe("Valor Bruto × 12% de retenção simulada");
+    expect(calculatePortability(personAt(2), rule).tax).toBeCloseTo(1_347_500 * 0.02);
+    expect(calculateRedemption(personAt(2), rule).tax).toBeCloseTo(1_347_500 * 0.12);
+  });
+  it("o titular do caso é ligado por ID e não pelo nome", () => {
+    expect(caseHolder({ ...personAt(0), ancestor: "Nome Editado" })?.id).toBe("antonio");
+    expect(caseHolder({ ...personAt(2), ancestor: "Outro Nome" })?.id).toBe("yukio");
+    expect(caseHolder(personAt(1))).toBeUndefined();
   });
   it("revogação pelo titular bloqueia todas as saídas", () => {
     const opinion = getOpinion(personAt(0), ruleAt(0), { ...clear, revoked: true });

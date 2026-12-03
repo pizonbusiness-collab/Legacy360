@@ -28,6 +28,7 @@ import { usePizon } from "./store";
 import { PageHeading } from "./shell";
 import { RestrictedNotice } from "./identity";
 import { VersionTimeline } from "./succession";
+import { ViewSwitch } from "./journey";
 
 const statusLabels: Record<PlanStatus, string> = {
   draft: "RASCUNHO · NÃO REGISTRADA",
@@ -64,6 +65,7 @@ export function PlanningPage(): ReactElement {
           </span>
         }
       />
+      <ViewSwitch active="investor" />
       {can(profile, "planEstate") ? (
         <>
           <div className="grid gap-5 xl:grid-cols-2">
@@ -239,8 +241,8 @@ export function PlanningPage(): ReactElement {
               </form>
               {duplicate && (
                 <p role="alert" className="mt-3 text-xs leading-5 text-destructive">
-                  Beneficiário duplicado: {heirName.trim()} já foi indicado nesta instrução. Altere o
-                  percentual existente em vez de indicar a mesma pessoa duas vezes.
+                  Beneficiário duplicado: {heirName.trim()} já foi indicado nesta instrução. Altere
+                  o percentual existente em vez de indicar a mesma pessoa duas vezes.
                 </p>
               )}
               {overflow && (

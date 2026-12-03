@@ -455,6 +455,7 @@ export const scenarios: Array<Scenario> = [
         flag: "🏳️",
         minimumAge: lucas.age + 1,
         tax: 12,
+        portabilityFee: 0,
         apostille: true,
         cash: true,
         prepayment: true,
