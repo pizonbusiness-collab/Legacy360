@@ -139,6 +139,7 @@ interface PizonState {
   askLinaAbout: (question: string) => void;
   registerLina: (handler: ((question: string) => void) | null) => void;
   switchProfile: (next: Profile) => void;
+  leaveProfile: () => void;
   openDemoCase: (person: FamilyCase) => Promise<void>;
   createProfile: (draft: ProfileDraft) => void;
   googleAccount: GoogleAccount | null;
@@ -446,6 +447,21 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     if (next.role === "heir" && own !== undefined && own.id !== selected.id) {
       void runScan(next.document, next);
     }
+  }
+
+  // "Sair": back to the opening demo profile; a Google account also signs out for real.
+  function leaveProfile(): void {
+    setIdentityOpen(false);
+    if (googleRef.current !== null) {
+      signOutGoogle();
+    }
+    if (firstProfile === undefined || profile.id === firstProfile.id || isGoogleProfile(profile)) {
+      return;
+    }
+    setProfile(firstProfile);
+    setError("");
+    setAccessDenied(false);
+    void append(`Saída do perfil: ${actorLabel(profile)}`, ACCESS_RULE, actorLabel(profile));
   }
 
   function createProfile(draft: ProfileDraft): void {
@@ -787,6 +803,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         askLinaAbout,
         registerLina,
         switchProfile,
+        leaveProfile,
         openDemoCase,
         createProfile,
         googleAccount,

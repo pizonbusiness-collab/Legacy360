@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { BadgeCheck, KeyRound, LogOut, Save, ShieldX, UserRound, UsersRound, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -144,6 +145,7 @@ function GoogleAccess(): ReactElement {
 
 export function IdentityDialog(): ReactElement {
   const state = usePizon();
+  const navigate = useNavigate();
   const [name, setName] = useState("");
   const [document, setDocument] = useState("");
   const [role, setRole] = useState<Role>("heir");
@@ -172,6 +174,27 @@ export function IdentityDialog(): ReactElement {
             Gov.br. Use apenas dados fictícios.
           </DialogDescription>
         </DialogHeader>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-border bg-background px-4 py-3">
+          <p className="min-w-0 text-sm">
+            <span className="block truncate font-medium">{state.profile.name}</span>
+            <span className="block text-xs text-muted-foreground">
+              {roleNames[state.profile.role]}
+            </span>
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            className="shrink-0 border-destructive/60 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            disabled={state.scanning}
+            onClick={() => {
+              state.leaveProfile();
+              void navigate({ to: "/" });
+            }}
+          >
+            <LogOut />
+            Sair
+          </Button>
+        </div>
         <GoogleAccess />
         <div className="grid gap-5 md:grid-cols-2">
           <form
