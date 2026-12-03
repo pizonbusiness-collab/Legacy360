@@ -1,14 +1,17 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
 import {
+  Check,
   Coins,
   FilePenLine,
   History,
   Landmark,
+  Pencil,
   Plus,
   ShieldCheck,
   Trash2,
   UsersRound,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { can } from "@/lib/access";
@@ -16,6 +19,8 @@ import {
   allocatedShare,
   canAddBeneficiary,
   canRegister,
+  editAsset,
+  editBeneficiary,
   hasDuplicateBeneficiaries,
   isDuplicateBeneficiary,
   nextId,
@@ -36,13 +41,87 @@ const statusLabels: Record<PlanStatus, string> = {
   revoked: "REVOGADA · EM ALTERAÇÃO",
 };
 
+interface RowEditorProps {
+  label: string;
+  name: string;
+  amount: number;
+  amountLabel: string;
+  max?: number;
+  valid: (name: string, amount: number) => boolean;
+  onSave: (name: string, amount: number) => void;
+  onCancel: () => void;
+}
+
+// One listed row turned into fields; "Salvar" stays off until the plan rules accept the change.
+function RowEditor(props: RowEditorProps): ReactElement {
+  const [name, setName] = useState(props.name);
+  const [amount, setAmount] = useState(String(props.amount));
+  const number = Number(amount);
+  const ready = amount.trim() !== "" && props.valid(name, number);
+  return (
+    <form
+      className="data-row grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_140px_auto_auto]"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (ready) {
+          props.onSave(name, number);
+        }
+      }}
+    >
+      <label className="min-w-0 text-xs text-muted-foreground">
+        {props.label}
+        <input
+          className="field mt-2"
+          value={name}
+          maxLength={80}
+          autoFocus
+          onChange={(event) => {
+            setName(event.target.value);
+          }}
+        />
+      </label>
+      <label className="text-xs text-muted-foreground">
+        {props.amountLabel}
+        <input
+          className="field mt-2 font-mono"
+          type="number"
+          min="1"
+          max={props.max}
+          value={amount}
+          onChange={(event) => {
+            setAmount(event.target.value);
+          }}
+        />
+      </label>
+      <Button type="submit" variant="outline" disabled={!ready}>
+        <Check />
+        Salvar
+      </Button>
+      <Button type="button" variant="ghost" onClick={props.onCancel}>
+        <X />
+        Cancelar
+      </Button>
+      {!ready && (
+        <p role="alert" className="text-xs leading-5 text-destructive sm:col-span-4">
+          {props.max === undefined
+            ? "Informe um nome e um valor maior que zero."
+            : "Confira: nome sem repetir outra pessoa e soma de no máximo 100%."}
+        </p>
+      )}
+    </form>
+  );
+}
+
 export function PlanningPage(): ReactElement {
   const { profile, plan, savePlan, distribution, rule, rules, setCountry } = usePizon();
   const [assetName, setAssetName] = useState("");
   const [assetValue, setAssetValue] = useState("");
   const [heirName, setHeirName] = useState("");
   const [heirShare, setHeirShare] = useState("");
+  const [editing, setEditing] = useState<{ list: "asset" | "heir"; id: number } | null>(null);
   const locked = plan.status === "active";
+  const editingAsset = !locked && editing?.list === "asset" ? editing.id : null;
+  const editingHeir = !locked && editing?.list === "heir" ? editing.id : null;
   const total = allocatedShare(plan);
   const value = Number(assetValue);
   const share = Number(heirShare);
@@ -127,26 +206,61 @@ export function PlanningPage(): ReactElement {
               {plan.assets.length === 0 && (
                 <p className="mt-4 text-xs text-muted-foreground">Nenhum ativo cadastrado.</p>
               )}
-              {plan.assets.map((asset) => (
-                <div key={asset.id} className="data-row items-center gap-3">
-                  <span className="min-w-0 break-words">{asset.name}</span>
-                  <span className="ml-auto shrink-0 font-mono">{money(asset.value)}</span>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    disabled={locked}
-                    aria-label={`Remover ativo ${asset.name}`}
-                    onClick={() => {
-                      savePlan(
-                        { ...plan, assets: plan.assets.filter((item) => item.id !== asset.id) },
-                        `Ativo fictício removido: ${asset.name}`,
-                      );
+              {plan.assets.map((asset) =>
+                asset.id === editingAsset ? (
+                  <RowEditor
+                    key={asset.id}
+                    label="Ativo ou cota"
+                    name={asset.name}
+                    amount={asset.value}
+                    amountLabel="Valor simulado (R$)"
+                    valid={(name, amount) => editAsset(plan, asset.id, name, amount) !== null}
+                    onCancel={() => {
+                      setEditing(null);
                     }}
-                  >
-                    <Trash2 />
-                  </Button>
-                </div>
-              ))}
+                    onSave={(name, amount) => {
+                      const next = editAsset(plan, asset.id, name, amount);
+                      if (next !== null) {
+                        savePlan(
+                          next,
+                          `Ativo fictício alterado: ${asset.name} · ${money(asset.value)} → ${name.trim()} · ${money(amount)}`,
+                        );
+                        setEditing(null);
+                      }
+                    }}
+                  />
+                ) : (
+                  <div key={asset.id} className="data-row items-center gap-3">
+                    <span className="min-w-0 break-words">{asset.name}</span>
+                    <span className="ml-auto shrink-0 font-mono">{money(asset.value)}</span>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      disabled={locked}
+                      aria-label={`Editar ativo ${asset.name}`}
+                      onClick={() => {
+                        setEditing({ list: "asset", id: asset.id });
+                      }}
+                    >
+                      <Pencil />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      disabled={locked}
+                      aria-label={`Remover ativo ${asset.name}`}
+                      onClick={() => {
+                        savePlan(
+                          { ...plan, assets: plan.assets.filter((item) => item.id !== asset.id) },
+                          `Ativo fictício removido: ${asset.name}`,
+                        );
+                      }}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
+                ),
+              )}
               <form
                 className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_140px_auto]"
                 onSubmit={(event) => {
@@ -214,29 +328,69 @@ export function PlanningPage(): ReactElement {
               {plan.beneficiaries.length === 0 && (
                 <p className="mt-4 text-xs text-muted-foreground">Nenhum beneficiário nomeado.</p>
               )}
-              {plan.beneficiaries.map((person) => (
-                <div key={person.id} className="data-row items-center gap-3">
-                  <span className="min-w-0 break-words">{person.name}</span>
-                  <span className="ml-auto shrink-0 font-mono">{String(person.share)}%</span>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    disabled={locked}
-                    aria-label={`Remover beneficiário ${person.name}`}
-                    onClick={() => {
-                      savePlan(
-                        {
-                          ...plan,
-                          beneficiaries: plan.beneficiaries.filter((item) => item.id !== person.id),
-                        },
-                        `Beneficiário removido: ${person.name} · ${String(person.share)}%`,
-                      );
+              {plan.beneficiaries.map((person) =>
+                person.id === editingHeir ? (
+                  <RowEditor
+                    key={person.id}
+                    label="Nome do beneficiário"
+                    name={person.name}
+                    amount={person.share}
+                    amountLabel="Percentual (%)"
+                    max={100}
+                    valid={(name, amount) =>
+                      editBeneficiary(plan, person.id, name, amount) !== null
+                    }
+                    onCancel={() => {
+                      setEditing(null);
                     }}
-                  >
-                    <Trash2 />
-                  </Button>
-                </div>
-              ))}
+                    onSave={(name, amount) => {
+                      const next = editBeneficiary(plan, person.id, name, amount);
+                      if (next !== null) {
+                        savePlan(
+                          next,
+                          `Beneficiário alterado: ${person.name} · ${String(person.share)}% → ${name.trim()} · ${String(amount)}%`,
+                        );
+                        setEditing(null);
+                      }
+                    }}
+                  />
+                ) : (
+                  <div key={person.id} className="data-row items-center gap-3">
+                    <span className="min-w-0 break-words">{person.name}</span>
+                    <span className="ml-auto shrink-0 font-mono">{String(person.share)}%</span>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      disabled={locked}
+                      aria-label={`Editar beneficiário ${person.name}`}
+                      onClick={() => {
+                        setEditing({ list: "heir", id: person.id });
+                      }}
+                    >
+                      <Pencil />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      disabled={locked}
+                      aria-label={`Remover beneficiário ${person.name}`}
+                      onClick={() => {
+                        savePlan(
+                          {
+                            ...plan,
+                            beneficiaries: plan.beneficiaries.filter(
+                              (item) => item.id !== person.id,
+                            ),
+                          },
+                          `Beneficiário removido: ${person.name} · ${String(person.share)}%`,
+                        );
+                      }}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
+                ),
+              )}
               <form
                 className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_110px_auto]"
                 onSubmit={(event) => {

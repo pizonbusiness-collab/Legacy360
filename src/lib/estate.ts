@@ -55,6 +55,57 @@ export function canAddBeneficiary(plan: EstatePlan, name: string, share: number)
   );
 }
 
+const MIN_NAME = 2;
+
+// Editing a listed asset in place: only while the plan is open, with a real name and value.
+export function editAsset(
+  plan: EstatePlan,
+  id: number,
+  name: string,
+  value: number,
+): EstatePlan | null {
+  const clean = name.trim();
+  const known = plan.assets.some((item) => item.id === id);
+  if (
+    plan.status === "active" ||
+    !known ||
+    clean.length < MIN_NAME ||
+    !Number.isFinite(value) ||
+    value <= 0
+  ) {
+    return null;
+  }
+  return {
+    ...plan,
+    assets: plan.assets.map((item) => (item.id === id ? { id, name: clean, value } : item)),
+  };
+}
+
+// Editing a listed beneficiary in place keeps the two nomination rules: nobody twice, never over 100%.
+export function editBeneficiary(
+  plan: EstatePlan,
+  id: number,
+  name: string,
+  share: number,
+): EstatePlan | null {
+  const clean = name.trim();
+  const others = plan.beneficiaries.filter((person) => person.id !== id);
+  const rest = { ...plan, beneficiaries: others };
+  if (
+    others.length === plan.beneficiaries.length ||
+    clean.length < MIN_NAME ||
+    !canAddBeneficiary(rest, clean, share)
+  ) {
+    return null;
+  }
+  return {
+    ...plan,
+    beneficiaries: plan.beneficiaries.map((person) =>
+      person.id === id ? { id, name: clean, share } : person,
+    ),
+  };
+}
+
 export function canRegister(plan: EstatePlan): boolean {
   return (
     plan.status !== "active" &&
