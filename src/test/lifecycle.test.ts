@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import { amendPlan, registerPlan, shareRole, versionKind } from "@/lib/estate";
 import type { EstatePlan } from "@/lib/estate";
 import { caseHolder } from "@/lib/access";
-import { familyCases } from "@/lib/pizon";
+import { familyCases, jurisdictions } from "@/lib/pizon";
 import {
   canTransition,
+  PENDING_REVIEW,
   dossierState,
   eventChannels,
+  executionGate,
+  gateStatus,
   scenarioPassed,
   scenarios,
   trustedReady,
@@ -23,6 +26,7 @@ const done: Facts = {
   windowClosed: true,
   conflict: false,
   jurisdictionBlocked: false,
+  reviewPending: false,
   minor: false,
   tutor: false,
   cashAllowed: true,
@@ -70,9 +74,7 @@ describe("Dossier lifecycle", () => {
 
   it("passes the 5 scenarios shown to the jury", () => {
     expect(scenarios).toHaveLength(5);
-    expect(scenarios.map((item) => scenarioPassed(item.run()))).toEqual(
-      scenarios.map(() => true),
-    );
+    expect(scenarios.map((item) => scenarioPassed(item.run()))).toEqual(scenarios.map(() => true));
     expect(scenarioPassed([{ label: "falha", pass: false }])).toBe(false);
   });
 
@@ -113,5 +115,37 @@ describe("Holder distribution", () => {
     const [lucas, sofia] = familyCases;
     expect(lucas === undefined ? undefined : caseHolder(lucas)?.id).toBe("antonio");
     expect(sofia === undefined ? undefined : caseHolder(sofia)).toBeUndefined();
+  });
+});
+
+describe("Regra fictícia B · execução", () => {
+  const ruleA = jurisdictions.find((item) => item.id === "a");
+  const ruleB = jurisdictions.find((item) => item.id === "b");
+  if (ruleA === undefined || ruleB === undefined) {
+    throw new Error("Jurisdições fictícias ausentes");
+  }
+  const pending: Facts = { ...done, reviewPending: true };
+
+  it("sem a revisão do analista fica Pendente de Revisão Humana e aponta o item 3", () => {
+    const items = executionGate(ruleB, pending);
+    expect(gateStatus(items)).toBe(PENDING_REVIEW);
+    expect(items.filter((item) => !item.met).map((item) => item.label)).toEqual([
+      "Item 3 da regra da Jurisdição Fictícia B: Revisão Humana de um Analista",
+    ]);
+    expect(dossierState(pending)).toBe("EM_VERIFICACAO");
+    expect(canTransition("EM_VERIFICACAO", "PARECER_EMITIDO", pending)).toBe(false);
+  });
+
+  it("libera só com 2 testemunhas distintas, sem contestação e com a revisão humana", () => {
+    expect(gateStatus(executionGate(ruleB, done))).toBe("Liberado para execução");
+    expect(dossierState(done)).toBe("PARECER_EMITIDO");
+    const one = executionGate(ruleB, { ...done, trusted: [true, false, false] });
+    expect(one[0]?.met).toBe(false);
+    const contested = executionGate(ruleB, { ...done, conflict: true });
+    expect(contested[1]?.met).toBe(false);
+  });
+
+  it("a Jurisdição Fictícia A não exige revisão humana", () => {
+    expect(executionGate(ruleA, done).map((item) => item.id)).toEqual(["confirmations", "contest"]);
   });
 });

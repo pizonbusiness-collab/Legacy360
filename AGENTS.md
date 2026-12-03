@@ -55,8 +55,8 @@ them unused.
 
 ## Application structure
 
-- Keep simulator modules in leaf routes under one root provider, so case and audit state survive navigation.
-- Evaluate jurisdiction decisions with the pure data-driven legal engine, so newly added rules work without country-specific branches.
+- Simulator modules are leaf routes under one root provider (state survives navigation).
+- Jurisdiction decisions use the pure data-driven legal engine: no per-rule branches.
 - Cases, billing, seals and audit are session-only (Web Crypto, chained hashes); never claim persistence, legal authentication or financial execution.
 - Generate Lina's answers only in `src/lib/lina.server.ts` through the Lovable AI Gateway SDK, sending the screen summary built in `lina.tsx`; `finishLinaAnswer` in `src/lib/lina.ts` appends the fixed AI reminder in code unless the model marks the reply as casual, so the reminder never depends on the model writing it.
 - AI Gateway model types: `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway` (lint-exempt).
@@ -83,3 +83,4 @@ them unused.
 - Holder plan versions come from `versionKind`/`amendPlan` (`src/lib/estate.ts`) and are recorded only in provider `savePlan`, so every timeline entry carries a real audit hash; a case shows a holder only via `caseHolder`.
 - Gazeta carousel (`BoletimSection`) and ticker render once in the shell, above the legal footer; never mount them in a page. Photos come only from `assignPhotos` (pool ≥ `EDITION_LIMIT`), so none repeats.
 - Document types and cross-keys are data in `src/lib/documents.ts`; `runScan` resolves searches via `findKey`/`canTrackKey`.
+- Rules are fictitious jurisdictions (`src/lib/pizon.ts`), never real countries; execution items: `executionGate` (`src/lib/lifecycle.ts`).

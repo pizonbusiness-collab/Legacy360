@@ -7,6 +7,9 @@ export interface Jurisdiction {
   apostille: boolean;
   cash: boolean;
   prepayment: boolean;
+  documents: Array<string>;
+  contestDays: number;
+  humanReview: boolean;
   note: string;
 }
 
@@ -30,52 +33,58 @@ export interface FamilyCase {
   description: string;
 }
 
+export const LAB_BANNER =
+  "Regras hipotéticas de laboratório — não representam leis de países reais.";
+
+// Fictitious laboratory rules only: never name a real country here.
 export const jurisdictions: Array<Jurisdiction> = [
   {
-    id: "br",
-    country: "Brasil",
-    flag: "🇧🇷",
+    id: "a",
+    country: "Jurisdição Fictícia A",
+    flag: "🅰️",
     minimumAge: 18,
     tax: 4,
-    apostille: false,
-    cash: true,
-    prepayment: false,
-    note: "ITCMD de 4% apenas para esta simulação; alíquota real varia por estado.",
-  },
-  {
-    id: "ch",
-    country: "Suíça",
-    flag: "🇨🇭",
-    minimumAge: 18,
-    tax: 7,
     apostille: true,
     cash: true,
     prepayment: false,
-    note: "Partilha ou decisão arbitral em caso de conflito; imposto ilustrativo.",
+    documents: [
+      "Atestado de óbito fictício",
+      "Identidade simulada (Gov.br Ouro)",
+      "Certidão fictícia de vínculo familiar",
+    ],
+    contestDays: 15,
+    humanReview: false,
+    note: "Regra fictícia A: cumpridos os documentos, as confirmações e o prazo, o beneficiário escolhe entre portabilidade e resgate.",
   },
   {
-    id: "us",
-    country: "Estados Unidos",
-    flag: "🇺🇸",
-    minimumAge: 18,
-    tax: 10,
-    apostille: true,
-    cash: true,
-    prepayment: false,
-    note: "Menores assumem posição exclusivamente sob custódia de tutor legal.",
-  },
-  {
-    id: "jp",
-    country: "Japão",
-    flag: "🇯🇵",
+    id: "b",
+    country: "Jurisdição Fictícia B",
+    flag: "🅱️",
     minimumAge: 18,
     tax: 15,
     apostille: true,
     cash: true,
     prepayment: true,
-    note: "Imposto sucessório de 15% deve ser quitado antes da transferência nesta simulação.",
+    documents: [
+      "Atestado de óbito fictício",
+      "Identidade simulada (Gov.br Ouro)",
+      "Certidão fictícia de vínculo familiar",
+      "Apostila fictícia de reconhecimento",
+      "Comprovante fictício de quitação prévia do encargo",
+    ],
+    contestDays: 30,
+    humanReview: true,
+    note: "Regra fictícia B: o encargo de 15% é quitado antes da transferência e a execução depende da Revisão Humana de um Analista.",
   },
 ];
+
+export function destinations(rule: Jurisdiction): string {
+  return rule.cash ? "Portabilidade ou Resgate" : "Somente Portabilidade";
+}
+
+export function penaltyFormula(rule: Jurisdiction): string {
+  return `Líquido = Bruto − (Bruto × ${String(rule.tax)}%) − (Bruto × ${String(SUCCESS_FEE_RATE).replace(".", ",")}%)`;
+}
 
 export const familyCases: Array<FamilyCase> = [
   {
@@ -84,18 +93,18 @@ export const familyCases: Array<FamilyCase> = [
     document: "348.912.400-11",
     age: 32,
     initials: "LA",
-    country: "ch",
+    country: "a",
     parent: "Roberto Almeida",
     grandparent: "José Almeida",
     ancestor: "Antônio Almeida",
     death: "Falecido em 1998",
-    institution: "Helvetia Private Bank · Zurique",
+    institution: "Helvetia Private Bank · custódia fictícia",
     asset: "Conta dormente · Fundo patrimonial",
     value: 245_000,
     currency: "CHF",
     exchange: 6.45,
     conflict: true,
-    description: "Brasil → Suíça · Conflito de partes",
+    description: "Jurisdição Fictícia A · Conflito de partes",
   },
   {
     id: "sofia",
@@ -103,18 +112,18 @@ export const familyCases: Array<FamilyCase> = [
     document: "519.204.880-05",
     age: 14,
     initials: "SM",
-    country: "us",
+    country: "a",
     parent: "Mariana Mendes",
     grandparent: "Carlos Mendes",
     ancestor: "Elisa Mendes",
     death: "Falecida em 2021",
-    institution: "Glina Digital Custody · Delaware",
+    institution: "Glina Digital Custody · custódia fictícia",
     asset: "Cotas tokenizadas Glina",
     value: 128_000,
     currency: "USD",
     exchange: 5.2,
     conflict: false,
-    description: "Brasil → EUA · Beneficiária menor",
+    description: "Jurisdição Fictícia A · Beneficiária menor",
   },
   {
     id: "kenji",
@@ -122,18 +131,18 @@ export const familyCases: Array<FamilyCase> = [
     document: "JP-8849201",
     age: 41,
     initials: "KT",
-    country: "jp",
+    country: "b",
     parent: "Hiroshi Takahashi",
     grandparent: "Akira Takahashi",
     ancestor: "Yukio Takahashi",
     death: "Falecido em 2009",
-    institution: "Sakura Trust · Tóquio",
+    institution: "Sakura Trust · custódia fictícia",
     asset: "Fundo imobiliário patrimonial",
     value: 38_500_000,
     currency: "JPY",
     exchange: 0.035,
     conflict: false,
-    description: "Japão → Brasil · Regra local impeditiva",
+    description: "Jurisdição Fictícia B · Regra local impeditiva",
   },
 ];
 
@@ -178,8 +187,8 @@ export function getOpinion(person: FamilyCase, rule: Jurisdiction, state: LegalS
       blocked: true,
       cashAllowed,
       minor,
-      title: "Quitação de imposto local pendente",
-      explanation: `A jurisdição ${rule.country} exige pagamento prévio de ${String(rule.tax)}% de imposto sucessório antes da transferência ao Brasil.`,
+      title: "Quitação do encargo local pendente",
+      explanation: `A regra da ${rule.country} exige quitação prévia do encargo fictício de ${String(rule.tax)}% antes de qualquer transferência.`,
     };
   }
   if (minor) {
@@ -196,7 +205,7 @@ export function getOpinion(person: FamilyCase, rule: Jurisdiction, state: LegalS
     cashAllowed,
     minor,
     title: "Elegível para transferência simulada",
-    explanation: `Herdeiro no Brasil, ativo em ${rule.country}. ${rule.apostille ? "Apostila de Haia exigida." : "Apostila de Haia não exigida."} Validação documental e prazo de contestação devem estar concluídos.`,
+    explanation: `Ativo sob a regra da ${rule.country}. ${rule.apostille ? "Apostila de Haia exigida." : "Apostila de Haia não exigida."} Validação documental e prazo de contestação devem estar concluídos.`,
   };
 }
 

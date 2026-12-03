@@ -41,11 +41,11 @@ const record: ExpressRecord = {
 };
 
 describe("Balcão Express", () => {
-  it("emite a Apostila de Haia para os casos da Suíça, EUA e Japão quando o Tabelião atende", () => {
+  it("emite a Apostila de Haia para os casos das Jurisdições Fictícias A e B quando o Tabelião atende", () => {
     const names = apostilleCases(profileOf("tabeliao"), familyCases, jurisdictions).map(
       (person) => person.country,
     );
-    expect(names).toEqual(["ch", "us", "jp"]);
+    expect(names).toEqual(["a", "a", "b"]);
   });
 
   it("limita a Apostila do herdeiro ao próprio dossiê", () => {
@@ -53,7 +53,7 @@ describe("Balcão Express", () => {
     expect(own.map((person) => person.id)).toEqual(["lucas"]);
   });
 
-  it("não oferece Apostila quando a regra do país não a exige", () => {
+  it("não oferece Apostila quando a regra da jurisdição não a exige", () => {
     const noApostille = jurisdictions.filter((rule) => !rule.apostille);
     expect(apostilleCases(profileOf("tabeliao"), familyCases, noApostille)).toEqual([]);
   });

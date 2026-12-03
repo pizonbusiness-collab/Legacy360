@@ -9,10 +9,10 @@ export const initialLedger: Array<LedgerEvent> = [
       timestamp: "2026-12-02T18:36:00.000Z",
       actor: "Tabelião Oficial · Tabelião / Auditor Oficial",
       action: "Cadastro inicial demonstrativo · Lucas Almeida",
-      rule: "ch",
+      rule: "a",
       previousHash: "0000000000000000000000000000000000000000000000000000000000000000",
     },
-    hash: "d72ee9a081c715d0da672cc19c060a243e20502c84be32ae70c66891caecc669",
+    hash: "79eea9bab323d4b296d1d2ae25f26824c41cfe88fd696647fe2e4307ec3be2cd",
   },
   {
     payload: {
@@ -20,10 +20,10 @@ export const initialLedger: Array<LedgerEvent> = [
       timestamp: "2026-12-02T18:36:01.000Z",
       actor: "Tabelião Oficial · Tabelião / Auditor Oficial",
       action: "Cadastro inicial demonstrativo · Sofia Mendes",
-      rule: "us",
-      previousHash: "d72ee9a081c715d0da672cc19c060a243e20502c84be32ae70c66891caecc669",
+      rule: "a",
+      previousHash: "79eea9bab323d4b296d1d2ae25f26824c41cfe88fd696647fe2e4307ec3be2cd",
     },
-    hash: "e5113b0c9ee62455e417236dcd9bebc9c24737bc77d3fd9eef5ff7f3bb013eb1",
+    hash: "26c5eb19f1e4c49a6097b4110641c618602d2689ac4d982600677596302f43bc",
   },
   {
     payload: {
@@ -31,10 +31,10 @@ export const initialLedger: Array<LedgerEvent> = [
       timestamp: "2026-12-02T18:36:02.000Z",
       actor: "Tabelião Oficial · Tabelião / Auditor Oficial",
       action: "Cadastro inicial demonstrativo · Kenji Takahashi",
-      rule: "jp",
-      previousHash: "e5113b0c9ee62455e417236dcd9bebc9c24737bc77d3fd9eef5ff7f3bb013eb1",
+      rule: "b",
+      previousHash: "26c5eb19f1e4c49a6097b4110641c618602d2689ac4d982600677596302f43bc",
     },
-    hash: "a697f57671583cd2720db437d1c4881f5c9588582ca25a832f681b4be1be70e7",
+    hash: "b771bcc06a89688490b03d2e873cecffb02111ba48d0cf54ca4f4f125973dc48",
   },
 ];
 

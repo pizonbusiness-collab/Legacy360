@@ -34,7 +34,7 @@ describe("Auditoria inicial demonstrativa", () => {
     await ["EVT-00004", "EVT-00005", "EVT-00006"].reduce(async (previous, id) => {
       await previous;
       const previousHash = ledger.at(-1)?.hash;
-      const event = await nextLedgerEvent(ledger, "Nova ação simulada", "ch", "Avaliador");
+      const event = await nextLedgerEvent(ledger, "Nova ação simulada", "a", "Avaliador");
       expect(event.payload.id).toBe(id);
       expect(event.payload.previousHash).toBe(previousHash);
       expect(event.hash).toBe(await hashPayload(event.payload));

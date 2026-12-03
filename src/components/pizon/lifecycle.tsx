@@ -27,7 +27,7 @@ const toneText: Record<Tone, string> = {
 const softwareDoes = [
   "Organiza as provas do dossiê e mostra o que falta em cada etapa.",
   "Calcula e confere os hashes SHA-256 de cada registro da Trilha de Auditoria.",
-  "Sinaliza ativos e aplica as regras cadastradas de cada país para emitir o parecer.",
+  "Sinaliza ativos e aplica as regras cadastradas de cada jurisdição fictícia para emitir o parecer.",
 ];
 
 const lawDecides = [
@@ -182,9 +182,7 @@ export function LifecyclePage(): ReactElement {
                 <span className="font-mono text-primary">→ {item.to}</span>
                 <span className="min-w-0 break-words text-muted-foreground">{item.label}</span>
                 {current === selected && (
-                  <span
-                    className={`technical-pill ${item.allowed(facts) ? "verified" : "danger"}`}
-                  >
+                  <span className={`technical-pill ${item.allowed(facts) ? "verified" : "danger"}`}>
                     {item.allowed(facts) ? "LIBERADA AGORA" : "TRAVADA AGORA"}
                   </span>
                 )}

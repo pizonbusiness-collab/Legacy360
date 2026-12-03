@@ -2,7 +2,12 @@ import type { FamilyCase, LedgerEvent } from "@/lib/pizon";
 
 export type Role = "heir" | "holder" | "notary";
 export type Permission =
-  "claimOwnLineage" | "planEstate" | "mediateConflicts" | "validateWitnesses" | "globalAudit";
+  | "claimOwnLineage"
+  | "planEstate"
+  | "mediateConflicts"
+  | "validateWitnesses"
+  | "globalAudit"
+  | "humanReview";
 
 export interface Profile {
   id: string;
@@ -33,7 +38,7 @@ export const roleLabels: Record<Role, string> = {
 const grants: Record<Role, ReadonlyArray<Permission>> = {
   heir: ["claimOwnLineage"],
   holder: ["planEstate"],
-  notary: ["mediateConflicts", "validateWitnesses", "globalAudit"],
+  notary: ["mediateConflicts", "validateWitnesses", "globalAudit", "humanReview"],
 };
 
 export const LGPD_DENIED =

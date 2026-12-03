@@ -100,12 +100,12 @@ export function LinaDock(): ReactElement {
             .join("; ")
     }.`,
     viewable
-      ? `Caso selecionado: ${state.selected.name}, ${String(state.selected.age)} anos. Ativo: ${state.selected.asset}, em ${state.selected.institution}. Titular de origem: ${state.selected.ancestor} (${state.selected.death}). País em análise: ${state.rule.country}. Varredura ${state.scanned ? "concluída" : "ainda não concluída"}. Conflito sucessório ${state.conflict ? "ATIVO" : "inexistente"}. Situação atual: ${opinion.title} (${opinion.blocked ? "há bloqueio ativo" : "sem bloqueio"}). ${opinion.explanation}`
+      ? `Caso selecionado: ${state.selected.name}, ${String(state.selected.age)} anos. Ativo: ${state.selected.asset}, em ${state.selected.institution}. Titular de origem: ${state.selected.ancestor} (${state.selected.death}). Jurisdição fictícia em análise: ${state.rule.country}. Varredura ${state.scanned ? "concluída" : "ainda não concluída"}. Conflito sucessório ${state.conflict ? "ATIVO" : "inexistente"}. Situação atual: ${opinion.title} (${opinion.blocked ? "há bloqueio ativo" : "sem bloqueio"}). ${opinion.explanation}`
       : "Nenhum caso visível para este perfil (restrição LGPD): ele só acompanha a própria linhagem documental.",
-    `Países cadastrados no Motor de Jurisdições: ${state.rules
+    `Jurisdições fictícias cadastradas no Motor de Jurisdições (regras de laboratório, não são leis de países reais): ${state.rules
       .map(
         (item) =>
-          `${item.country} (imposto ${String(item.tax)}%, maioridade ${String(item.minimumAge)} anos, apostila de Haia ${item.apostille ? "exigida" : "não exigida"}, imposto antes da transferência ${item.prepayment ? "sim" : "não"}, resgate em dinheiro ${item.cash ? "permitido" : "não permitido"})`,
+          `${item.country} (encargo fictício ${String(item.tax)}%, maioridade ${String(item.minimumAge)} anos, apostila de Haia ${item.apostille ? "exigida" : "não exigida"}, quitação antes da transferência ${item.prepayment ? "sim" : "não"}, prazo de contestação ${String(item.contestDays)} dias, revisão humana de analista ${item.humanReview ? "exigida" : "não exigida"}, resgate em dinheiro ${item.cash ? "permitido" : "não permitido"})`,
       )
       .join("; ")}.`,
   ].join("\n");
@@ -115,7 +115,7 @@ export function LinaDock(): ReactElement {
       : viewable
         ? `O que está acontecendo no caso de ${state.selected.name}?`
         : "Como funciona o rastreamento de três gerações?",
-    `Quais são as regras do país em análise (${state.rule.country})?`,
+    `Quais são as regras da ${state.rule.country}?`,
     "O que é o código SHA-256 da auditoria?",
   ];
   async function forget(owner: string): Promise<void> {

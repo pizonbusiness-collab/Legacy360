@@ -17,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { can, canViewCase, maskDocument } from "@/lib/access";
 import { RECEIPT_BUTTON } from "@/lib/receipt";
-import { calculateRedemption, getOpinion, money, sha256 } from "@/lib/pizon";
+import { LAB_BANNER, calculateRedemption, getOpinion, money, sha256 } from "@/lib/pizon";
 import { usePizon } from "./store";
 import { EmptyDossier, PageHeading } from "./shell";
 import { RestrictedNotice } from "./identity";
@@ -28,7 +28,10 @@ import {
   TRUSTED_TOTAL,
   canTransition,
   dossierState,
+  REVIEW_RULE,
+  executionGate,
   factsFor,
+  gateStatus,
   proofComplete,
 } from "@/lib/lifecycle";
 import type { Destination } from "@/lib/lifecycle";
@@ -57,6 +60,7 @@ export function ValidationPage(): ReactElement {
   const apostille = apostilleFor(state.expressRecords, state.selected.id);
   const mediator = can(state.profile, "mediateConflicts");
   const validator = can(state.profile, "validateWitnesses");
+  const analyst = can(state.profile, "humanReview");
   const financial = calculateRedemption(state.selected, state.rule);
   const facts = factsFor(
     state.selected,
@@ -65,25 +69,30 @@ export function ValidationPage(): ReactElement {
     tutorConfirmed && tutor.trim().length > 0,
   );
   const proofReady = proofComplete(facts);
+  const gate = executionGate(state.rule, facts);
+  const gateLabel = gateStatus(gate);
+  const gateOpen = gate.every((item) => item.met);
   // The lifecycle decides: a destination is only open once the opinion is issued.
   const eligible =
     dossierState({ ...facts, outcome: null }) === "PARECER_EMITIDO" &&
     canTransition("PARECER_EMITIDO", "ASSUMIDO", facts);
 
   const proofStep = proofReady
-    ? "Encerre a janela de 15 dias na etapa 02."
+    ? `Encerre a janela de ${String(state.rule.contestDays)} dias na etapa 02.`
     : "Conclua o atestado de óbito, a identidade, a biometria e a confirmação de 2 das 3 pessoas de confiança na etapa 01.";
-  const laterStep =
-    proofReady && state.windowClosed
-      ? "Confirme o tutor legal para assumir a posição da beneficiária menor."
-      : proofStep;
+  const readyStep = facts.reviewPending
+    ? `Registre a Revisão Humana do Analista, exigida pela regra da ${state.rule.country}, na etapa 03.`
+    : "Confirme o tutor legal para assumir a posição da beneficiária menor.";
+  const laterStep = proofReady && state.windowClosed ? readyStep : proofStep;
   const pendingStep = state.notified
     ? laterStep
     : "Comunique o evento sucessório pelos 4 canais oficiais, no card acima.";
 
   function closeWindow(): void {
     state.setWindowClosed(true);
-    void state.log("Prazo de contestação de 15 dias encerrado (simulação)");
+    void state.log(
+      `Prazo de contestação de ${String(state.rule.contestDays)} dias encerrado (simulação)`,
+    );
   }
 
   function contest(): void {
@@ -114,7 +123,7 @@ export function ValidationPage(): ReactElement {
         `Beneficiário: ${state.selected.name}`,
         `Documento fictício: ${state.selected.document}`,
         `Ancestral: ${state.selected.ancestor}`,
-        `Jurisdição: ${state.rule.country} → Brasil`,
+        `Jurisdição: ${state.rule.country} (regra hipotética de laboratório)`,
         `Modalidade: ${choice}`,
         `Ativo: ${state.selected.asset}`,
         `Valor de origem: ${money(state.selected.value, state.selected.currency)}`,
@@ -134,20 +143,23 @@ export function ValidationPage(): ReactElement {
         text,
         hash,
         choice,
-        receipt: paper === null ? null : {
-          service: "dossier",
-          title: "Varredura e Emissão Notarial · Dossiê Jurídico",
-          id: event.payload.id,
-          seal: id,
-          hash,
-          issuedAt: event.payload.timestamp,
-          requester: state.profile.name,
-          requesterDocument: maskDocument(state.profile.document),
-          auditHash: event.hash,
-          price: NOTARIAL_FEE,
-          settled: paper.kind,
-          proof: paper.proof,
-        },
+        receipt:
+          paper === null
+            ? null
+            : {
+                service: "dossier",
+                title: "Varredura e Emissão Notarial · Dossiê Jurídico",
+                id: event.payload.id,
+                seal: id,
+                hash,
+                issuedAt: event.payload.timestamp,
+                requester: state.profile.name,
+                requesterDocument: maskDocument(state.profile.document),
+                auditHash: event.hash,
+                price: NOTARIAL_FEE,
+                settled: paper.kind,
+                proof: paper.proof,
+              },
       });
     } catch {
       setFeedback("Não foi possível gerar o certificado. Tente novamente.");
@@ -221,7 +233,7 @@ export function ValidationPage(): ReactElement {
             <label className="flex items-center gap-3 text-xs text-muted-foreground">
               Jurisdição do ativo
               <select
-                className="field w-44 py-2"
+                className="field w-60 max-w-full py-2"
                 aria-label="Jurisdição do dossiê"
                 value={state.rule.id}
                 onChange={(event) => {
@@ -463,11 +475,7 @@ export function ValidationPage(): ReactElement {
                         : "Janela legal em curso · relógio simulado"}
                     </p>
                   </div>
-                  <Button
-                    variant="outline"
-                    disabled={state.windowClosed}
-                    onClick={closeWindow}
-                  >
+                  <Button variant="outline" disabled={state.windowClosed} onClick={closeWindow}>
                     Simular encerramento do prazo
                   </Button>
                 </div>
@@ -532,9 +540,10 @@ export function ValidationPage(): ReactElement {
                   Parecer da máquina de jurisdição
                 </h2>
                 <p className="mt-3 font-mono text-xs text-muted-foreground">
-                  {state.rule.country.toUpperCase()} → BRASIL · {String(state.selected.age)} ANOS ·
-                  REGRA {state.rule.id.toUpperCase()}
+                  {state.rule.country.toUpperCase()} · {String(state.selected.age)} ANOS · REGRA{" "}
+                  {state.rule.id.toUpperCase()}
                 </p>
+                <p className="mt-2 text-xs leading-6 text-gold">{LAB_BANNER}</p>
                 <div
                   className={`my-6 border-l-2 p-5 ${opinion.blocked ? "border-destructive bg-destructive/5" : "border-success bg-success/5"}`}
                 >
@@ -553,7 +562,7 @@ export function ValidationPage(): ReactElement {
                     <dd className="mt-2">{String(state.rule.minimumAge)} anos</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">Imposto sucessório simulado</dt>
+                    <dt className="text-muted-foreground">Encargo fictício simulado</dt>
                     <dd className="mt-2">{String(state.rule.tax)}%</dd>
                   </div>
                   <div>
@@ -567,7 +576,8 @@ export function ValidationPage(): ReactElement {
                 {state.rule.prepayment && (
                   <div className="mt-5">
                     <p className="mb-3 text-xs">
-                      Imposto a quitar: {money(financial.tax)} · equivalente estimado em BRL.
+                      Encargo fictício a quitar: {money(financial.tax)} · equivalente estimado em
+                      BRL.
                     </p>
                     <Button
                       variant="outline"
@@ -575,16 +585,69 @@ export function ValidationPage(): ReactElement {
                       onClick={() => {
                         state.setTaxPaid(true);
                         void state.log(
-                          `Imposto sucessório de ${String(state.rule.tax)}% quitado na simulação`,
+                          `Encargo fictício de ${String(state.rule.tax)}% quitado na simulação`,
                         );
                       }}
                     >
                       {state.taxPaid
                         ? "Quitação simulada confirmada"
-                        : "Simular quitação do imposto local"}
+                        : "Simular quitação do encargo local"}
                     </Button>
                   </div>
                 )}
+                <div className="mt-6 border border-border p-4" data-testid="execution-gate">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-sm font-medium">
+                      Execução pela regra da {state.rule.country}
+                    </h3>
+                    <span
+                      className={`technical-pill whitespace-normal ${gateOpen ? "verified" : ""}`}
+                      role="status"
+                    >
+                      {gateLabel}
+                    </span>
+                  </div>
+                  <ul className="mt-4 space-y-2 text-xs leading-6">
+                    {gate.map((item) => (
+                      <li key={item.id} className="flex items-start gap-2">
+                        {item.met ? (
+                          <Check size={15} className="mt-1 shrink-0 text-success" />
+                        ) : (
+                          <LockKeyhole size={15} className="mt-1 shrink-0 text-destructive" />
+                        )}
+                        <span className={item.met ? "text-muted-foreground" : "text-destructive"}>
+                          {item.label} · {item.met ? "cumprido" : "impede a execução"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {state.rule.humanReview && (
+                    <div className="mt-4">
+                      <Button
+                        variant="outline"
+                        className="h-auto whitespace-normal"
+                        disabled={!analyst || state.reviewed}
+                        onClick={() => {
+                          state.setReviewed(true);
+                          void state.log(
+                            `Revisão Humana do Analista registrada · ${state.rule.country}`,
+                            REVIEW_RULE,
+                          );
+                        }}
+                      >
+                        <UserCheck />
+                        {state.reviewed
+                          ? "Revisão Humana do Analista registrada"
+                          : "Registrar Revisão Humana do Analista"}
+                      </Button>
+                      {!analyst && !state.reviewed && (
+                        <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                          Somente o perfil Tabelião / Auditor Oficial registra a revisão humana.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
                 <Button
                   className="mt-7"
                   onClick={() => {
@@ -607,9 +670,7 @@ export function ValidationPage(): ReactElement {
                     role="alert"
                     className="my-5 border-l-2 border-gold bg-gold/5 p-4 text-xs leading-6 text-gold"
                   >
-                    {opinion.blocked
-                      ? opinion.explanation
-                      : pendingStep}
+                    {opinion.blocked ? opinion.explanation : pendingStep}
                   </p>
                 )}
                 {opinion.minor && (

@@ -48,7 +48,7 @@ export const stateInfo: Record<DossierState, { tone: Tone; text: string }> = {
   },
   BLOQUEADO_JURISDICAO: {
     tone: "danger",
-    text: "A regra do país do ativo impede a liberação até a exigência local ser cumprida.",
+    text: "A regra da jurisdição fictícia do ativo impede a liberação até a exigência local ser cumprida.",
   },
   PARECER_EMITIDO: {
     tone: "warning",
@@ -88,6 +88,7 @@ export interface Facts {
   windowClosed: boolean;
   conflict: boolean;
   jurisdictionBlocked: boolean;
+  reviewPending: boolean;
   minor: boolean;
   tutor: boolean;
   cashAllowed: boolean;
@@ -105,6 +106,7 @@ export interface Evidence {
   windowClosed: boolean;
   conflict: boolean;
   taxPaid: boolean;
+  reviewed: boolean;
   certificate: { choice: Destination } | null;
 }
 
@@ -125,6 +127,7 @@ export function factsFor(
     windowClosed: evidence.windowClosed,
     conflict: evidence.conflict,
     jurisdictionBlocked: rule.prepayment && !evidence.taxPaid,
+    reviewPending: rule.humanReview && !evidence.reviewed,
     minor: opinion.minor,
     tutor,
     cashAllowed: opinion.cashAllowed,
@@ -150,8 +153,53 @@ function started(facts: Facts): boolean {
 
 function cleared(facts: Facts): boolean {
   return (
-    !facts.conflict && !facts.jurisdictionBlocked && proofComplete(facts) && facts.windowClosed
+    !facts.conflict &&
+    !facts.jurisdictionBlocked &&
+    !facts.reviewPending &&
+    proofComplete(facts) &&
+    facts.windowClosed
   );
+}
+
+export const PENDING_REVIEW = "Pendente de Revisão Humana";
+export const REVIEW_RULE = "Revisão Humana de Analista";
+
+export interface GateItem {
+  id: "confirmations" | "contest" | "review";
+  label: string;
+  met: boolean;
+}
+
+// What the fictitious rule demands before execution, numbered in the order the rule lists them.
+export function executionGate(rule: Jurisdiction, facts: Facts): Array<GateItem> {
+  const items: Array<GateItem> = [
+    {
+      id: "confirmations",
+      label: `${String(TRUSTED_REQUIRED)} confirmações de testemunhas distintas`,
+      met: trustedReady(facts.trusted),
+    },
+    { id: "contest", label: "Ausência de contestação", met: !facts.conflict },
+  ];
+  if (rule.humanReview) {
+    items.push({
+      id: "review",
+      label: "Revisão Humana de um Analista",
+      met: !facts.reviewPending,
+    });
+  }
+  return items.map((item, index) => ({
+    id: item.id,
+    label: `Item ${String(index + 1)} da regra da ${rule.country}: ${item.label}`,
+    met: item.met,
+  }));
+}
+
+export function gateStatus(items: Array<GateItem>): string {
+  const blocking = items.filter((item) => !item.met);
+  if (blocking.length === 0) {
+    return "Liberado para execução";
+  }
+  return blocking.some((item) => item.id === "review") ? PENDING_REVIEW : "Requisitos pendentes";
 }
 
 export interface Transition {
@@ -192,7 +240,7 @@ export const transitions: Array<Transition> = [
   {
     from: "EM_VERIFICACAO",
     to: "BLOQUEADO_JURISDICAO",
-    label: "Regra do país do ativo impede a liberação",
+    label: "Regra da jurisdição do ativo impede a liberação",
     allowed: (facts) => !facts.conflict && facts.jurisdictionBlocked,
   },
   {
@@ -210,7 +258,7 @@ export const transitions: Array<Transition> = [
   {
     from: "BLOQUEADO_JURISDICAO",
     to: "PARECER_EMITIDO",
-    label: "Exigência do país cumprida e 4 marcos cumpridos",
+    label: "Exigência da jurisdição cumprida e 4 marcos cumpridos",
     allowed: cleared,
   },
   {
@@ -225,14 +273,12 @@ export const transitions: Array<Transition> = [
     label: "Resgate em dinheiro (vedado a menor de idade)",
     allowed: (facts) => facts.cashAllowed,
   },
-  ...revocable.map(
-    (from): Transition => ({
-      from,
-      to: "REVOGADO",
-      label: "Titular em vida revoga as instruções",
-      allowed: (facts) => facts.living,
-    }),
-  ),
+  ...revocable.map((from): Transition => ({
+    from,
+    to: "REVOGADO",
+    label: "Titular em vida revoga as instruções",
+    allowed: (facts) => facts.living,
+  })),
 ];
 
 export function transitionsFrom(state: DossierState): Array<Transition> {
@@ -277,6 +323,7 @@ const clearFacts: Facts = {
   windowClosed: true,
   conflict: false,
   jurisdictionBlocked: false,
+  reviewPending: false,
   minor: false,
   tutor: false,
   cashAllowed: true,
@@ -309,7 +356,10 @@ export const scenarios: Array<Scenario> = [
       const opinion = getOpinion(sofia, rule, cleanLegal);
       const facts = { ...clearFacts, minor: opinion.minor, cashAllowed: opinion.cashAllowed };
       return [
-        { label: `Beneficiária de ${String(sofia.age)} anos tratada como menor`, pass: opinion.minor },
+        {
+          label: `Beneficiária de ${String(sofia.age)} anos tratada como menor`,
+          pass: opinion.minor,
+        },
         {
           label: "PARECER_EMITIDO → RESGATADO recusado",
           pass: !canTransition("PARECER_EMITIDO", "RESGATADO", facts),
@@ -347,7 +397,10 @@ export const scenarios: Array<Scenario> = [
     run: (): Array<Check> => {
       const one = { ...clearFacts, trusted: [true, false, false] };
       return [
-        { label: "1 de 3 mantém o dossiê EM_VERIFICACAO", pass: dossierState(one) === "EM_VERIFICACAO" },
+        {
+          label: "1 de 3 mantém o dossiê EM_VERIFICACAO",
+          pass: dossierState(one) === "EM_VERIFICACAO",
+        },
         {
           label: "EM_VERIFICACAO → PARECER_EMITIDO recusado com 1 de 3",
           pass: !canTransition("EM_VERIFICACAO", "PARECER_EMITIDO", one),
@@ -371,7 +424,10 @@ export const scenarios: Array<Scenario> = [
       });
       const revoked = { ...clearFacts, revoked: true };
       return [
-        { label: "Disposição assinada passa a revogada", pass: revokePlan(signed).status === "revoked" },
+        {
+          label: "Disposição assinada passa a revogada",
+          pass: revokePlan(signed).status === "revoked",
+        },
         {
           label: "Só o titular vivo aciona → REVOGADO",
           pass:
@@ -395,22 +451,25 @@ export const scenarios: Array<Scenario> = [
       }
       const rule: Jurisdiction = {
         id: "zz",
-        country: "País de Teste",
+        country: "Jurisdição de Teste",
         flag: "🏳️",
         minimumAge: lucas.age + 1,
         tax: 12,
         apostille: true,
         cash: true,
         prepayment: true,
+        documents: ["Certidão fictícia de vínculo familiar"],
+        contestDays: 15,
+        humanReview: false,
         note: "Regra fictícia criada só com dados, para o teste.",
       };
       const pending = getOpinion(lucas, rule, cleanLegal);
       const paid = getOpinion(lucas, rule, { ...cleanLegal, taxPaid: true });
       return [
-        { label: "Imposto prévio do novo país bloqueia a liberação", pass: pending.blocked },
-        { label: "Quitação do imposto libera o parecer", pass: !paid.blocked },
+        { label: "Encargo prévio da nova jurisdição bloqueia a liberação", pass: pending.blocked },
+        { label: "Quitação do encargo libera o parecer", pass: !paid.blocked },
         {
-          label: "Maioridade do novo país veda o resgate em dinheiro",
+          label: "Maioridade da nova jurisdição veda o resgate em dinheiro",
           pass: paid.minor && !paid.cashAllowed,
         },
       ];

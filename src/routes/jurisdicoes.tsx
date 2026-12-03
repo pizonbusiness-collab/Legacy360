@@ -8,7 +8,7 @@ export const Route = createFileRoute("/jurisdicoes")({
       {
         name: "description",
         content:
-          "Configure regras sucessórias de demonstração por país no motor de jurisdições PizoN T-Scan.",
+          "Configure regras sucessórias de demonstração por jurisdição fictícia no motor de jurisdições PizoN T-Scan.",
       },
       { property: "og:title", content: "Motor de Jurisdições — PizoN T-Scan" },
       {

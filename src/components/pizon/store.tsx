@@ -75,6 +75,7 @@ interface PizonState {
   scanKey: DocumentKey;
   conflict: boolean;
   taxPaid: boolean;
+  reviewed: boolean;
   revoked: boolean;
   living: boolean;
   identity: boolean;
@@ -124,6 +125,7 @@ interface PizonState {
   addRule: (rule: Jurisdiction) => void;
   setConflict: (value: boolean) => void;
   setTaxPaid: (value: boolean) => void;
+  setReviewed: (value: boolean) => void;
   setRevoked: (value: boolean) => void;
   setLiving: (value: boolean) => void;
   setIdentity: (value: boolean) => void;
@@ -192,6 +194,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const [scanned, setScanned] = useState(true);
   const [conflict, setConflict] = useState(firstCase.conflict);
   const [taxPaid, setTaxPaid] = useState(false);
+  const [reviewed, setReviewed] = useState(false);
   const [revoked, setRevoked] = useState(false);
   const [living, setLiving] = useState(false);
   const [identity, setIdentity] = useState(false);
@@ -358,6 +361,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     setCountryValue(person.country);
     setConflict(person.conflict);
     setTaxPaid(false);
+    setReviewed(false);
     setRevoked(false);
     setLiving(false);
     setIdentity(false);
@@ -370,11 +374,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     setCertificate(null);
     try {
       await Promise.all([
-        append(
-          `Varredura genealógica iniciada · ${keyAudit(match.key)}`,
-          person.country,
-          actor,
-        ),
+        append(`Varredura genealógica iniciada · ${keyAudit(match.key)}`, person.country, actor),
         new Promise<void>((resolve) => {
           setTimeout(resolve, 1800);
         }),
@@ -624,6 +624,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   function setCountry(id: string): void {
     setCountryValue(id);
     setTaxPaid(false);
+    setReviewed(false);
     setCertificate(null);
     void log("Jurisdição de simulação alterada", id);
   }
@@ -644,6 +645,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         scanKey,
         conflict,
         taxPaid,
+        reviewed,
         revoked,
         living,
         identity,
@@ -693,6 +695,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         addRule,
         setConflict,
         setTaxPaid,
+        setReviewed,
         setRevoked,
         setLiving,
         setIdentity,

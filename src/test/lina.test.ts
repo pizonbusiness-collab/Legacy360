@@ -14,7 +14,9 @@ describe("Lembrete de IA da Lina", () => {
   });
   it("acrescenta o lembrete quando a resposta vem sem marcador", () => {
     expect(
-      finishLinaAnswer("A regra do Japão exige quitar o imposto.").endsWith(linaAiReminder),
+      finishLinaAnswer("A regra da Jurisdição Fictícia B exige quitar o imposto.").endsWith(
+        linaAiReminder,
+      ),
     ).toBe(true);
   });
   it("não repete o lembrete em conversa leve", () => {
