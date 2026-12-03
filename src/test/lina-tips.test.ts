@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   TIP_DELAY_MS,
+  avoidBox,
+  unionBox,
   TIP_HEIGHT,
   TIP_VISIBLE_MS,
   linaTips,
@@ -89,5 +91,22 @@ describe("Lina hover tips", () => {
     );
     expect(spot.width).toBe(304);
     expect(spot.left).toBe(8);
+  });
+
+  it("never covers the tabs and the notice strip below them", () => {
+    const strip = unionBox([
+      { left: 300, top: 400, width: 500, height: 44 },
+      { left: 300, top: 460, width: 1000, height: 140 },
+    ]);
+    expect(strip).toEqual({ left: 300, top: 400, width: 1000, height: 200 });
+    if (strip === null) {
+      return;
+    }
+    const moved = avoidBox({ left: 400, top: 450, width: 320 }, strip, screen);
+    expect(moved.top + TIP_HEIGHT).toBeLessThanOrEqual(strip.top);
+    const low = avoidBox({ left: 400, top: 30, width: 320 }, { ...strip, top: 20 }, screen);
+    expect(low.top).toBeGreaterThanOrEqual(220);
+    const untouched = { left: 400, top: 700, width: 320 };
+    expect(avoidBox(untouched, strip, screen)).toEqual(untouched);
   });
 });

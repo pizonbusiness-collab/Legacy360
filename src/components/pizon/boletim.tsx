@@ -177,7 +177,7 @@ export function BoletimSection(): ReactElement {
         </p>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Seções da Gazeta">
+      <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Seções da Gazeta" data-lina-clear="">
         {gazetteTabs.map((item) => (
           <Button
             key={item.id}

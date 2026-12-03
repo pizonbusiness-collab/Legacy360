@@ -8,7 +8,13 @@ export const SHOWCASE_INTRO =
   "Vitrine pública protegida: aqui aparecem só o código do caso, as iniciais de quem deixou, a regra, o prazo e a situação. Nome completo, documento e valores ficam guardados e só aparecem para quem comprova que é o herdeiro.";
 
 export const SHOWCASE_NOTE =
-  "Casos fictícios de demonstração. Dados pessoais ficam fora desta vitrine; a auditoria tem acesso controlado.";
+  "Casos fictícios de demonstração: não são processos reais de tribunais nem valores reais a resgatar. Dados pessoais ficam fora desta vitrine; a auditoria tem acesso controlado.";
+
+export const SHOWCASE_HEADING = "Editais fictícios do laboratório";
+
+export const SHOWCASE_BADGE = "AVISO SIMULADO DE LABORATÓRIO";
+
+export const SHOWCASE_CARD_NOTE = "Não é processo real de tribunal.";
 
 export const SHOWCASE_STATUS = "Aguardando habilitação de herdeiro";
 
@@ -17,6 +23,7 @@ export const SHOWCASE_QUESTION =
 
 // The only fields a public card may carry: no full name, document, address, asset or value.
 export interface PublicNotice {
+  title: string;
   code: string;
   caseId: string;
   holder: string;
@@ -39,7 +46,7 @@ function capitalize(value: string): string {
 
 // Derived from the demo families and their fictitious rule, so the window never drifts from the cases.
 export function publicNotices(): Array<PublicNotice> {
-  return demoFamilies.flatMap((family) => {
+  return demoFamilies.flatMap((family, index) => {
     const person = familyCases.find((item) => item.id === family.caseId);
     const rule = jurisdictions.find((item) => item.id === person?.country);
     const seal = family.history.at(-1);
@@ -47,8 +54,10 @@ export function publicNotices(): Array<PublicNotice> {
       return [];
     }
     const review = rule.humanReview ? " · com revisão humana" : "";
+    const number = String(index + 1).padStart(2, "0");
     return [
       {
+        title: `EDITAL FICTÍCIO #${number} — Família ${capitalize(family.id)} · Jurisdição ${rule.id.toUpperCase()}`,
         code: `CASO-${family.id.toUpperCase()}-01`,
         caseId: person.id,
         holder: `${initialsOf(person.ancestor)} — Família ${capitalize(family.id)}`,

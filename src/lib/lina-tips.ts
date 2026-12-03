@@ -158,3 +158,29 @@ export function placeTip(
   const below = target.top + target.height + GAP;
   return { left, top: clamp(below, EDGE, screen.height - TIP_HEIGHT - EDGE), width };
 }
+
+// Moves the card off a strip it must not cover (above it, else below), keeping it on screen.
+export function avoidBox(spot: TipSpot, box: TipBox, screen: { height: number }): TipSpot {
+  const clear = spot.top + TIP_HEIGHT <= box.top || spot.top >= box.top + box.height;
+  if (clear) {
+    return spot;
+  }
+  const above = box.top - TIP_HEIGHT - GAP;
+  if (above >= EDGE) {
+    return { ...spot, top: above };
+  }
+  const below = box.top + box.height + GAP;
+  return { ...spot, top: clamp(below, EDGE, screen.height - TIP_HEIGHT - EDGE) };
+}
+
+export function unionBox(boxes: Array<TipBox>): TipBox | null {
+  const [first] = boxes;
+  if (first === undefined) {
+    return null;
+  }
+  const left = Math.min(...boxes.map((box) => box.left));
+  const top = Math.min(...boxes.map((box) => box.top));
+  const right = Math.max(...boxes.map((box) => box.left + box.width));
+  const bottom = Math.max(...boxes.map((box) => box.top + box.height));
+  return { left, top, width: right - left, height: bottom - top };
+}

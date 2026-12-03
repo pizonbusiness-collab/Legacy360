@@ -18,6 +18,9 @@ import {
   CONFIRM_DENIED,
   CONFIRM_INTRO,
   CONFIRM_TITLE,
+  SHOWCASE_BADGE,
+  SHOWCASE_CARD_NOTE,
+  SHOWCASE_HEADING,
   SHOWCASE_INTRO,
   SHOWCASE_NOTE,
   SHOWCASE_QUESTION,
@@ -60,7 +63,7 @@ export function HeritageNotices(): ReactElement {
 
   return (
     <div className="mt-4" data-testid="heritage-notices">
-      <div className="panel p-5">
+      <div className="panel p-5" data-lina-clear="">
         <p className="flex gap-2 text-sm leading-6 text-muted-foreground">
           <LockKeyhole size={18} className="mt-0.5 shrink-0 text-primary" />
           <span>{SHOWCASE_INTRO}</span>
@@ -78,15 +81,19 @@ export function HeritageNotices(): ReactElement {
         </Button>
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <h3 className="eyebrow mt-5 text-gold">{SHOWCASE_HEADING}</h3>
+      <div className="mt-3 grid gap-4 md:grid-cols-2">
         {publicNotices().map((notice) => (
           <article
             key={notice.code}
             data-testid="heritage-card"
-            className="panel flex min-w-0 flex-col rounded-xl p-5"
+            className="panel flex min-w-0 flex-col rounded-xl border-primary/60 p-5"
           >
-            <p className="font-mono text-xs tracking-wide text-primary">{notice.code}</p>
-            <h3 className="mt-1 text-base font-medium leading-6">{notice.holder}</h3>
+            <p className="boletim-seal self-start">{SHOWCASE_BADGE}</p>
+            <h4 className="mt-3 text-base font-semibold leading-6">{notice.title}</h4>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">{SHOWCASE_CARD_NOTE}</p>
+            <p className="mt-3 font-mono text-xs tracking-wide text-primary">{notice.code}</p>
+            <p className="mt-1 text-sm font-medium leading-6">{notice.holder}</p>
             <dl className="mt-3 mb-auto grid gap-3 text-sm leading-6">
               <div>
                 <dt className="text-xs text-muted-foreground">Regra e prazo</dt>

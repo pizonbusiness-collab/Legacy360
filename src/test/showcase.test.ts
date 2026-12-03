@@ -6,6 +6,8 @@ import { confirmHeir, initialsOf, publicNotices } from "@/lib/showcase";
 describe("vitrine pública de heranças", () => {
   it("mostra código, iniciais, regra com prazo, situação e hash de cada família", () => {
     const [alpha, beta] = publicNotices();
+    expect(alpha?.title).toBe("EDITAL FICTÍCIO #01 — Família Alpha · Jurisdição A");
+    expect(beta?.title).toBe("EDITAL FICTÍCIO #02 — Família Beta · Jurisdição B");
     expect(alpha).toMatchObject({
       code: "CASO-ALPHA-01",
       holder: "A. A. — Família Alpha",

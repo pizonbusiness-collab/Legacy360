@@ -3,10 +3,12 @@ import type { ReactElement } from "react";
 import {
   TIP_DELAY_MS,
   TIP_VISIBLE_MS,
+  avoidBox,
   linaTips,
   parseTipId,
   placeTip,
   tipAnchor,
+  unionBox,
 } from "@/lib/lina-tips";
 import type { LinaTipId } from "@/lib/lina-tips";
 
@@ -50,10 +52,15 @@ export function LinaSmartTooltip({ enabled }: { enabled: boolean }): ReactElemen
       timer = window.setTimeout(() => {
         const box = tipAnchor(target.getBoundingClientRect(), pointer);
         const beside = window.innerWidth >= 768 && target.closest(".sidebar") !== null;
-        setShown({
-          id,
-          ...placeTip(box, { width: window.innerWidth, height: window.innerHeight }, beside),
-        });
+        const screen = { width: window.innerWidth, height: window.innerHeight };
+        const spot = placeTip(box, screen, beside);
+        // Strips marked data-lina-clear (tabs, notices) stay readable: the card moves off them.
+        const strip = unionBox(
+          Array.from(target.querySelectorAll<HTMLElement>("[data-lina-clear]"), (item) =>
+            item.getBoundingClientRect(),
+          ),
+        );
+        setShown({ id, ...(strip === null ? spot : avoidBox(spot, strip, screen)) });
         // The area stays "current", so the card only returns after the pointer visits another one.
         timer = window.setTimeout(() => {
           setShown(null);
