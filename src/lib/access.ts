@@ -27,7 +27,7 @@ export interface ProfileDraft {
   photo: string;
 }
 
-export const roles: Array<Role> = ["heir", "holder", "notary"];
+export const roles: Array<Role> = ["holder", "heir", "notary"];
 
 export const roleLabels: Record<Role, string> = {
   heir: "Herdeiro / Requerente",
@@ -148,7 +148,7 @@ export const quickAccess: ReadonlyArray<{
 ];
 
 export function quickProfiles(ids: ReadonlyArray<string>): Array<Profile> {
-  return demoProfiles.filter((item) => ids.includes(item.id));
+  return ids.flatMap((id) => demoProfiles.filter((item) => item.id === id));
 }
 
 export function demoHeir(person: FamilyCase): Profile {
