@@ -9,6 +9,7 @@ import { LAB_BANNER, money } from "@/lib/pizon";
 import {
   PROOF_MIN,
   canChoose,
+  choiceAction,
   choiceLabel,
   currentStep,
   journeyOptions,
@@ -64,10 +65,12 @@ export function ViewSwitch({ active }: { active: Goal }): ReactElement {
 function StepCard({
   index,
   current,
+  preview = false,
   children,
 }: {
   index: number;
   current: number;
+  preview?: boolean;
   children: ReactNode;
 }): ReactElement {
   const step = journeySteps[index];
@@ -89,11 +92,14 @@ function StepCard({
         <span className="min-w-0">{step?.title ?? ""}</span>
         {locked && <Lock size={15} className="ml-auto shrink-0 text-muted-foreground" />}
       </h2>
-      {locked ? (
-        <p className="mt-3 text-sm text-muted-foreground">Conclua o passo anterior para abrir.</p>
-      ) : (
-        <div className="mt-4">{children}</div>
+      {locked && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          {preview
+            ? "Conclua os passos acima para liberar os botões."
+            : "Conclua o passo anterior para abrir."}
+        </p>
       )}
+      {(!locked || preview) && <div className="mt-4">{children}</div>}
     </section>
   );
 }
@@ -139,12 +145,12 @@ function OptionCard({
       )}
       <Button
         variant={chosen ? "success" : "outline"}
-        className="mt-4 w-full"
+        className="mt-4 h-auto min-h-9 w-full whitespace-normal py-2"
         disabled={!open}
         onClick={onChoose}
       >
         {chosen ? <Check /> : <ArrowRight />}
-        {chosen ? "Escolhido" : `Escolher ${option.title}`}
+        {chosen ? "Escolhido" : choiceAction(option.id)}
       </Button>
     </div>
   );
@@ -163,8 +169,8 @@ export function JourneyPage(): ReactElement {
     <main className="page-content dock-clearance" data-lina-tip="journey">
       <PageHeading
         eyebrow="JORNADA DO BENEFICIÁRIO / DESCOBERTA DE ATIVO"
-        title="Jornada do Beneficiário Notificado"
-        description="Para quem não sabia que era beneficiário: 4 passos simples, do aviso até a escolha. Tudo simulado."
+        title="Sou Herdeiro"
+        description="Veja quem deixou herança para você e, em 4 passos simples, escolha o que fazer. Tudo simulado."
       />
       <ViewSwitch active="heir" />
       <p
@@ -175,14 +181,17 @@ export function JourneyPage(): ReactElement {
         <span>{LAB_BANNER}</span>
       </p>
       {canViewCase(state.profile, person) ? (
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <p
             className="border border-primary/60 bg-primary/5 p-4 text-base leading-7"
             data-testid="heir-answer"
           >
             <span className="text-muted-foreground">Quem deixou herança para você: </span>
             <strong className="font-medium">{person.ancestor}</strong>
-            <span className="text-muted-foreground"> · {person.asset}</span>
+            <span className="text-muted-foreground">
+              {" "}
+              · {person.asset} · ≈ {money(person.value * person.exchange)}
+            </span>
           </p>
           <StepCard index={0} current={current}>
             <div className="flex items-start gap-3 border border-border bg-background p-4">
@@ -287,8 +296,8 @@ export function JourneyPage(): ReactElement {
               </>
             )}
           </StepCard>
-          <StepCard index={3} current={current}>
-            <div className="grid gap-4 lg:grid-cols-2">
+          <StepCard index={3} current={current} preview>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {options.map((option) => (
                 <OptionCard
                   key={option.id}

@@ -84,4 +84,4 @@ them unused.
 - Document types and cross-keys: `src/lib/documents.ts` (`findKey`/`canTrackKey`).
 - Rules are fictitious jurisdictions (`src/lib/pizon.ts`), never real countries; execution items: `executionGate` (`src/lib/lifecycle.ts`).
 - Beneficiary journey: `src/lib/journey.ts`; records a choice only, execution stays in Validation.
-- Investor/heir shortcuts: `useGoal` (`goals.tsx`) + `goalProfile`, one audited switch.
+- Menu: investor, heir (`useGoal`), `PANEL`; `/` shows only goal cards; tools are `panelTools` (`tools.ts`).

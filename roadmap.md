@@ -29,3 +29,5 @@
 - [x] Desafio 06 · item 3: Jornada do Beneficiário Notificado, com as visões do Investidor e do Herdeiro separadas.
 - [ ] Desafio 06 · item 4: linha de estados, segregação de funções, idempotência e 3 selos (aguarda aprovação).
 - [ ] Desafio 06 · item 5: auditoria estruturada, privacidade nos registros públicos e Escopo do Protótipo (aguarda aprovação).
+- [x] Tela inicial com 2 cartões (Investidor / Herdeiro), menu com 3 opções e ferramentas técnicas dentro do Painel do Cartório.
+- [ ] Criar o "Agente Espião" dentro do Painel do Cartório (aguarda o texto com os detalhes, que o usuário vai enviar).

@@ -81,6 +81,10 @@ export const linaTips = {
     pose: "/lina/ola.png",
     text: "Recebeu um aviso de herança? Aqui você vê o que foi deixado, conta qual é o seu vínculo e escolhe entre ficar com o investimento ou resgatar.",
   },
+  panel: {
+    pose: "/lina/explicando.png",
+    text: "Aqui ficam as ferramentas do cartório: a busca da família, as regras, a conferência, o histórico e as notícias.",
+  },
   lifecycle: {
     pose: "/lina/prancheta.png",
     text: "Aqui você vê cada estado do dossiê, roda os testes das transições em 1 clique e confere o que só cartório, juiz e lei decidem.",
