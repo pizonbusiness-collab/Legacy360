@@ -1,3 +1,4 @@
+import { normalizeDocument } from "@/lib/access";
 import { demoFamilies } from "@/lib/families";
 import { familyCases, jurisdictions } from "@/lib/pizon";
 
@@ -57,4 +58,33 @@ export function publicNotices(): Array<PublicNotice> {
       },
     ];
   });
+}
+
+export const CONFIRM_TITLE = "Confirme que você é o herdeiro";
+
+export const CONFIRM_INTRO =
+  "Apenas uma simulação: digite o código do caso e um documento fictício. Nada é consultado em bases oficiais e nenhum dado real deve ser usado.";
+
+export const CONFIRM_DENIED =
+  "O código ou o documento não confere. Os detalhes continuam protegidos.";
+
+function heirOf(code: string): { caseId: string; document: string } | undefined {
+  const wanted = code.trim().toUpperCase();
+  const notice = publicNotices().find((item) => item.code === wanted);
+  const person = familyCases.find((item) => item.id === notice?.caseId);
+  return person === undefined ? undefined : { caseId: person.id, document: person.document };
+}
+
+// Simulated proof: the case opens only when the code and that case's fictitious heir document match.
+export function confirmHeir(code: string, document: string): string | null {
+  const heir = heirOf(code);
+  if (heir === undefined || normalizeDocument(document) === "") {
+    return null;
+  }
+  return normalizeDocument(document) === normalizeDocument(heir.document) ? heir.caseId : null;
+}
+
+// Demo shortcut for evaluators: the fictitious document that passes for a case code.
+export function demoDocument(code: string): string {
+  return heirOf(code)?.document ?? "";
 }

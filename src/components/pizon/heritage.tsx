@@ -1,27 +1,60 @@
+import { useState } from "react";
 import type { ReactElement } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowRight, LockKeyhole, MessageCircleQuestion } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { demoHeir } from "@/lib/access";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { demoHeir, maskDocument } from "@/lib/access";
 import { familyCases } from "@/lib/pizon";
 import {
+  CONFIRM_DENIED,
+  CONFIRM_INTRO,
+  CONFIRM_TITLE,
   SHOWCASE_INTRO,
   SHOWCASE_NOTE,
   SHOWCASE_QUESTION,
+  confirmHeir,
+  demoDocument,
   publicNotices,
 } from "@/lib/showcase";
 import { usePizon } from "./store";
 
-// Public window: only the PublicNotice fields are rendered; full details open in the heir's journey.
+// Public window: only the PublicNotice fields are rendered; full details open after the simulated proof.
 export function HeritageNotices(): ReactElement {
-  const { askLinaAbout, switchProfile } = usePizon();
+  const { askLinaAbout, log, switchProfile } = usePizon();
   const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [document, setDocument] = useState("");
+  const [denied, setDenied] = useState(false);
 
-  function consult(caseId: string): void {
-    const person = familyCases.find((item) => item.id === caseId);
-    if (person !== undefined) {
-      switchProfile(demoHeir(person));
+  function ask(noticeCode: string): void {
+    setCode(noticeCode);
+    setDocument("");
+    setDenied(false);
+    setOpen(true);
+  }
+
+  function confirm(): void {
+    const person = familyCases.find((item) => item.id === confirmHeir(code, document));
+    if (person === undefined) {
+      setDenied(true);
+      void log(
+        `CONFIRMAÇÃO DE HERDEIRO RECUSADA (simulação) · documento ${maskDocument(document)}`,
+        "Vitrine pública protegida",
+      );
+      return;
     }
+    setOpen(false);
+    switchProfile(demoHeir(person));
     void navigate({ to: "/jornada" });
   }
 
@@ -72,7 +105,7 @@ export function HeritageNotices(): ReactElement {
               type="button"
               className="mt-4 h-11 text-sm"
               onClick={() => {
-                consult(notice.caseId);
+                ask(notice.code);
               }}
             >
               Sou este Herdeiro / Consultar
@@ -82,6 +115,73 @@ export function HeritageNotices(): ReactElement {
         ))}
       </div>
       <p className="mt-4 text-xs leading-5 text-muted-foreground">{SHOWCASE_NOTE}</p>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="border-border bg-card sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{CONFIRM_TITLE}</DialogTitle>
+            <DialogDescription className="text-sm leading-6">{CONFIRM_INTRO}</DialogDescription>
+          </DialogHeader>
+          <form
+            className="grid gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              confirm();
+            }}
+          >
+            <div className="grid gap-2">
+              <Label htmlFor="heir-code">Código do caso</Label>
+              <Input
+                id="heir-code"
+                className="h-11 font-mono"
+                placeholder="CASO-ALPHA-01"
+                autoComplete="off"
+                value={code}
+                onChange={(event) => {
+                  setCode(event.target.value);
+                  setDenied(false);
+                }}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="heir-document">Documento fictício</Label>
+              <Input
+                id="heir-document"
+                className="h-11 font-mono"
+                placeholder="Só documento de demonstração"
+                autoComplete="off"
+                value={document}
+                onChange={(event) => {
+                  setDocument(event.target.value);
+                  setDenied(false);
+                }}
+              />
+              {demoDocument(code) !== "" && (
+                <Button
+                  type="button"
+                  variant="link"
+                  className="h-auto justify-start p-0 text-sm"
+                  onClick={() => {
+                    setDocument(demoDocument(code));
+                    setDenied(false);
+                  }}
+                >
+                  Usar o documento de demonstração
+                </Button>
+              )}
+            </div>
+            {denied && (
+              <p role="alert" className="text-sm leading-6 text-destructive">
+                {CONFIRM_DENIED}
+              </p>
+            )}
+            <Button type="submit" className="h-11 text-sm">
+              Confirmar e ver os detalhes
+              <ArrowRight />
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

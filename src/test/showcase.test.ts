@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoFamilies } from "@/lib/families";
 import { familyCases } from "@/lib/pizon";
-import { initialsOf, publicNotices } from "@/lib/showcase";
+import { confirmHeir, initialsOf, publicNotices } from "@/lib/showcase";
 
 describe("vitrine pública de heranças", () => {
   it("mostra código, iniciais, regra com prazo, situação e hash de cada família", () => {
@@ -42,5 +42,13 @@ describe("vitrine pública de heranças", () => {
 
   it("reduz o nome às iniciais", () => {
     expect(initialsOf("Antônio  Almeida")).toBe("A. A.");
+  });
+
+  it("só abre o caso quando o código e o documento fictício do herdeiro conferem", () => {
+    expect(confirmHeir("CASO-ALPHA-01", "348.912.400-11")).toBe("lucas");
+    expect(confirmHeir(" caso-beta-01 ", "jp 8849201")).toBe("kenji");
+    expect(confirmHeir("CASO-ALPHA-01", "JP-8849201")).toBeNull();
+    expect(confirmHeir("CASO-ALPHA-01", "")).toBeNull();
+    expect(confirmHeir("CASO-GAMA-01", "348.912.400-11")).toBeNull();
   });
 });
