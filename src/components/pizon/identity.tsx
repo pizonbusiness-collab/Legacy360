@@ -241,10 +241,10 @@ export function IdentityDialog(): ReactElement {
                 }}
               />
             </label>
-            <label className="mt-3 block text-xs text-muted-foreground">
+            <label className="mt-4 block text-sm font-medium text-primary">
               Escolha de perfil
               <select
-                className="field mt-2"
+                className="field profile-choice mt-2"
                 value={role}
                 onChange={(event) => {
                   const chosen = roles.find((item) => item === event.target.value);
@@ -260,6 +260,9 @@ export function IdentityDialog(): ReactElement {
                 ))}
               </select>
             </label>
+            <p className="mt-2 text-xs leading-5 text-foreground" data-testid="role-summary">
+              {roleSummaries[role]}.
+            </p>
             <Button
               type="submit"
               className="mt-4 h-auto min-h-10 w-full whitespace-normal py-2 text-sm"

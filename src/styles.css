@@ -354,6 +354,13 @@
 .field.scanner-input {
   padding-left: 48px;
 }
+.field.profile-choice {
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 8%, var(--background));
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
 .doc-search {
   display: flex;
   flex-direction: column;
