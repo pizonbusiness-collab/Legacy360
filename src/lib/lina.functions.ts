@@ -1,12 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { linaHistorySchema } from "./lina";
 import { answerLinaQuestion } from "./lina.server";
 
 const linaQuestionSchema = z.object({
   question: z.string().trim().min(2).max(600),
-  history: z
-    .array(z.object({ from: z.enum(["lina", "user"]), text: z.string().max(3000) }))
-    .max(20),
+  history: linaHistorySchema,
   screen: z.string().max(3000),
 });
 

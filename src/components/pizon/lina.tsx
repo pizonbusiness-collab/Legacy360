@@ -52,11 +52,8 @@ export function LinaDock(): ReactElement {
   const endRef = useRef<HTMLDivElement>(null);
   const ask = useServerFn(askLina);
   const generated = useMutation({
-    mutationFn: (payload: {
-      question: string;
-      history: Array<Omit<ChatMessage, "id">>;
-      screen: string;
-    }) => ask({ data: payload }),
+    mutationFn: (payload: { question: string; history: Array<string>; screen: string }) =>
+      ask({ data: payload }),
     onSuccess: (reply, variables) => {
       const text = reply.answer ?? reply.error ?? "Não consegui responder agora.";
       if (reply.answer === null) {
@@ -133,10 +130,10 @@ export function LinaDock(): ReactElement {
     if (question.length < 2 || generated.isPending || writing !== null) {
       return;
     }
-    const history = messages.slice(-20).map((message) => ({
-      from: message.from,
-      text: message.text,
-    }));
+    const history = messages
+      .filter((message) => message.from === "user")
+      .slice(-20)
+      .map((message) => message.text);
     setMessages((current) => [
       ...current,
       { id: current.length + 1, from: "user", text: question },
