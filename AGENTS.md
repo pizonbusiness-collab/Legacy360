@@ -60,7 +60,7 @@ them unused.
 - Cases, billing, seals and audit are session-only (Web Crypto, chained hashes); never claim persistence, legal authentication or financial execution.
 - Generate Lina's answers only in `src/lib/lina.server.ts` through the Lovable AI Gateway SDK, sending the screen summary built in `lina.tsx`; `finishLinaAnswer` in `src/lib/lina.ts` appends the fixed AI reminder in code unless the model marks the reply as casual, so the reminder never depends on the model writing it.
 - AI Gateway model types: `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway` (lint-exempt).
-- Installable by manifest only; no service worker unless asked (cached shells break previews).
+- Installable by manifest only; no service worker (cached shells break previews).
 - App icons are CDN asset pointers; the favicon stays in public.
 - Derive lineage profiles from the active case; mark ancestors beyond the known chain as unavailable, never inventing relationships or shares.
 - Profiles and access control are a session-only simulation: every permission check goes through the pure helpers in `src/lib/access.ts` (role → permission grants), never inline role comparisons in components, so a new role or permission is one data change. Never present it as real authentication or real Gov.br.
@@ -76,8 +76,8 @@ them unused.
 - Custom-profile rules: `draftReady`/`customProfile` (`src/lib/access.ts`); photos stay in session state.
 - Portal search shows only live web-search results (`src/lib/portal.server.ts`). The Boletim is the one exception: hourly RSS via the managed schedule → `/api/public/jobs/boletim` → one row with no public table access, read only through the `getEdition` server function; feeds, relevance and the source-verified curated reserve are data in `src/lib/boletim.ts`. Never add an unverified reserve item.
 - Simulated fees and waiver rules live in `src/lib/billing.ts`; state goes through the root provider and the shared `Checkout`, so every charge or waiver is audited. Never add a real payment provider.
-- Receipts share `ReceiptDocument`/`receiptHtml`; freeze data at issue; provider `downloadReceipt` audits once.
-- Demo case cards call `openDemoCase` (switches to `demoHeir` when blocked, audited); typed searches keep the LGPD block.
+- Receipts: `ReceiptDocument`/`receiptHtml`, data frozen at issue; `downloadReceipt` audits once.
+- Demo case cards call `openDemoCase` (audited switch to `demoHeir`); typed searches keep the LGPD block.
 - Dossier lifecycle (states, transitions, guards, 2-of-3 trusted rule, event channels, jury scenarios) is data in `src/lib/lifecycle.ts`; Validation derives eligibility from `dossierState`/`canTransition`; Estados runs the vitest `scenarios` (PASS never hardcoded).
 - Holder plan versions: `versionKind`/`amendPlan` (`src/lib/estate.ts`), live ones recorded only in provider `savePlan`; demo families and pre-loaded versions are data in `src/lib/families.ts` (`verifyFamily`), outside the ledger; holder only via `caseHolder` (matches case `holderId`, never names).
 - Gazeta renders once in the shell; photos only via `assignPhotos` (no repeats).
