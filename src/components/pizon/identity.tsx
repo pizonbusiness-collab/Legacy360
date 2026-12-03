@@ -79,8 +79,9 @@ function GoogleAccess(): ReactElement {
       {account === null ? (
         <>
           <p className="mt-2 text-xs leading-4 text-muted-foreground">
-            Crie sua conta ou entre com o Google. Guardamos apenas seu nome e e-mail para
-            identificar você; casos, documentos e resultados continuam fictícios.
+            Ao entrar, seu perfil é criado automaticamente com o nome, e-mail e foto da conta
+            Google. Esses dados identificam você nesta sessão; casos, documentos e resultados
+            continuam fictícios.
           </p>
           <Button
             type="button"
@@ -101,13 +102,20 @@ function GoogleAccess(): ReactElement {
         </>
       ) : (
         <>
-          <p className="mt-2 flex min-w-0 items-center gap-2 text-xs">
-            <GoogleLogo />
+          <p className="mt-2 text-xs leading-4 text-muted-foreground">
+            Cadastro automático concluído com os dados da sua conta Google.
+          </p>
+          <div className="mt-3 flex min-w-0 items-center gap-3 text-xs">
+            {account.photo === undefined ? (
+              <GoogleLogo />
+            ) : (
+              <ProfilePhoto src={account.photo} className="size-10" />
+            )}
             <span className="min-w-0 break-words">
               {account.name}
               <span className="block text-xs text-muted-foreground">{account.email}</span>
             </span>
-          </p>
+          </div>
           <label className="mt-3 block text-xs text-muted-foreground">
             Perfil desta conta
             <select

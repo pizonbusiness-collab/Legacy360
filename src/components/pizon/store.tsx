@@ -15,6 +15,7 @@ import {
   demoProfiles,
   googleProfile,
   isGoogleProfile,
+  isPhotoLink,
   maskDocument,
   maskEmail,
   normalizeDocument,
@@ -193,7 +194,12 @@ const starterVersions: Array<OwnedVersion> = demoFamilies.flatMap((family) =>
 );
 
 const GOOGLE_ROLE_KEY = "pizon-google-role";
-const googleMeta = z.object({ full_name: z.string().optional(), name: z.string().optional() });
+const googleMeta = z.object({
+  full_name: z.string().optional(),
+  name: z.string().optional(),
+  avatar_url: z.string().optional(),
+  picture: z.string().optional(),
+});
 
 function signOutGoogle(): void {
   void supabase.auth.signOut();
@@ -305,7 +311,11 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       const meta = googleMeta.safeParse(user.user_metadata);
       const email = user.email ?? "";
       const named = meta.success ? (meta.data.full_name ?? meta.data.name) : undefined;
-      const account = { id: user.id, name: named ?? email, email };
+      const photo = meta.success ? (meta.data.avatar_url ?? meta.data.picture) : undefined;
+      const account: GoogleAccount = { id: user.id, name: named ?? email, email };
+      if (photo !== undefined && isPhotoLink(photo)) {
+        account.photo = photo;
+      }
       const entered = googleProfile(
         account,
         parseRole(window.localStorage.getItem(GOOGLE_ROLE_KEY)),

@@ -210,6 +210,7 @@ export interface GoogleAccount {
   id: string;
   name: string;
   email: string;
+  photo?: string;
 }
 
 const GOOGLE_PREFIX = "google-";
@@ -220,13 +221,18 @@ export function isGoogleProfile(profile: Profile): boolean {
 
 export function googleProfile(account: GoogleAccount, role: Role): Profile {
   const code = account.id.replaceAll("-", "").slice(0, 8).toUpperCase();
-  return {
+  const created: Profile = {
     id: `${GOOGLE_PREFIX}${account.id}`,
     name: account.name,
     document: `GOOGLE-${code}`,
     role,
     quickLabel: `${account.name} (Conta Google)`,
+    email: account.email,
   };
+  if (account.photo !== undefined) {
+    created.photo = account.photo;
+  }
+  return created;
 }
 
 export function parseRole(value: string | null): Role {

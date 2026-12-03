@@ -8,6 +8,7 @@ import {
   customProfile,
   demoHeir,
   goalProfile,
+  googleProfile,
   draftReady,
   isPhotoLink,
   demoProfiles,
@@ -165,6 +166,33 @@ describe("criação de conta com e-mail, nome completo e foto", () => {
     expect(isPhotoLink("https://exemplo.com/foto.jpg")).toBe(true);
     expect(isPhotoLink("javascript:alert(1)")).toBe(false);
     expect(isPhotoLink("foto.jpg")).toBe(false);
+  });
+});
+
+describe("cadastro automático com Google", () => {
+  it("preenche nome, e-mail e foto sem exigir um novo formulário", () => {
+    const created = googleProfile(
+      {
+        id: "12345678-abcd",
+        name: "Adenilson de Jesus Sousa",
+        email: "adenilson@exemplo.com",
+        photo: "https://lh3.googleusercontent.com/foto.jpg",
+      },
+      "heir",
+    );
+    expect(created.name).toBe("Adenilson de Jesus Sousa");
+    expect(created.email).toBe("adenilson@exemplo.com");
+    expect(created.photo).toBe("https://lh3.googleusercontent.com/foto.jpg");
+    expect(created.role).toBe("heir");
+  });
+
+  it("mantém nome e e-mail quando a conta Google não fornece foto", () => {
+    const created = googleProfile(
+      { id: "87654321", name: "Maria Silva", email: "maria@exemplo.com" },
+      "holder",
+    );
+    expect(created.email).toBe("maria@exemplo.com");
+    expect(created).not.toHaveProperty("photo");
   });
 });
 
