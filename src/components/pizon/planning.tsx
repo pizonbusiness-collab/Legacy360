@@ -128,22 +128,23 @@ export function PlanningPage(): ReactElement {
   const editingHeir = !locked && editing?.list === "heir" ? editing.id : null;
   // The pencil works in one click: a registered plan is reopened first, with the same audited
   // revocation as the red button, so nothing changes without a ledger entry.
+  const revokeNote = `Disposição em vida v${String(plan.version)} revogada pelo titular para alteração`;
+  // Adding or removing a line on a registered plan reopens it in the same audited step.
+  const open = revokePlan(plan);
+  const change = (text: string): string => (locked ? `${revokeNote} · ${text}` : text);
   const startEdit = (list: "asset" | "heir", id: number): void => {
     if (locked) {
-      savePlan(
-        revokePlan(plan),
-        `Disposição em vida v${String(plan.version)} revogada pelo titular para alteração`,
-      );
+      savePlan(open, revokeNote);
     }
     setEditing({ list, id });
   };
   const total = allocatedShare(plan);
   const value = Number(assetValue);
   const share = Number(heirShare);
-  const assetReady = !locked && assetName.trim().length >= 2 && Number.isFinite(value) && value > 0;
-  const heirReady = heirName.trim().length >= 2 && canAddBeneficiary(plan, heirName, share);
-  const duplicate = !locked && isDuplicateBeneficiary(plan, heirName);
-  const overflow = !locked && Number.isFinite(share) && share > 0 && total + share > 100;
+  const assetReady = assetName.trim().length >= 2 && Number.isFinite(value) && value > 0;
+  const heirReady = heirName.trim().length >= 2 && canAddBeneficiary(open, heirName, share);
+  const duplicate = isDuplicateBeneficiary(plan, heirName);
+  const overflow = Number.isFinite(share) && share > 0 && total + share > 100;
 
   return (
     <main className="page-content dock-clearance" data-lina-tip="planning">
@@ -261,12 +262,11 @@ export function PlanningPage(): ReactElement {
                     <Button
                       size="icon"
                       variant="ghost"
-                      disabled={locked}
                       aria-label={`Remover ativo ${asset.name}`}
                       onClick={() => {
                         savePlan(
-                          { ...plan, assets: plan.assets.filter((item) => item.id !== asset.id) },
-                          `Ativo fictício removido: ${asset.name}`,
+                          { ...open, assets: plan.assets.filter((item) => item.id !== asset.id) },
+                          change(`Ativo fictício removido: ${asset.name}`),
                         );
                       }}
                     >
@@ -284,13 +284,13 @@ export function PlanningPage(): ReactElement {
                   }
                   savePlan(
                     {
-                      ...plan,
+                      ...open,
                       assets: [
                         ...plan.assets,
                         { id: nextId(plan.assets), name: assetName.trim(), value },
                       ],
                     },
-                    `Ativo fictício cadastrado: ${assetName.trim()} · ${money(value)}`,
+                    change(`Ativo fictício cadastrado: ${assetName.trim()} · ${money(value)}`),
                   );
                   setAssetName("");
                   setAssetValue("");
@@ -302,7 +302,6 @@ export function PlanningPage(): ReactElement {
                     className="field mt-2"
                     value={assetName}
                     maxLength={80}
-                    disabled={locked}
                     onChange={(event) => {
                       setAssetName(event.target.value);
                     }}
@@ -315,7 +314,6 @@ export function PlanningPage(): ReactElement {
                     type="number"
                     min="1"
                     value={assetValue}
-                    disabled={locked}
                     onChange={(event) => {
                       setAssetValue(event.target.value);
                     }}
@@ -385,17 +383,16 @@ export function PlanningPage(): ReactElement {
                     <Button
                       size="icon"
                       variant="ghost"
-                      disabled={locked}
                       aria-label={`Remover beneficiário ${person.name}`}
                       onClick={() => {
                         savePlan(
                           {
-                            ...plan,
+                            ...open,
                             beneficiaries: plan.beneficiaries.filter(
                               (item) => item.id !== person.id,
                             ),
                           },
-                          `Beneficiário removido: ${person.name} · ${String(person.share)}%`,
+                          change(`Beneficiário removido: ${person.name} · ${String(person.share)}%`),
                         );
                       }}
                     >
@@ -413,13 +410,13 @@ export function PlanningPage(): ReactElement {
                   }
                   savePlan(
                     {
-                      ...plan,
+                      ...open,
                       beneficiaries: [
                         ...plan.beneficiaries,
                         { id: nextId(plan.beneficiaries), name: heirName.trim(), share },
                       ],
                     },
-                    `Beneficiário nomeado: ${heirName.trim()} · ${String(share)}%`,
+                    change(`Beneficiário nomeado: ${heirName.trim()} · ${String(share)}%`),
                   );
                   setHeirName("");
                   setHeirShare("");
@@ -431,7 +428,6 @@ export function PlanningPage(): ReactElement {
                     className="field mt-2"
                     value={heirName}
                     maxLength={80}
-                    disabled={locked}
                     onChange={(event) => {
                       setHeirName(event.target.value);
                     }}
@@ -445,7 +441,6 @@ export function PlanningPage(): ReactElement {
                     min="1"
                     max="100"
                     value={heirShare}
-                    disabled={locked}
                     onChange={(event) => {
                       setHeirShare(event.target.value);
                     }}
@@ -464,8 +459,8 @@ export function PlanningPage(): ReactElement {
               )}
               {overflow && (
                 <p role="alert" className="mt-3 text-xs leading-5 text-destructive">
-                  A soma ficaria em {String(total + share)}%. A distribuição precisa fechar
-                  exatamente em 100%.
+                  A soma ficaria em {String(total + share)}%. O total precisa fechar em 100%: use o
+                  lápis para diminuir a parte de alguém antes de incluir outra pessoa.
                 </p>
               )}
               {!locked && hasDuplicateBeneficiaries(plan) && (
@@ -484,7 +479,7 @@ export function PlanningPage(): ReactElement {
             <Coins size={18} className="text-gold" />
             <p className="min-w-0 flex-1 text-xs leading-5 text-muted-foreground">
               {locked
-                ? "Disposição registrada. Clique no lápis de uma linha para alterar; ela é reaberta e você registra de novo ao terminar."
+                ? "Disposição registrada. Você pode alterar, incluir ou remover linhas: ela é reaberta e você registra de novo ao terminar."
                 : "Registre a disposição quando houver ao menos um ativo e 100% distribuído."}
             </p>
             <Button

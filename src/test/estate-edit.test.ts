@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { allocatedShare, editAsset, editBeneficiary } from "@/lib/estate";
+import {
+  allocatedShare,
+  canAddBeneficiary,
+  editAsset,
+  editBeneficiary,
+  revokePlan,
+  versionKind,
+} from "@/lib/estate";
 import type { EstatePlan } from "@/lib/estate";
 
 const open: EstatePlan = {
@@ -40,5 +47,26 @@ describe("edição direta na lista do Investidor", () => {
     const locked: EstatePlan = { ...open, status: "active" };
     expect(editAsset(locked, 1, "Fundo novo", 2500)).toBeNull();
     expect(editBeneficiary(locked, 1, "José Almeida", 50)).toBeNull();
+  });
+});
+
+describe("incluir linha numa disposição já registrada", () => {
+  const registered: EstatePlan = { ...open, status: "active" };
+
+  it("só aceita novo beneficiário depois de reaberta e sem passar de 100%", () => {
+    const partial: EstatePlan = {
+      ...registered,
+      beneficiaries: [{ id: 1, name: "José Almeida", share: 60 }],
+    };
+    expect(canAddBeneficiary(partial, "Ana Almeida", 40)).toBe(false);
+    expect(canAddBeneficiary(revokePlan(partial), "Ana Almeida", 40)).toBe(true);
+    expect(canAddBeneficiary(revokePlan(partial), "Ana Almeida", 41)).toBe(false);
+    expect(canAddBeneficiary(revokePlan(registered), "Ana Almeida", 1)).toBe(false);
+  });
+
+  it("reabrir conta como revogação e mantém a versão", () => {
+    const reopened = revokePlan(registered);
+    expect(versionKind(registered, { ...reopened, assets: [] })).toBe("revoked");
+    expect(reopened.version).toBe(1);
   });
 });
