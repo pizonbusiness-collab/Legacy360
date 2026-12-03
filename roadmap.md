@@ -30,4 +30,4 @@
 - [ ] Desafio 06 · item 4: linha de estados, segregação de funções, idempotência e 3 selos (aguarda aprovação).
 - [ ] Desafio 06 · item 5: auditoria estruturada, privacidade nos registros públicos e Escopo do Protótipo (aguarda aprovação).
 - [x] Tela inicial com 2 cartões (Investidor / Herdeiro), menu com 3 opções e ferramentas técnicas dentro do Painel do Cartório.
-- [ ] Confirmar qual ferramenta é o "Agente Espião" para dar o nome certo no Painel (aguarda resposta).
+- [ ] Criar o "Agente Espião" (busca simulada, no mundo todo, por herança em nome da pessoa), dar um nome a ele e colocá-lo no Painel do Cartório (aguarda o texto que o usuário vai enviar).
