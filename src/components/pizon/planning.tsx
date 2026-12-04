@@ -38,6 +38,7 @@ import { RestrictedNotice } from "./identity";
 import { VersionTimeline } from "./succession";
 import { ViewSwitch } from "./journey";
 import { AssetSuggestions } from "./asset-suggestions";
+import { FamilyRelatives } from "./family-relatives";
 
 const statusLabels: Record<PlanStatus, string> = {
   draft: "RASCUNHO · NÃO REGISTRADA",
@@ -123,6 +124,7 @@ function RowEditor(props: RowEditorProps): ReactElement {
 export function PlanningPage(): ReactElement {
   const {
     profile,
+    selected,
     plan,
     savePlan,
     planEditable,
@@ -381,6 +383,12 @@ export function PlanningPage(): ReactElement {
                   {String(total)}% DE 100% DISTRIBUÍDO
                 </span>
               </div>
+              <FamilyRelatives
+                holderId={profile.id}
+                caseId={selected.id}
+                editable={planEditable}
+                onSelect={setHeirName}
+              />
               {plan.beneficiaries.length === 0 && (
                 <p className="mt-4 text-xs text-muted-foreground">Nenhum beneficiário nomeado.</p>
               )}

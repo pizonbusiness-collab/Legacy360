@@ -1,4 +1,4 @@
-import { sha256 } from "@/lib/pizon";
+import { familyCases, sha256 } from "@/lib/pizon";
 import type { EstatePlan, PlanVersion } from "@/lib/estate";
 
 export interface DemoFamily {
@@ -104,6 +104,22 @@ export function familyOfCase(caseId: string): DemoFamily | undefined {
 
 export function familyOfHolder(holderId: string): DemoFamily | undefined {
   return demoFamilies.find((item) => item.holderId === holderId);
+}
+
+// Suggestions follow the holder's fixed family; account investors use the selected demo case.
+export function relativesForPlan(
+  holderId: string,
+  caseId: string,
+): { label: string; names: Array<string> } | null {
+  const family = familyOfHolder(holderId) ?? familyOfCase(caseId);
+  const person = familyCases.find((item) => item.id === family?.caseId);
+  if (family === undefined || person === undefined) {
+    return null;
+  }
+  return {
+    label: `Família ${person.country.toUpperCase()} · ${person.ancestor}`,
+    names: [person.grandparent, person.parent, person.name],
+  };
 }
 
 export function versionSeal(

@@ -9,7 +9,7 @@ import {
   replacedNomination,
 } from "@/lib/estate";
 import type { EstatePlan } from "@/lib/estate";
-import { demoFamilies, familyOfCase, verifyFamily } from "@/lib/families";
+import { demoFamilies, familyOfCase, relativesForPlan, verifyFamily } from "@/lib/families";
 import type { DemoFamily } from "@/lib/families";
 import { familyCases } from "@/lib/pizon";
 
@@ -32,6 +32,33 @@ const draft: EstatePlan = {
 };
 
 describe("Famílias fictícias e versões das instruções", () => {
+  it("lista somente os parentes da família A para Antônio, mesmo com o caso Beta selecionado", () => {
+    expect(relativesForPlan("antonio", "kenji")?.names).toEqual([
+      "José Almeida",
+      "Roberto Almeida",
+      "Lucas Almeida",
+    ]);
+    expect(family("alpha").plan.beneficiaries.map((person) => person.share)).toEqual([60, 40]);
+  });
+
+  it("lista somente os parentes da família B para Yukio, mesmo com o caso Alpha selecionado", () => {
+    expect(relativesForPlan("yukio", "lucas")?.names).toEqual([
+      "Akira Takahashi",
+      "Hiroshi Takahashi",
+      "Kenji Takahashi",
+    ]);
+    expect(family("beta").plan.beneficiaries.map((person) => person.share)).toEqual([50, 30, 20]);
+  });
+
+  it("usa a família do caso selecionado para conta própria, sem inventar parentes para outros casos", () => {
+    expect(relativesForPlan("conta-google", "kenji")?.names).toEqual([
+      "Akira Takahashi",
+      "Hiroshi Takahashi",
+      "Kenji Takahashi",
+    ]);
+    expect(relativesForPlan("conta-google", "sofia")).toBeNull();
+  });
+
   it("pré-carrega Alpha na Jurisdição A e Beta na Jurisdição B, cada uma ligada ao seu titular", () => {
     expect(demoFamilies.map((item) => item.title)).toEqual([
       "Família Fictícia Alpha (Jurisdição A)",
