@@ -1,10 +1,14 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
 import {
+  Building2,
+  Car,
+  ChartNoAxesCombined,
   Check,
   Coins,
   FilePenLine,
   History,
+  House,
   KeyRound,
   Landmark,
   Lock,
@@ -13,6 +17,7 @@ import {
   ShieldCheck,
   Trash2,
   UsersRound,
+  Wallet,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,6 +47,14 @@ const statusLabels: Record<PlanStatus, string> = {
   active: "DISPOSIÇÃO VIGENTE",
   revoked: "REVOGADA · EM ALTERAÇÃO",
 };
+
+const assetSuggestions = [
+  { name: "Imóvel / Matrícula", icon: House },
+  { name: "Cotas de Empresa / Participação", icon: Building2 },
+  { name: "Investimentos / Fundos Financeiros", icon: ChartNoAxesCombined },
+  { name: "Bens Digitais / Criptoativos", icon: Wallet },
+  { name: "Veículo / Outro Bem", icon: Car },
+];
 
 interface RowEditorProps {
   label: string;
@@ -336,6 +349,27 @@ export function PlanningPage(): ReactElement {
                     setAssetValue("");
                   }}
                 >
+                  <div
+                    className="flex min-w-0 flex-wrap gap-2 sm:col-span-3"
+                    role="group"
+                    aria-label="Sugestões de ativos fictícios"
+                  >
+                    {assetSuggestions.map(({ name, icon: Icon }) => (
+                      <Button
+                        key={name}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-auto min-h-9 max-w-full whitespace-normal py-2 text-left"
+                        onClick={() => {
+                          setAssetName(name);
+                        }}
+                      >
+                        <Icon className="shrink-0 text-primary" />
+                        {name}
+                      </Button>
+                    ))}
+                  </div>
                   <label className="text-xs text-muted-foreground">
                     Ativo ou cota
                     <input
