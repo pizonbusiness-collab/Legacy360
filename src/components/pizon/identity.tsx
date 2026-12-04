@@ -19,7 +19,8 @@ import {
   roleChoice,
   roleNames,
   roleSummaries,
-  roles,
+  mayActivate,
+  openRoles,
 } from "@/lib/access";
 import type { Profile, Role } from "@/lib/access";
 import { lovable } from "@/integrations/lovable";
@@ -122,13 +123,13 @@ function GoogleAccess(): ReactElement {
               className="field mt-2"
               value={active?.role ?? "heir"}
               onChange={(event) => {
-                const chosen = roles.find((item) => item === event.target.value);
+                const chosen = openRoles(state.staff).find((item) => item === event.target.value);
                 if (chosen !== undefined) {
                   state.setGoogleRole(chosen);
                 }
               }}
             >
-              {roles.map((item) => (
+              {openRoles(state.staff).map((item) => (
                 <option key={item} value={item}>
                   {roleChoice(item)}
                 </option>
@@ -278,13 +279,13 @@ export function IdentityDialog(): ReactElement {
                 className="field profile-choice mt-2"
                 value={role}
                 onChange={(event) => {
-                  const chosen = roles.find((item) => item === event.target.value);
+                  const chosen = openRoles(state.staff).find((item) => item === event.target.value);
                   if (chosen !== undefined) {
                     setRole(chosen);
                   }
                 }}
               >
-                {roles.map((item) => (
+                {openRoles(state.staff).map((item) => (
                   <option key={item} value={item}>
                     {roleChoice(item)}
                   </option>
@@ -331,11 +332,12 @@ export function IdentityDialog(): ReactElement {
                   </span>
                 );
                 if (only !== undefined) {
+                  const locked = !mayActivate(only, state.staff);
                   return (
                     <Button
                       key={card.id}
                       variant="outline"
-                      disabled={state.scanning}
+                      disabled={state.scanning || locked}
                       aria-pressed={active}
                       data-testid={`quick-${card.id}`}
                       className={`h-auto w-full justify-start gap-3 whitespace-normal px-3 py-2.5 text-left ${active ? "border-primary" : ""}`}
@@ -344,7 +346,15 @@ export function IdentityDialog(): ReactElement {
                       }}
                     >
                       <UsersRound className="shrink-0 text-primary" />
-                      {body}
+                      <span className="min-w-0">
+                        {body}
+                        {locked && (
+                          <span className="mt-1 block text-xs leading-5 text-gold">
+                            Só para conta Google autorizada: entre com Google e escolha este perfil
+                            em “Perfil desta conta”.
+                          </span>
+                        )}
+                      </span>
                     </Button>
                   );
                 }

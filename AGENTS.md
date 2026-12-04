@@ -64,6 +64,7 @@ them unused.
 - App icons are CDN asset pointers; the favicon stays in public.
 - Derive lineage profiles from the active case; mark ancestors beyond the known chain as unavailable, never inventing relationships or shares.
 - Profiles and access control are a session-only simulation: every permission check goes through the pure helpers in `src/lib/access.ts` (role → permission grants), never inline role comparisons in components, so a new role or permission is one data change. Never present it as real authentication or real Gov.br.
+- Privileged roles need a server-confirmed Google account: `mayActivate` (`src/lib/access.ts`).
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents, because non-notary profiles see only their own audit rows.
 - Living-holder planning rules: `src/lib/estate.ts`; plans are per profile in the provider.
 - Balcão Express services, templates and legal force are data in `src/lib/express.ts`; every issue goes through provider `issueExpress`, so each gets an audit entry.

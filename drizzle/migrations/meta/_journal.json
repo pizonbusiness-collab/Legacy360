@@ -22,6 +22,13 @@
       "when": 1796231811035,
       "tag": "0002_lock_boletim_edicoes",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796372586757,
+      "tag": "0003_create_user_roles",
+      "breakpoints": true
     }
   ]
 }

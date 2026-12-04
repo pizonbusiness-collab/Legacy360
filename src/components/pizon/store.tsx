@@ -5,6 +5,11 @@ import type { FamilyCase, Jurisdiction, LedgerEvent } from "@/lib/pizon";
 import {
   ACCESS_RULE,
   LGPD_DENIED,
+  STAFF_ONLY,
+  grantedRole,
+  isPrivileged,
+  mayActivate,
+  visitorProfile,
   LGPD_RULE,
   actorLabel,
   can,
@@ -12,7 +17,6 @@ import {
   caseHolder,
   customProfile,
   demoHeir,
-  demoProfiles,
   googleProfile,
   isGoogleProfile,
   isPhotoLink,
@@ -25,6 +29,7 @@ import {
 import type { GoogleAccount, Profile, ProfileDraft, Role } from "@/lib/access";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { getStaffAccess } from "@/lib/staff.functions";
 import { EXPRESS_RULE, GOV_RULE, expressServices, sealCode } from "@/lib/express";
 import {
   BILLING_RULE,
@@ -144,6 +149,7 @@ interface PizonState {
   openDemoCase: (person: FamilyCase) => Promise<void>;
   createProfile: (draft: ProfileDraft) => void;
   googleAccount: GoogleAccount | null;
+  staff: boolean;
   setGoogleRole: (role: Role) => void;
   signOutGoogle: () => void;
   savePlan: (next: EstatePlan, action: string) => void;
@@ -183,7 +189,7 @@ const noWitnesses = Array.from({ length: TRUSTED_TOTAL }, () => false);
 const PizonContext = createContext<PizonState | null>(null);
 const firstCase = familyCases[0];
 const firstRule = jurisdictions[1];
-const firstProfile = demoProfiles.find((item) => item.role === "notary");
+const firstProfile = visitorProfile;
 const PLAN_RULE = "Planejamento sucessório · disposição em vida";
 const starterPlans: Array<OwnedPlan> = demoFamilies.map((family) => ({
   owner: family.holderId,
@@ -205,8 +211,17 @@ function signOutGoogle(): void {
   void supabase.auth.signOut();
 }
 
+// Any refusal (no session, 403, network) means no privileged role.
+async function confirmStaff(): Promise<boolean> {
+  try {
+    return (await getStaffAccess()).notary;
+  } catch {
+    return false;
+  }
+}
+
 export function PizonProvider({ children }: { children: ReactNode }): ReactElement {
-  if (firstCase === undefined || firstRule === undefined || firstProfile === undefined) {
+  if (firstCase === undefined || firstRule === undefined) {
     throw new Error("Casos de demonstração indisponíveis");
   }
   const [selected, setSelected] = useState(firstCase);
@@ -290,7 +305,30 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
 
   const [googleAccount, setGoogleAccount] = useState<GoogleAccount | null>(null);
   const googleRef = useRef<Profile | null>(null);
+  // True only after the server confirmed the signed-in Google account holds the privileged role.
+  const [staff, setStaff] = useState(false);
   useEffect(() => {
+    async function verifyStaff(account: GoogleAccount): Promise<void> {
+      const confirmed = await confirmStaff();
+      const wanted = parseRole(window.localStorage.getItem(GOOGLE_ROLE_KEY));
+      const next = googleProfile(account, wanted);
+      if (googleRef.current?.id !== next.id) {
+        return;
+      }
+      setStaff(confirmed);
+      if (!confirmed || !isPrivileged(wanted)) {
+        return;
+      }
+      googleRef.current = next;
+      setCustomProfiles((current) => current.map((item) => (item.id === next.id ? next : item)));
+      setProfile((current) => (current.id === next.id ? next : current));
+      void append(
+        `Permissão de ${roleLabels[wanted]} confirmada no servidor`,
+        ACCESS_RULE,
+        actorLabel(next),
+      );
+    }
+
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "INITIAL_SESSION" && event !== "SIGNED_IN" && event !== "SIGNED_OUT") {
         return;
@@ -302,6 +340,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
           return;
         }
         googleRef.current = null;
+        setStaff(false);
         setGoogleAccount(null);
         setCustomProfiles((current) => current.filter((item) => item.id !== previous.id));
         setProfile((current) => (current.id === previous.id ? firstProfile : current));
@@ -318,7 +357,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       }
       const entered = googleProfile(
         account,
-        parseRole(window.localStorage.getItem(GOOGLE_ROLE_KEY)),
+        grantedRole(parseRole(window.localStorage.getItem(GOOGLE_ROLE_KEY)), false),
       );
       if (previous?.id === entered.id) {
         return;
@@ -338,11 +377,15 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         ACCESS_RULE,
         actorLabel(entered),
       );
+      // Deferred: the auth client must leave this callback before the token is read again.
+      setTimeout(() => {
+        void verifyStaff(account);
+      }, 0);
     });
     return (): void => {
       data.subscription.unsubscribe();
     };
-  }, [append, firstProfile]);
+  }, [append]);
 
   function setGoogleRole(role: Role): void {
     const previous = googleRef.current;
@@ -350,6 +393,10 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       return;
     }
     const next = googleProfile(googleAccount, role);
+    if (!mayActivate(next, staff)) {
+      refuse(next);
+      return;
+    }
     googleRef.current = next;
     window.localStorage.setItem(GOOGLE_ROLE_KEY, role);
     setCustomProfiles((current) => current.map((item) => (item.id === next.id ? next : item)));
@@ -426,7 +473,20 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     return runScan(document, profile);
   }
 
-  function activate(next: Profile): void {
+  function refuse(next: Profile): void {
+    setError(STAFF_ONLY);
+    void append(
+      `ACESSO NEGADO · perfil ${roleLabels[next.role]} sem autorização verificada no servidor`,
+      ACCESS_RULE,
+      actorLabel(profile),
+    );
+  }
+
+  function activate(next: Profile): boolean {
+    if (!mayActivate(next, staff)) {
+      refuse(next);
+      return false;
+    }
     setProfile(next);
     setError("");
     setAccessDenied(false);
@@ -435,6 +495,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       ACCESS_RULE,
       actorLabel(next),
     );
+    return true;
   }
 
   function openDemoCase(person: FamilyCase): Promise<void> {
@@ -442,15 +503,16 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
       return runScan(person.document, profile);
     }
     const next = demoHeir(person);
-    activate(next);
+    if (!activate(next)) {
+      return Promise.resolve();
+    }
     return runScan(person.document, next);
   }
 
   function switchProfile(next: Profile): void {
-    if (next.id === profile.id) {
+    if (next.id === profile.id || !activate(next)) {
       return;
     }
-    activate(next);
     const own = familyCases.find(
       (item) => normalizeDocument(item.document) === normalizeDocument(next.document),
     );
@@ -465,7 +527,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     if (googleRef.current !== null) {
       signOutGoogle();
     }
-    if (firstProfile === undefined || profile.id === firstProfile.id || isGoogleProfile(profile)) {
+    if (profile.id === firstProfile.id || isGoogleProfile(profile)) {
       return;
     }
     setProfile(firstProfile);
@@ -476,6 +538,10 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
 
   function createProfile(draft: ProfileDraft): void {
     const created = customProfile(draft, `custom-${String(customProfiles.length + 1)}`);
+    if (!mayActivate(created, staff)) {
+      refuse(created);
+      return;
+    }
     setCustomProfiles((current) => [...current, created]);
     setVerifiedIds((current) => [...current, created.id]);
     void append(
@@ -817,6 +883,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         openDemoCase,
         createProfile,
         googleAccount,
+        staff,
         setGoogleRole,
         signOutGoogle,
         savePlan,

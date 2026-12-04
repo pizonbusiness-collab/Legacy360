@@ -15,6 +15,11 @@ import {
   quickAccess,
   quickProfiles,
   visibleEvents,
+  grantedRole,
+  isPrivileged,
+  mayActivate,
+  openRoles,
+  visitorProfile,
 } from "@/lib/access";
 import type { Profile, ProfileDraft } from "@/lib/access";
 import {
@@ -247,5 +252,33 @@ describe("quick access cards", () => {
     for (const card of quickAccess) {
       expect(quickProfiles(card.profiles)).toHaveLength(card.profiles.length);
     }
+  });
+});
+
+describe("perfil privilegiado só com permissão verificada no servidor", () => {
+  it("visitante começa sem nenhuma permissão e não vê nenhum caso", () => {
+    expect(isPrivileged(visitorProfile.role)).toBe(false);
+    expect(can(visitorProfile, "globalAudit")).toBe(false);
+    expect(familyCases.some((item) => canViewCase(visitorProfile, item))).toBe(false);
+    expect(visibleEvents(visitorProfile, [])).toEqual([]);
+  });
+  it("Tabelião de demonstração ou digitado nunca é ativado, mesmo com conta autorizada", () => {
+    const demo = demoProfiles.find((item) => item.role === "notary");
+    expect(demo !== undefined && mayActivate(demo, false)).toBe(false);
+    expect(demo !== undefined && mayActivate(demo, true)).toBe(false);
+  });
+  it("conta Google só vira Analista / Tabelião quando o servidor confirma", () => {
+    const account = { id: "a1b2c3d4-0000", name: "Conta Teste", email: "teste@example.com" };
+    const notary = googleProfile(account, "notary");
+    expect(mayActivate(notary, false)).toBe(false);
+    expect(mayActivate(notary, true)).toBe(true);
+    expect(grantedRole("notary", false)).toBe("heir");
+    expect(grantedRole("notary", true)).toBe("notary");
+    expect(openRoles(false)).toEqual(["holder", "heir"]);
+    expect(openRoles(true)).toEqual(["holder", "heir", "notary"]);
+  });
+  it("Investidor e Herdeiro de demonstração continuam livres", () => {
+    const open = demoProfiles.filter((item) => item.role !== "notary");
+    expect(open.every((item) => mayActivate(item, false))).toBe(true);
   });
 });

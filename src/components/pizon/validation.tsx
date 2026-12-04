@@ -349,7 +349,7 @@ export function ValidationPage(): ReactElement {
                 {!validator && (
                   <p className="mb-4 border-l-2 border-gold bg-gold/5 p-3 text-xs leading-5 text-gold">
                     Você indica as pessoas; a confirmação é feita pelo Tabelião / Auditor Oficial.
-                    Use “Trocar Perfil / Criar Conta” no topo para entrar como Tabelião em 1 clique.
+                    Só uma conta Google autorizada entra como Analista / Tabelião.
                   </p>
                 )}
                 <div className="space-y-3">

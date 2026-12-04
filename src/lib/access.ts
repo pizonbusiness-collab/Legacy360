@@ -1,6 +1,6 @@
 import type { FamilyCase, LedgerEvent } from "@/lib/pizon";
 
-export type Role = "heir" | "holder" | "notary";
+export type Role = "visitor" | "heir" | "holder" | "notary";
 export type Permission =
   | "claimOwnLineage"
   | "planEstate"
@@ -33,6 +33,7 @@ export const roleLabels: Record<Role, string> = {
   heir: "Herdeiro / Requerente",
   holder: "Titular em Vida",
   notary: "Tabelião / Auditor Oficial",
+  visitor: "Visitante",
 };
 
 // Everyday names for the Identidade & Acesso window; `roleLabels` stays the audit wording.
@@ -40,12 +41,14 @@ export const roleNames: Record<Role, string> = {
   heir: "Herdeiro",
   holder: "Investidor",
   notary: "Analista / Tabelião",
+  visitor: "Visitante",
 };
 
 export const roleSummaries: Record<Role, string> = {
   heir: "Consulta e recebe a herança",
   holder: "Deixa a herança e define beneficiários",
   notary: "Conferência e auditoria",
+  visitor: "Conhece a demonstração sem permissões",
 };
 
 export function roleChoice(role: Role): string {
@@ -56,7 +59,38 @@ const grants: Record<Role, ReadonlyArray<Permission>> = {
   heir: ["claimOwnLineage"],
   holder: ["planEstate"],
   notary: ["mediateConflicts", "validateWitnesses", "globalAudit", "humanReview"],
+  visitor: [],
 };
+
+// Every visitor starts here: no permission at all until a profile is chosen.
+export const visitorProfile: Profile = {
+  id: "visitante",
+  name: "Visitante",
+  document: "VISITANTE",
+  role: "visitor",
+  quickLabel: "Visitante",
+};
+
+export const STAFF_ONLY =
+  "Perfil restrito: só uma conta Google autorizada entra como Analista / Tabelião.";
+
+// A role that reaches other people's cases is privileged: only a Google account whose role the
+// server confirmed (`staff`) may hold it. Demo and typed profiles never can.
+export function isPrivileged(role: Role): boolean {
+  return grants[role].includes("globalAudit");
+}
+
+export function mayActivate(profile: Profile, staff: boolean): boolean {
+  return !isPrivileged(profile.role) || (staff && isGoogleProfile(profile));
+}
+
+export function openRoles(staff: boolean): Array<Role> {
+  return roles.filter((item) => staff || !isPrivileged(item));
+}
+
+export function grantedRole(role: Role, staff: boolean): Role {
+  return isPrivileged(role) && !staff ? "heir" : role;
+}
 
 export const LGPD_DENIED =
   "ACESSO NEGADO (LGPD) — Você só tem permissão para rastrear a sua própria linhagem documental.";
