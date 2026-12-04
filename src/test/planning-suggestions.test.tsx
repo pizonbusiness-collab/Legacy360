@@ -22,7 +22,7 @@ describe("sugestões de ativos", () => {
       </form>,
     );
     expect(onSelect).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name, exact: true }));
+    fireEvent.click(screen.getByRole("button", { name }));
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(name);
     expect(onSubmit).not.toHaveBeenCalled();
   });
