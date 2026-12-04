@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Building2, Car, ChartNoAxesCombined, House, Wallet } from "lucide-react";
+import { Building2, Car, ChartNoAxesCombined, Gem, House, Lightbulb, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const suggestions = [
@@ -8,6 +8,8 @@ const suggestions = [
   { name: "Investimentos / Fundos Financeiros", icon: ChartNoAxesCombined },
   { name: "Bens Digitais / Criptoativos", icon: Wallet },
   { name: "Veículo / Outro Bem", icon: Car },
+  { name: "Propriedade Intelectual / Marcas", icon: Lightbulb },
+  { name: "Obras de Arte / Joias", icon: Gem },
 ];
 
 export function AssetSuggestions({ onSelect }: { onSelect: (name: string) => void }): ReactElement {

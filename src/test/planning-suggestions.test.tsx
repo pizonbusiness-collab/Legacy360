@@ -13,6 +13,8 @@ describe("sugestões de ativos", () => {
     "Investimentos / Fundos Financeiros",
     "Bens Digitais / Criptoativos",
     "Veículo / Outro Bem",
+    "Propriedade Intelectual / Marcas",
+    "Obras de Arte / Joias",
   ])("seleciona %s em um clique sem enviar o cadastro", (name) => {
     const onSelect = vi.fn<(name: string) => void>();
     const onSubmit = vi.fn<() => void>();
