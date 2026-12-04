@@ -10,6 +10,7 @@ import {
   Lock,
   Pencil,
   Plus,
+  Save,
   ShieldCheck,
   Trash2,
   UsersRound,
@@ -497,8 +498,8 @@ export function PlanningPage(): ReactElement {
                     />
                   </label>
                   <Button type="submit" variant="outline" disabled={!heirReady}>
-                    <Plus />
-                    Nomear
+                    <Save />
+                    Salvar
                   </Button>
                 </form>
               )}
