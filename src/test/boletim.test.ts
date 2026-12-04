@@ -9,6 +9,7 @@ import {
   editionFrom,
   feedSources,
   isRelevant,
+  isWorldRelevant,
   linaQuestion,
   minutesToNextSync,
   parseFeed,
@@ -17,7 +18,15 @@ import {
 import type { FeedSource, NewsItem, NewsTheme } from "@/lib/boletim";
 
 function themeOfName(name: string): NewsTheme {
-  return themeOf(name === "imoveis" ? "imóvel" : name === "financas" ? "imposto" : name === "notarial" ? "testamento" : "julgamento");
+  return themeOf(
+    name === "imoveis"
+      ? "imóvel"
+      : name === "financas"
+        ? "imposto"
+        : name === "notarial"
+          ? "testamento"
+          : "julgamento",
+  );
 }
 
 const general: FeedSource = { tag: "CONJUR", url: "https://example.com/rss", always: false };
@@ -96,6 +105,21 @@ describe("Boletim Oficial & Gazeta Cartorial", () => {
       story("Inventário em cartório fica mais rápido", "2026-12-02T10:00:00.000Z", "C"),
     ]);
     expect(edition.slice(0, 3).map((entry) => entry.source)).toEqual(["C", "B", "A"]);
+  });
+
+  it("nas fontes de fora do Brasil, aceita só herança e cartório em inglês ou espanhol", () => {
+    expect(isWorldRelevant("New rules on cross-border succession and wills", "")).toBe(true);
+    expect(isWorldRelevant("Apostille: 14th International Forum on the e-APP", "")).toBe(true);
+    expect(isWorldRelevant("Nueva ley de herencia y testamento digital", "")).toBe(true);
+    expect(isWorldRelevant("Working Group on Insurer Insolvency meets", "Second session.")).toBe(
+      false,
+    );
+  });
+
+  it("toda fonte de fora do Brasil em outra língua avisa a língua na etiqueta", () => {
+    const outside = feedSources.filter((source) => source.foreign === true);
+    expect(outside.length).toBeGreaterThan(0);
+    expect(outside.every((source) => /EM (?:INGLÊS|ESPANHOL)$/u.test(source.tag))).toBe(true);
   });
 
   it("cada fonte aparece uma só vez e usa endereço seguro", () => {

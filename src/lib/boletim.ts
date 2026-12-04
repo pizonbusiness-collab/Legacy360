@@ -32,6 +32,9 @@ export interface FeedSource {
   url: string;
   // Sources that only publish notary news skip the keyword filter.
   always: boolean;
+  // Sources outside Brazil that publish in English or Spanish: filtered by `worldTopics`, and
+  // the tag says the language, because the headline stays as the source wrote it.
+  foreign?: true;
 }
 
 // Public bodies and official notary entities only, each feed checked live before it was added.
@@ -109,6 +112,58 @@ export const feedSources: Array<FeedSource> = [
     tag: "CÂMARA · DIREITOS HUMANOS",
     url: "https://www.camara.leg.br/noticias/rss/dinamico/DIREITOS-HUMANOS",
     always: false,
+  },
+  { tag: "ANOREG/DF · CARTÓRIOS", url: "https://anoregdf.org.br/feed/", always: false },
+  { tag: "CNB/ES · TABELIONATO DE NOTAS", url: "https://cnbes.org.br/feed/", always: false },
+  { tag: "CNB/AM · TABELIONATO DE NOTAS", url: "https://www.cnbam.org.br/feed/", always: false },
+  // Outside Brazil: international bodies and official notary councils.
+  {
+    tag: "ONU NEWS · DIREITO",
+    url: "https://news.un.org/feed/subscribe/pt/news/topic/law-and-crime-prevention/feed/rss.xml",
+    always: false,
+  },
+  { tag: "PORTUGAL · CONSELHO DA MAGISTRATURA", url: "https://www.csm.org.pt/feed/", always: false },
+  {
+    tag: "PARLAMENTO EUROPEU · EM INGLÊS",
+    url: "https://www.europarl.europa.eu/rss/committee/juri/pt.xml",
+    always: false,
+    foreign: true,
+  },
+  {
+    tag: "HAIA · CONFERÊNCIA HCCH · EM INGLÊS",
+    url: "https://www.hcch.net/en/news-archive/rss",
+    always: false,
+    foreign: true,
+  },
+  {
+    tag: "NOTÁRIOS DA EUROPA · EM INGLÊS",
+    url: "https://www.notariesofeurope.eu/en/feed/",
+    always: false,
+    foreign: true,
+  },
+  {
+    tag: "REGISTROS DE IMÓVEIS DA EUROPA · EM INGLÊS",
+    url: "https://www.elra.eu/feed/",
+    always: false,
+    foreign: true,
+  },
+  {
+    tag: "NOTARIADO INTERNACIONAL · EM ESPANHOL",
+    url: "https://www.onpi.org.ar/feed/",
+    always: false,
+    foreign: true,
+  },
+  {
+    tag: "NOTARIADO ARGENTINO · EM ESPANHOL",
+    url: "https://www.cfna.org.ar/feed/",
+    always: false,
+    foreign: true,
+  },
+  {
+    tag: "NOTÁRIOS DO CHILE · EM ESPANHOL",
+    url: "https://www.notariosyconservadores.cl/feed/",
+    always: false,
+    foreign: true,
   },
 ];
 
@@ -229,6 +284,16 @@ export function isRelevant(title: string, text: string): boolean {
   return inTitle || inText.size >= 2;
 }
 
+// The same subjects in English and Spanish, for the sources outside Brazil.
+const worldTopics =
+  /inherit|probate|\bheirs?\b|\bwills?\b|succession|\bestates?\b|notar|apostille|e-app|land regist|herencia|hereder|testament|sucesi[oó]n|sucesor|escritura|registro civil|registro de la propiedad/giu;
+
+export function isWorldRelevant(title: string, text: string): boolean {
+  const inTitle = title.match(worldTopics) !== null;
+  const inText = new Set((text.match(worldTopics) ?? []).map((term) => term.toLowerCase()));
+  return inTitle || inText.size >= 2;
+}
+
 const themeRules: Array<{ theme: NewsTheme; pattern: RegExp }> = [
   { theme: "imoveis", pattern: /im[oó]ve|imobili|fundi[aá]ri|usucapi|matr[ií]cula|moradia/iu },
   {
@@ -340,7 +405,8 @@ export function parseFeed(xml: string, source: FeedSource): Array<NewsItem> {
       title !== "" &&
       url !== null &&
       !Number.isNaN(published) &&
-      (source.always || isRelevant(title, text))
+      (source.always ||
+        (source.foreign === true ? isWorldRelevant(title, text) : isRelevant(title, text)))
     ) {
       found.push({
         source: source.tag,
@@ -362,7 +428,7 @@ function newestFirst(items: Array<NewsItem>): Array<NewsItem> {
 }
 
 const succession =
-  /heran[cç]a|herdeir|invent[aá]ri|testament|partilha|sucess[aã]o|sucess[oõ]es|sucess[oó]ri|itcmd|esp[oó]lio|mea[cç][aã]o|quinh[aãoõ]|heredit[aá]ri|usucapi/iu;
+  /heran[cç]a|herdeir|invent[aá]ri|testament|partilha|sucess[aã]o|sucess[oõ]es|sucess[oó]ri|itcmd|esp[oó]lio|mea[cç][aã]o|quinh[aãoõ]|heredit[aá]ri|usucapi|inherit|probate|\bheirs?\b|\bwills?\b|succession|herencia|hereder|sucesi[oó]n/iu;
 
 // The carousel is about inheritance first: news on heirs, inventories and wills opens it.
 export function aboutSuccession(item: NewsItem): boolean {
