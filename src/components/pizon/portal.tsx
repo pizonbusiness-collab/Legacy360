@@ -2,10 +2,17 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { History, Landmark, LoaderCircle, RefreshCw, Search, Trash2 } from "lucide-react";
+import { History, KeyRound, Landmark, LoaderCircle, RefreshCw, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askPortal } from "@/lib/portal.functions";
-import { PORTAL_NOTE, notaryOffices, portalBlocks, portalTopics } from "@/lib/portal";
+import {
+  PORTAL_NOTE,
+  PORTAL_SIGN_IN,
+  notaryOffices,
+  portalBlocks,
+  portalTopics,
+} from "@/lib/portal";
+import { mayUseAi } from "@/lib/session";
 import { deletePortalSearch, listPortalSearches, savePortalSearch, savedAt } from "@/lib/history";
 import type { PortalRow } from "@/lib/history";
 import { PageHeading } from "./shell";
@@ -15,9 +22,10 @@ export function PortalPage(): ReactElement {
   const [draft, setDraft] = useState("");
   const [asked, setAsked] = useState("");
   const ask = useServerFn(askPortal);
-  const { googleAccount } = usePizon();
+  const { googleAccount, setIdentityOpen } = usePizon();
   const client = useQueryClient();
   const userId = googleAccount?.id ?? null;
+  const canSearch = mayUseAi(userId);
   const historyKey = ["portal-history", userId];
   const history = useQuery({
     queryKey: historyKey,
@@ -56,10 +64,10 @@ export function PortalPage(): ReactElement {
       setSaveProblem("Não consegui apagar essa pesquisa.");
     }
   }
-  const ready = draft.trim().length >= 3 && !search.isPending;
+  const ready = canSearch && draft.trim().length >= 3 && !search.isPending;
 
   function run(query: string, title: string): void {
-    if (search.isPending) {
+    if (search.isPending || !canSearch) {
       return;
     }
     setAsked(title);
@@ -76,6 +84,24 @@ export function PortalPage(): ReactElement {
         description="Busque tudo sobre cartórios e tabelionatos: notícias, mudanças na lei, documentos e serviços. As respostas vêm de buscas na internet feitas na hora."
       />
       <section className="panel p-5">
+        {canSearch ? null : (
+          <div
+            className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-primary/60 bg-primary/5 p-4"
+            data-testid="portal-sign-in"
+          >
+            <p className="min-w-0 flex-1 text-sm leading-6">{PORTAL_SIGN_IN}</p>
+            <Button
+              variant="outline"
+              className="h-10"
+              onClick={() => {
+                setIdentityOpen(true);
+              }}
+            >
+              <KeyRound />
+              Entrar com Google
+            </Button>
+          </div>
+        )}
         <form
           className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]"
           onSubmit={(event) => {
@@ -95,6 +121,7 @@ export function PortalPage(): ReactElement {
               className="field h-12 pl-11! text-sm!"
               value={draft}
               maxLength={300}
+              disabled={!canSearch}
               placeholder="Ex.: como fazer inventário em cartório"
               onChange={(event) => {
                 setDraft(event.target.value);
@@ -113,7 +140,7 @@ export function PortalPage(): ReactElement {
               type="button"
               variant="outline"
               className="h-10 text-sm"
-              disabled={search.isPending}
+              disabled={search.isPending || !canSearch}
               onClick={() => {
                 run(topic.query, topic.label);
               }}
@@ -257,7 +284,6 @@ export function PortalPage(): ReactElement {
           ))}
         </div>
       </section>
-
     </main>
   );
 }

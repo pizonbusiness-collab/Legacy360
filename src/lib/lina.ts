@@ -91,6 +91,7 @@ export const linaQuestionSchema = z.object({
 });
 export type LinaQuestion = z.infer<typeof linaQuestionSchema>;
 
+export const LINA_SIGN_IN = "Para conversar comigo, entre com sua conta Google.";
 export const LINA_FAILED = "Não consegui responder agora. Tente de novo em instantes.";
 export const LINA_EMPTY = "Não consegui montar uma resposta agora. Tente perguntar de outro jeito.";
 

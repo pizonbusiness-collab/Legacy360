@@ -1,12 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { linaQuestionSchema } from "@/lib/lina";
+import { LINA_SIGN_IN, linaQuestionSchema } from "@/lib/lina";
 
 // Lina's answer as a plain-text stream, so the chat shows the first words while the rest is
-// still being written. Same input check the chat always had; no account data is read here.
+// still being written. Each answer is paid, so only a valid session token gets one.
 export const Route = createFileRoute("/api/lina")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const { sessionUser } = await import("@/lib/session.server");
+        if ((await sessionUser(request)) === null) {
+          return Response.json({ error: LINA_SIGN_IN }, { status: 401 });
+        }
         const payload: unknown = await request.json().catch(() => null);
         const parsed = linaQuestionSchema.safeParse(payload);
         if (!parsed.success) {

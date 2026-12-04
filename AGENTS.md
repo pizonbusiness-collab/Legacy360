@@ -58,13 +58,12 @@ them unused.
 - Simulator modules are leaf routes under one root provider (state survives navigation).
 - Jurisdiction decisions use the pure data-driven legal engine: no per-rule branches.
 - Cases, billing, seals and audit are session-only (Web Crypto, chained hashes); never claim persistence, legal authentication or financial execution.
-- Generate Lina's answers only in `src/lib/lina.server.ts` (AI Gateway SDK, screen summary from `lina.tsx`), streamed as text by `/api/lina` so words show while the rest is written; `createLinaWriter`/`finishLinaAnswer` (`src/lib/lina.ts`) add the fixed AI reminder in code unless the reply is marked casual.
+- Generate Lina's answers only in `src/lib/lina.server.ts` (AI Gateway SDK, screen summary from `lina.tsx`), streamed as text by `/api/lina`; `createLinaWriter`/`finishLinaAnswer` (`src/lib/lina.ts`) add the fixed AI reminder in code unless the reply is marked casual.
 - AI Gateway model types: `bunx ai-gateway generate --model <slugs> --output src/integrations/lovable/ai-gateway` (lint-exempt).
-- Installable by manifest only; no service worker.
-- App icons are CDN asset pointers; the favicon stays in public.
+- PWA by manifest only, no service worker; icons are CDN asset pointers, favicon stays in public.
 - Derive lineage profiles from the active case; mark ancestors beyond the known chain as unavailable, never inventing relationships or shares.
 - Profiles and access control are a session-only simulation: every permission check goes through the pure helpers in `src/lib/access.ts` (role → permission grants), never inline role comparisons in components, so a new role or permission is one data change. Never present it as real auth or Gov.br.
-- Privileged roles and plan changes need a server-confirmed Google account: `mayActivate`/`mayEditPlan` (`src/lib/access.ts`).
+- A server-confirmed Google account gates privileged roles and plan changes (`mayActivate`/`mayEditPlan`, `src/lib/access.ts`) and every AI Gateway call (`sessionUser`, `requireSupabaseAuth`; UI `mayUseAi`).
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents.
 - Living-holder planning rules: `src/lib/estate.ts`; plans are per profile in the provider.
 - Balcão Express services, templates and legal force are data in `src/lib/express.ts`; every issue goes through provider `issueExpress`, so each gets an audit entry.

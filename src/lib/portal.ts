@@ -1,3 +1,5 @@
+export const PORTAL_SIGN_IN = "Para pesquisar, entre com sua conta Google.";
+
 export interface PortalTopic {
   id: string;
   label: string;

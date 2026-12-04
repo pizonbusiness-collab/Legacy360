@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SendHorizontal, Sparkles, X } from "lucide-react";
+import { KeyRound, SendHorizontal, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { z } from "zod";
-import { LINA_EMPTY, LINA_FAILED } from "@/lib/lina";
+import { LINA_EMPTY, LINA_FAILED, LINA_SIGN_IN } from "@/lib/lina";
+import { mayUseAi } from "@/lib/session";
+import { supabase } from "@/integrations/supabase/client";
 import type { LinaQuestion } from "@/lib/lina";
 import { visibleRecords } from "@/lib/express";
 import { useLocation } from "@tanstack/react-router";
@@ -51,9 +53,14 @@ async function streamLina(
   payload: LinaQuestion,
   onPiece: (piece: string) => void,
 ): Promise<LinaReply> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (token === undefined) {
+    return { answer: null, error: LINA_SIGN_IN };
+  }
   const response = await fetch("/api/lina", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify(payload),
   });
   if (!response.ok || response.body === null) {
@@ -70,6 +77,7 @@ export function LinaDock(): ReactElement {
   const [fresh, setMessages] = useState<Array<ChatMessage>>([]);
   const client = useQueryClient();
   const userId = state.googleAccount?.id ?? null;
+  const canAsk = mayUseAi(userId);
   const historyKey = ["lina-history", userId];
   // Loaded once per account: messages of this visit stay in `fresh`, so nothing shows twice.
   const past = useQuery({
@@ -180,6 +188,10 @@ export function LinaDock(): ReactElement {
     if (question.length < 2 || generated.isPending || writing !== null) {
       return;
     }
+    if (!canAsk) {
+      setDraft(question);
+      return;
+    }
     const history = messages
       .filter((message) => message.from === "user")
       .slice(-20)
@@ -277,8 +289,9 @@ export function LinaDock(): ReactElement {
             {messages.length === 0 ? (
               <>
                 <p className="lina-message">
-                  Olá, eu sou a Lina! 👋 Escreva sua dúvida ou escolha uma das perguntas abaixo e eu
-                  explico em linguagem simples.
+                  {canAsk
+                    ? "Olá, eu sou a Lina! 👋 Escreva sua dúvida ou escolha uma das perguntas abaixo e eu explico em linguagem simples."
+                    : "Olá, eu sou a Lina! 👋 Entre com sua conta Google e eu explico o que você quiser em linguagem simples."}
                 </p>
                 <p className="lina-message">{context}</p>
               </>
@@ -316,74 +329,91 @@ export function LinaDock(): ReactElement {
             <div ref={endRef} />
           </div>
           <div className="border-t border-border p-3">
-            <p className="mb-2 flex flex-wrap items-center gap-x-2 text-xs leading-5 text-muted-foreground">
-              {saveProblem === ""
-                ? userId === null
-                  ? "Entre com Google para guardar esta conversa."
-                  : "Conversa guardada na sua conta Google."
-                : saveProblem}
-              {userId !== null && messages.length > 0 ? (
-                <button
-                  type="button"
-                  className="underline underline-offset-2 hover:text-foreground"
-                  disabled={generated.isPending || writing !== null}
-                  onClick={() => {
-                    void forget(userId);
+            {canAsk ? (
+              <>
+                <p className="mb-2 flex flex-wrap items-center gap-x-2 text-xs leading-5 text-muted-foreground">
+                  {saveProblem === "" ? "Conversa guardada na sua conta Google." : saveProblem}
+                  {userId !== null && messages.length > 0 ? (
+                    <button
+                      type="button"
+                      className="underline underline-offset-2 hover:text-foreground"
+                      disabled={generated.isPending || writing !== null}
+                      onClick={() => {
+                        void forget(userId);
+                      }}
+                    >
+                      Apagar conversa
+                    </button>
+                  ) : null}
+                </p>
+                <details
+                  key={messages.length === 0 ? "initial" : "conversation"}
+                  open={messages.length === 0}
+                >
+                  <summary className="eyebrow mb-2 cursor-pointer">SUGESTÕES DE PERGUNTAS</summary>
+                  <div className="flex flex-wrap gap-1.5">
+                    {suggestions.map((suggestion) => (
+                      <Button
+                        key={suggestion}
+                        variant="outline"
+                        size="sm"
+                        disabled={generated.isPending || writing !== null}
+                        className="h-auto min-h-7 whitespace-normal px-2.5 py-1 text-left text-xs"
+                        onClick={() => {
+                          sendQuestion(suggestion);
+                        }}
+                      >
+                        {suggestion}
+                      </Button>
+                    ))}
+                  </div>
+                </details>
+                <form
+                  className="mt-3 flex gap-2"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    sendQuestion(draft);
                   }}
                 >
-                  Apagar conversa
-                </button>
-              ) : null}
-            </p>
-            <details
-              key={messages.length === 0 ? "initial" : "conversation"}
-              open={messages.length === 0}
-            >
-              <summary className="eyebrow mb-2 cursor-pointer">SUGESTÕES DE PERGUNTAS</summary>
-              <div className="flex flex-wrap gap-1.5">
-                {suggestions.map((suggestion) => (
-                  <Button
-                    key={suggestion}
-                    variant="outline"
-                    size="sm"
-                    disabled={generated.isPending || writing !== null}
-                    className="h-auto min-h-7 whitespace-normal px-2.5 py-1 text-left text-xs"
-                    onClick={() => {
-                      sendQuestion(suggestion);
+                  <Input
+                    value={draft}
+                    maxLength={600}
+                    aria-label="Sua pergunta para a Lina"
+                    placeholder="Pergunte o que quiser"
+                    className="h-9 text-xs"
+                    onChange={(event) => {
+                      setDraft(event.target.value);
                     }}
+                  />
+                  <Button
+                    type="submit"
+                    size="icon"
+                    className="size-9 shrink-0"
+                    aria-label="Enviar pergunta"
+                    disabled={generated.isPending || writing !== null || draft.trim().length < 2}
                   >
-                    {suggestion}
+                    <SendHorizontal />
                   </Button>
-                ))}
+                </form>
+              </>
+            ) : (
+              <div data-testid="lina-sign-in">
+                <p className="text-sm leading-6">{LINA_SIGN_IN}</p>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                  É rápido e gratuito. Assim a conversa também fica guardada para você.
+                </p>
+                <Button
+                  className="mt-3 h-10 w-full"
+                  onClick={() => {
+                    setOpen(false);
+                    state.setIdentityOpen(true);
+                  }}
+                >
+                  <KeyRound />
+                  Entrar com Google
+                </Button>
               </div>
-            </details>
-            <form
-              className="mt-3 flex gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                sendQuestion(draft);
-              }}
-            >
-              <Input
-                value={draft}
-                maxLength={600}
-                aria-label="Sua pergunta para a Lina"
-                placeholder="Pergunte o que quiser"
-                className="h-9 text-xs"
-                onChange={(event) => {
-                  setDraft(event.target.value);
-                }}
-              />
-              <Button
-                type="submit"
-                size="icon"
-                className="size-9 shrink-0"
-                aria-label="Enviar pergunta"
-                disabled={generated.isPending || writing !== null || draft.trim().length < 2}
-              >
-                <SendHorizontal />
-              </Button>
-            </form>
+            )}
             <p className="mt-3 text-xs leading-4 text-muted-foreground">
               Demonstração sem validade cartorial.
             </p>
