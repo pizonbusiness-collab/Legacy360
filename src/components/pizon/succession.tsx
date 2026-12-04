@@ -14,7 +14,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { canViewCase, roleLabels } from "@/lib/access";
+import { canViewCase, PLAN_ACCOUNT_ONLY, roleLabels } from "@/lib/access";
 import {
   allocatedShare,
   amendPlan,
@@ -187,7 +187,7 @@ export function DistributionBlock(): ReactElement | null {
               </span>
             </p>
           )}
-          {view.own ? (
+          {view.own && state.planEditable ? (
             <div className="mt-5 flex flex-wrap gap-3">
               {plan.status !== "active" && (
                 <Button
@@ -237,21 +237,21 @@ export function DistributionBlock(): ReactElement | null {
           ) : (
             <div className="mt-5">
               <p className="text-xs leading-5 text-muted-foreground">
-                Só o Titular em vida altera os percentuais ou revoga as instruções.
+                Exemplo só para leitura. {PLAN_ACCOUNT_ONLY}
               </p>
               <Button
                 variant="outline"
                 className="mt-3 h-auto min-h-9 whitespace-normal py-2"
-                onClick={() => {
-                  state.switchProfile(holder);
-                }}
+                onClick={state.planWithAccount}
               >
                 <FilePenLine />
-                Entrar como Titular em Vida para alterar ou revogar
+                {state.googleAccount === null
+                  ? "Entrar com Google para alterar"
+                  : "Usar minha conta Google como Investidor"}
               </Button>
             </div>
           )}
-          {view.own && draft !== null && (
+          {view.own && state.planEditable && draft !== null && (
             <form
               className="mt-5 rounded-md border border-border bg-background p-4"
               onSubmit={(event) => {

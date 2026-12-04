@@ -18,6 +18,7 @@ import {
   grantedRole,
   isPrivileged,
   mayActivate,
+  mayEditPlan,
   openRoles,
   visitorProfile,
 } from "@/lib/access";
@@ -276,6 +277,15 @@ describe("perfil privilegiado só com permissão verificada no servidor", () => 
     expect(grantedRole("notary", true)).toBe("notary");
     expect(openRoles(false)).toEqual(["holder", "heir"]);
     expect(openRoles(true)).toEqual(["holder", "heir", "notary"]);
+  });
+  it("plano só é alterado por conta Google confirmada no servidor; exemplos ficam só para leitura", () => {
+    const account = { id: "a1b2c3d4-0000", name: "Conta Teste", email: "teste@example.com" };
+    const demo = demoProfiles.find((item) => item.role === "holder");
+    expect(demo !== undefined && mayEditPlan(demo, false)).toBe(false);
+    expect(demo !== undefined && mayEditPlan(demo, true)).toBe(false);
+    expect(mayEditPlan(googleProfile(account, "holder"), false)).toBe(false);
+    expect(mayEditPlan(googleProfile(account, "holder"), true)).toBe(true);
+    expect(mayEditPlan(googleProfile(account, "heir"), true)).toBe(false);
   });
   it("Investidor e Herdeiro de demonstração continuam livres", () => {
     const open = demoProfiles.filter((item) => item.role !== "notary");

@@ -84,6 +84,15 @@ export function mayActivate(profile: Profile, staff: boolean): boolean {
   return !isPrivileged(profile.role) || (staff && isGoogleProfile(profile));
 }
 
+export const PLAN_ACCOUNT_ONLY =
+  "Para cadastrar, alterar ou revogar, entre com a sua conta Google. Os exemplos ficam só para leitura.";
+
+// Changing a plan needs an account the server confirmed (`account`); demo and typed profiles,
+// whose role the visitor picks freely, only read.
+export function mayEditPlan(profile: Profile, account: boolean): boolean {
+  return can(profile, "planEstate") && account && isGoogleProfile(profile);
+}
+
 export function openRoles(staff: boolean): Array<Role> {
   return roles.filter((item) => staff || !isPrivileged(item));
 }

@@ -9,6 +9,8 @@ import {
   grantedRole,
   isPrivileged,
   mayActivate,
+  mayEditPlan,
+  PLAN_ACCOUNT_ONLY,
   visitorProfile,
   LGPD_RULE,
   actorLabel,
@@ -29,7 +31,7 @@ import {
 import type { GoogleAccount, Profile, ProfileDraft, Role } from "@/lib/access";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { getStaffAccess } from "@/lib/staff.functions";
+import { getAccountAccess, getStaffAccess } from "@/lib/staff.functions";
 import { EXPRESS_RULE, GOV_RULE, expressServices, sealCode } from "@/lib/express";
 import {
   BILLING_RULE,
@@ -153,6 +155,8 @@ interface PizonState {
   setGoogleRole: (role: Role) => void;
   signOutGoogle: () => void;
   savePlan: (next: EstatePlan, action: string) => void;
+  planEditable: boolean;
+  planWithAccount: () => void;
   scan: (document: string) => Promise<void>;
   log: (action: string, ruleText?: string) => Promise<LedgerEvent>;
   setCountry: (id: string) => void;
@@ -215,6 +219,15 @@ function signOutGoogle(): void {
 async function confirmStaff(): Promise<boolean> {
   try {
     return (await getStaffAccess()).notary;
+  } catch {
+    return false;
+  }
+}
+
+// Any refusal (no session, network) means no confirmed account.
+async function confirmAccount(): Promise<boolean> {
+  try {
+    return (await getAccountAccess()).account;
   } catch {
     return false;
   }
@@ -307,15 +320,19 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
   const googleRef = useRef<Profile | null>(null);
   // True only after the server confirmed the signed-in Google account holds the privileged role.
   const [staff, setStaff] = useState(false);
+  // True only after the server confirmed a signed-in session: the gate for changing a plan.
+  const [signedIn, setSignedIn] = useState(false);
+  const planEditable = mayEditPlan(profile, signedIn);
   useEffect(() => {
     async function verifyStaff(account: GoogleAccount): Promise<void> {
-      const confirmed = await confirmStaff();
+      const [confirmed, known] = await Promise.all([confirmStaff(), confirmAccount()]);
       const wanted = parseRole(window.localStorage.getItem(GOOGLE_ROLE_KEY));
       const next = googleProfile(account, wanted);
       if (googleRef.current?.id !== next.id) {
         return;
       }
       setStaff(confirmed);
+      setSignedIn(known);
       if (!confirmed || !isPrivileged(wanted)) {
         return;
       }
@@ -341,6 +358,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         }
         googleRef.current = null;
         setStaff(false);
+        setSignedIn(false);
         setGoogleAccount(null);
         setCustomProfiles((current) => current.filter((item) => item.id !== previous.id));
         setProfile((current) => (current.id === previous.id ? firstProfile : current));
@@ -363,6 +381,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         return;
       }
       googleRef.current = entered;
+      setSignedIn(false);
       setGoogleAccount(account);
       setCustomProfiles((current) => [
         ...current.filter((item) => !isGoogleProfile(item)),
@@ -674,7 +693,36 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
     void log(receiptEvent(record), record.service === "dossier" ? BILLING_RULE : EXPRESS_RULE);
   }
 
+  // Read-only examples offer this: plan with the visitor's own confirmed account instead.
+  function planWithAccount(): void {
+    if (googleAccount === null) {
+      setIdentityOpen(true);
+      return;
+    }
+    const next = googleProfile(googleAccount, "holder");
+    googleRef.current = next;
+    window.localStorage.setItem(GOOGLE_ROLE_KEY, "holder");
+    setCustomProfiles((current) => current.map((item) => (item.id === next.id ? next : item)));
+    setProfile(next);
+    setError("");
+    setAccessDenied(false);
+    void append(
+      `Troca de perfil: ${actorLabel(profile)} → ${actorLabel(next)}`,
+      ACCESS_RULE,
+      actorLabel(next),
+    );
+  }
+
   function savePlan(next: EstatePlan, action: string): void {
+    if (!planEditable) {
+      setError(PLAN_ACCOUNT_ONLY);
+      void append(
+        "ACESSO NEGADO · alteração de plano sem conta Google confirmada no servidor",
+        ACCESS_RULE,
+        actorLabel(profile),
+      );
+      return;
+    }
     const owner = profile.id;
     const kind = versionKind(plan, next);
     const replaces = replacedNomination(plan, kind);
@@ -887,6 +935,8 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
         setGoogleRole,
         signOutGoogle,
         savePlan,
+        planEditable,
+        planWithAccount,
         scan,
         log,
         setCountry,
