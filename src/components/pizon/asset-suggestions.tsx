@@ -15,23 +15,23 @@ const suggestions = [
 export function AssetSuggestions({ onSelect }: { onSelect: (name: string) => void }): ReactElement {
   return (
     <div
-      className="flex min-w-0 flex-wrap gap-2 sm:col-span-3"
+      className="grid min-w-0 grid-cols-6 items-stretch gap-2.5 sm:col-span-3"
       role="group"
       aria-label="Sugestões de ativos fictícios"
     >
-      {suggestions.map(({ name, icon: Icon }) => (
+      {suggestions.map(({ name, icon: Icon }, index) => (
         <Button
           key={name}
           type="button"
           variant="outline"
           size="sm"
-          className="h-auto min-h-9 max-w-full whitespace-normal py-2 text-left"
+          className={`h-full min-h-20 min-w-0 flex-col gap-2 whitespace-normal rounded-md border-border bg-secondary/30 px-2 py-3 text-center text-xs leading-relaxed hover:border-primary/60 hover:bg-primary/10 sm:min-h-16 sm:flex-row sm:px-3 sm:text-left sm:text-sm ${index < 3 ? "col-span-2" : "col-span-3"}`}
           onClick={() => {
             onSelect(name);
           }}
         >
           <Icon className="shrink-0 text-primary" />
-          {name}
+          <span className="min-w-0 break-words">{name}</span>
         </Button>
       ))}
     </div>
