@@ -7,7 +7,8 @@ export const BOLETIM_TITLE = "Gazeta Cartorial & Boletim Jurídico";
 export const BOLETIM_BADGE = "ATUALIZAÇÃO HORÁRIA · FONTES OFICIAIS";
 export const CARD_COUNT = 4;
 export const EDITION_LIMIT = 16;
-export const PER_SOURCE = 6;
+// Low cap so the carousel spans many sources instead of a few busy ones.
+export const PER_SOURCE = 3;
 const SUMMARY_LIMIT = 220;
 const QUESTION_LIMIT = 600;
 
@@ -52,7 +53,8 @@ export const feedSources: Array<FeedSource> = [
     tag: "AGÊNCIA BRASIL · JUSTIÇA",
     url: "https://agenciabrasil.ebc.com.br/rss/justica/feed.xml",
     always: false,
-  },  { tag: "ARPEN BRASIL · REGISTRO CIVIL", url: "https://arpenbrasil.org.br/feed/", always: true },
+  },
+  { tag: "ARPEN BRASIL · REGISTRO CIVIL", url: "https://arpenbrasil.org.br/feed/", always: true },
   { tag: "STF · SUPREMO TRIBUNAL FEDERAL", url: "https://noticias.stf.jus.br/feed/", always: false },
   {
     tag: "TJPR · TRIBUNAL DE JUSTIÇA",
@@ -84,10 +86,35 @@ export const feedSources: Array<FeedSource> = [
     url: "https://agenciabrasil.ebc.com.br/rss/direitos-humanos/feed.xml",
     always: false,
   },
+  // State notary and registry entities: they also publish events, so the topic filter applies.
+  { tag: "CNB/RJ · TABELIONATO DE NOTAS", url: "https://www.cnbrj.org.br/feed/", always: false },
+  { tag: "SINOREG/SP · CARTÓRIOS", url: "https://www.sinoregsp.org.br/feed/", always: false },
+  { tag: "RIB/MG · REGISTRO DE IMÓVEIS", url: "https://www.corimg.org/feed/", always: false },
+  { tag: "ANOREG/PR · CARTÓRIOS", url: "https://www.anoregpr.org.br/feed/", always: false },
+  { tag: "ANOREG/RS · CARTÓRIOS", url: "https://www.anoregrs.org.br/feed/", always: false },
+  { tag: "ANOREG/BA · CARTÓRIOS", url: "https://www.anoregba.org.br/feed/", always: false },
+  { tag: "ANOREG/MT · CARTÓRIOS", url: "https://www.anoregmt.org.br/novo/feed/", always: false },
+  { tag: "ANOREG/CE · CARTÓRIOS", url: "https://www.anoregce.org.br/feed/", always: false },
+  { tag: "ANOREG/PB · CARTÓRIOS", url: "https://www.anoregpb.org.br/feed/", always: false },
+  { tag: "ANOREG/MA · CARTÓRIOS", url: "https://www.anoregma.org.br/feed/", always: false },
+  { tag: "ANOREG/AM · CARTÓRIOS", url: "https://www.anoregam.org.br/feed/", always: false },
+  { tag: "ANOREG/MS · CARTÓRIOS", url: "https://www.anoregms.org.br/feed/", always: false },
+  { tag: "TJBA · TRIBUNAL DE JUSTIÇA", url: "https://www.tjba.jus.br/portal/feed/", always: false },
+  {
+    tag: "CÂMARA · ADMINISTRAÇÃO PÚBLICA",
+    url: "https://www.camara.leg.br/noticias/rss/dinamico/ADMINISTRACAO-PUBLICA",
+    always: false,
+  },
+  {
+    tag: "CÂMARA · DIREITOS HUMANOS",
+    url: "https://www.camara.leg.br/noticias/rss/dinamico/DIREITOS-HUMANOS",
+    always: false,
+  },
 ];
 
 // Reserve that completes the carousel after the feed items. Every entry was checked against
-// its official page; untimed entries carry noon (Brasília) so the day never shifts.
+// its official page; untimed entries carry noon (Brasília) so the day never shifts. Keep the
+// list newest first.
 export const curatedNews: Array<NewsItem> = [
   {
     source: "CONGRESSO NACIONAL · SENADO",
@@ -97,6 +124,28 @@ export const curatedNews: Array<NewsItem> = [
     url: "https://www12.senado.leg.br/noticias/materias/2026/11/18/comissao-define-proximos-passos-para-analise-da-reforma-do-codigo-civil",
     publishedAt: "2026-11-18T21:24:00.000Z",
     timed: true,
+    theme: "justica",
+    curated: true,
+  },
+  {
+    source: "STJ · SUPERIOR TRIBUNAL DE JUSTIÇA",
+    title: "STJ afasta usucapião extraordinária de imóvel ocupado por descendente",
+    summary:
+      "Morar por muitos anos em um imóvel da herança ainda não partilhada não basta para virar dono: é preciso provar a posse como proprietário, decidiu a Quarta Turma.",
+    url: "https://www.stj.jus.br/sites/portalp/Paginas/Comunicacao/Noticias/2026/30092026-Ocupacao-prolongada-de-imovel-por-herdeiro-nao-basta-para-usucapiao.aspx",
+    publishedAt: "2026-09-30T15:00:00.000Z",
+    timed: false,
+    theme: "imoveis",
+    curated: true,
+  },
+  {
+    source: "STJ · SUPERIOR TRIBUNAL DE JUSTIÇA",
+    title: "STJ valida partilha amigável com divisão desigual dos quinhões",
+    summary:
+      "Herdeiros maiores e capazes podem combinar partes diferentes da herança, desde que haja cessão de direitos; o juiz confere apenas a regularidade e a vontade livre de cada um.",
+    url: "https://www.stj.jus.br/sites/portalp/Paginas/Comunicacao/Noticias/2026/06072026-E-possivel-partilha-amigavel-com-divisao-desigual-dos-quinhoes-hereditarios--decide-Terceira-Turma.aspx",
+    publishedAt: "2026-07-06T15:00:00.000Z",
+    timed: false,
     theme: "justica",
     curated: true,
   },
@@ -145,10 +194,32 @@ export const curatedNews: Array<NewsItem> = [
     theme: "notarial",
     curated: true,
   },
+  {
+    source: "CONGRESSO NACIONAL · SENADO",
+    title: "Aprovada na Câmara, regulamentação da reforma tributária vai a sanção",
+    summary:
+      "O PLP 108/2024 também uniformiza o limite do ITCMD, o imposto sobre heranças e doações, e prevê a cobrança por faixas em vez da alíquota máxima automática.",
+    url: "https://www12.senado.leg.br/noticias/materias/2025/12/18/aprovada-na-camara-regulamentacao-da-reforma-tributaria-vai-a-sancao",
+    publishedAt: "2025-12-18T19:39:00.000Z",
+    timed: true,
+    theme: "financas",
+    curated: true,
+  },
+  {
+    source: "CNJ",
+    title: "CNJ autoriza inventário e partilha extrajudicial mesmo com menores de idade",
+    summary:
+      "Inventário, partilha e divórcio consensuais podem ser feitos em cartório mesmo com herdeiros menores ou incapazes, se houver consenso; a escritura segue para o Ministério Público.",
+    url: "https://www.cnj.jus.br/cnj-autoriza-divorcio-inventario-e-partilha-extrajudicial-mesmo-com-menores-de-idade/",
+    publishedAt: "2024-08-20T15:00:00.000Z",
+    timed: false,
+    theme: "notarial",
+    curated: true,
+  },
 ];
 
 const topics =
-  /cart[oó]rio|tabeli|notari|registro civil|registro de im[oó]ve|registrador|sucess[aã]o|sucess[oõ]es|sucess[oó]ri|heran[cç]a|herdeir|testament|invent[aá]rio|partilha|usucapi|escritura|emolument|extrajudicial|apostila|certid[aãoõ]|c[oó]digo civil|uni[aã]o est[aá]vel|regulariza[cç][aã]o fundi[aá]ria|lgpd/giu;
+  /cart[oó]rio|tabeli|notari|registro civil|registro de im[oó]ve|registrador|sucess[aã]o|sucess[oõ]es|sucess[oó]ri|heran[cç]a|herdeir|testament|invent[aá]rio|partilha|usucapi|escritura|emolument|extrajudicial|apostila|certid[aãoõ]|c[oó]digo civil|uni[aã]o est[aá]vel|regulariza[cç][aã]o fundi[aá]ria|lgpd|itcmd|esp[oó]lio|mea[cç][aã]o|arrolamento|quinh[aãoõ]|heredit[aá]ri|cola[cç][aã]o de bens|regime de bens|pacto antenupcial|censec|e-notariado|alvar[aá] judicial/giu;
 
 // A headline on the subject is enough; a long text must touch it at least twice, so a
 // passing mention in an unrelated story does not count.
@@ -290,12 +361,28 @@ function newestFirst(items: Array<NewsItem>): Array<NewsItem> {
   return items.toSorted((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
 
-// Newest feed items first, with a cap per source; the curated reserve then completes the
+const succession =
+  /heran[cç]a|herdeir|invent[aá]ri|testament|partilha|sucess[aã]o|sucess[oõ]es|sucess[oó]ri|itcmd|esp[oó]lio|mea[cç][aã]o|quinh[aãoõ]|heredit[aá]ri|usucapi/iu;
+
+// The carousel is about inheritance first: news on heirs, inventories and wills opens it.
+export function aboutSuccession(item: NewsItem): boolean {
+  return succession.test(`${item.title} ${item.summary}`);
+}
+
+function successionFirst(items: Array<NewsItem>): Array<NewsItem> {
+  const ordered = newestFirst(items);
+  return [
+    ...ordered.filter((item) => aboutSuccession(item)),
+    ...ordered.filter((item) => !aboutSuccession(item)),
+  ];
+}
+
+// Inheritance news first, then the rest, each newest first, with a cap per source; the curated reserve then completes the
 // carousel, so it stays full when the feeds are down or bring too little.
 export function composeEdition(found: Array<NewsItem>): Array<NewsItem> {
   const edition: Array<NewsItem> = [];
   const perSource = new Map<string, number>();
-  for (const item of newestFirst(found)) {
+  for (const item of successionFirst(found)) {
     const used = perSource.get(item.source) ?? 0;
     const repeated = edition.some((other) => other.url === item.url || other.title === item.title);
     if (edition.length < EDITION_LIMIT && used < PER_SOURCE && !repeated) {

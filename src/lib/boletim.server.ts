@@ -8,7 +8,10 @@ export interface RefreshResult {
   feedsTotal: number;
 }
 
-const FEED_TIMEOUT_MS = 3000;
+const FEED_TIMEOUT_MS = 5000;
+// The server runtime keeps at most six outbound requests waiting at once; a seventh would
+// queue with its timeout already running, so the feeds are read in batches of this size.
+const BATCH = 6;
 
 // A feed that is down, slow or malformed counts as unavailable; the curated reserve covers it.
 async function readFeed(source: FeedSource): Promise<Array<NewsItem> | null> {
@@ -30,8 +33,21 @@ async function readFeed(source: FeedSource): Promise<Array<NewsItem> | null> {
   }
 }
 
+type Reading = Array<NewsItem> | null;
+
+async function readInBatches(
+  sources: Array<FeedSource>,
+  done: Array<Reading>,
+): Promise<Array<Reading>> {
+  if (sources.length === 0) {
+    return done;
+  }
+  const batch = await Promise.all(sources.slice(0, BATCH).map((source) => readFeed(source)));
+  return readInBatches(sources.slice(BATCH), [...done, ...batch]);
+}
+
 export async function refreshBoletim(): Promise<RefreshResult> {
-  const readings = await Promise.all(feedSources.map((source) => readFeed(source)));
+  const readings = await readInBatches(feedSources, []);
   const available = readings.filter((reading) => reading !== null);
   const items = composeEdition(available.flat());
   const { error } = await supabaseAdmin.from("boletim_edicoes").upsert({

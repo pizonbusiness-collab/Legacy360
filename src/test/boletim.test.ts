@@ -22,6 +22,19 @@ function themeOfName(name: string): NewsTheme {
 
 const general: FeedSource = { tag: "CONJUR", url: "https://example.com/rss", always: false };
 
+function story(title: string, publishedAt: string, source: string): NewsItem {
+  return {
+    source,
+    title,
+    summary: "",
+    url: `https://example.org/${encodeURIComponent(title)}`,
+    publishedAt,
+    timed: true,
+    theme: "justica",
+    curated: false,
+  };
+}
+
 function fresh(source: string, index: number): NewsItem {
   return {
     source,
@@ -67,6 +80,28 @@ describe("Boletim Oficial & Gazeta Cartorial", () => {
     expect(
       isRelevant("Novo provimento", "O cartório fará o inventário e a partilha dos bens."),
     ).toBe(true);
+  });
+
+  it("reconhece notícias de imposto sobre herança, espólio e meação", () => {
+    expect(isRelevant("Estados discutem novas faixas do ITCMD", "")).toBe(true);
+    expect(isRelevant("Tribunal decide sobre dívida do espólio", "")).toBe(true);
+    expect(isRelevant("Viúva tem direito à meação, decide turma", "")).toBe(true);
+    expect(isRelevant("Câmara aprova crédito para o esporte", "Texto vai ao Senado.")).toBe(false);
+  });
+
+  it("abre o carrossel com as notícias de herança, mesmo que sejam mais antigas", () => {
+    const edition = composeEdition([
+      story("Cartórios ganham novo sistema digital", "2026-12-04T10:00:00.000Z", "A"),
+      story("STJ decide sobre habilitação de herdeiros", "2026-12-01T10:00:00.000Z", "B"),
+      story("Inventário em cartório fica mais rápido", "2026-12-02T10:00:00.000Z", "C"),
+    ]);
+    expect(edition.slice(0, 3).map((entry) => entry.source)).toEqual(["C", "B", "A"]);
+  });
+
+  it("cada fonte aparece uma só vez e usa endereço seguro", () => {
+    const urls = feedSources.map((source) => source.url);
+    expect(new Set(urls).size).toBe(urls.length);
+    expect(urls.every((url) => url.startsWith("https://"))).toBe(true);
   });
 
   it("usa a base curada quando os feeds estão indisponíveis", () => {
