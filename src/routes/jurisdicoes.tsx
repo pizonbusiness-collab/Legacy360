@@ -4,13 +4,13 @@ import { JurisdictionsPage } from "@/components/pizon/jurisdictions";
 export const Route = createFileRoute("/jurisdicoes")({
   head: () => ({
     meta: [
-      { title: "Motor de Jurisdições — PizoN T-Scan" },
+      { title: "Motor de Jurisdições — Legacy360" },
       {
         name: "description",
         content:
-          "Configure regras sucessórias de demonstração por jurisdição fictícia no motor de jurisdições PizoN T-Scan.",
+          "Configure regras sucessórias de demonstração por jurisdição fictícia no motor de jurisdições Legacy360.",
       },
-      { property: "og:title", content: "Motor de Jurisdições — PizoN T-Scan" },
+      { property: "og:title", content: "Motor de Jurisdições — Legacy360" },
       {
         property: "og:description",
         content:

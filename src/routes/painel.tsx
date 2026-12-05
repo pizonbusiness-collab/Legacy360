@@ -4,13 +4,13 @@ import { PanelPage } from "@/components/pizon/panel";
 export const Route = createFileRoute("/painel")({
   head: () => ({
     meta: [
-      { title: "Painel do Cartório — PizoN T-Scan" },
+      { title: "Painel do Cartório — Legacy360" },
       {
         name: "description",
         content:
           "Ferramentas técnicas do simulador: radar em 3 gerações, regras A/B, revisão do analista, auditoria e Gazeta Cartorial.",
       },
-      { property: "og:title", content: "Painel do Cartório — PizoN T-Scan" },
+      { property: "og:title", content: "Painel do Cartório — Legacy360" },
       {
         property: "og:description",
         content: "Todas as ferramentas técnicas do cartório digital de demonstração em um só lugar.",

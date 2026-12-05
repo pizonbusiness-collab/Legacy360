@@ -25,6 +25,7 @@ import {
 import type { Profile, Role } from "@/lib/access";
 import { lovable } from "@/integrations/lovable";
 import { PhotoField, ProfilePhoto } from "./photo-field";
+import logoBrand from "@/assets/logo-legacy360-transparent.png.asset.json";
 import { usePizon } from "./store";
 
 function GoogleLogo(): ReactElement {
@@ -173,6 +174,11 @@ export function IdentityDialog(): ReactElement {
     <Dialog open={state.identityOpen} onOpenChange={state.setIdentityOpen}>
       <DialogContent data-lina-tip="identity" className="max-h-[92vh] overflow-y-auto border-border bg-card sm:max-w-3xl">
         <DialogHeader>
+          <img
+            className="brand-dimmed mb-1 h-16 w-auto self-center object-contain sm:self-start"
+            src={logoBrand.url}
+            alt="Legacy360 — Three Generation Scan"
+          />
           <DialogTitle className="flex items-center gap-2 text-base">
             <KeyRound size={18} className="text-primary" />
             Identidade & Acesso

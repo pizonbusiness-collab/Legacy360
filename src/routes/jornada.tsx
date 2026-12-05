@@ -4,13 +4,13 @@ import { JourneyPage } from "@/components/pizon/journey";
 export const Route = createFileRoute("/jornada")({
   head: () => ({
     meta: [
-      { title: "Jornada do Beneficiário — PizoN T-Scan" },
+      { title: "Jornada do Beneficiário — Legacy360" },
       {
         name: "description",
         content:
           "Simulação da descoberta de ativo: o beneficiário recebe o aviso, reconhece o investimento, comprova o vínculo e escolhe entre portabilidade e resgate.",
       },
-      { property: "og:title", content: "Jornada do Beneficiário — PizoN T-Scan" },
+      { property: "og:title", content: "Jornada do Beneficiário — Legacy360" },
       {
         property: "og:description",
         content:

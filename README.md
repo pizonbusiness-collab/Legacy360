@@ -1,6 +1,6 @@
-# PizoN T-Scan Cartório
+# Legacy360 Cartório
 
-vamos criar um cartório digital o PizoN T-Scan"
+vamos criar um cartório digital o Legacy360"
 
 This project was built with [Lovable](https://lovable.dev).
 

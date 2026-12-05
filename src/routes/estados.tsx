@@ -4,13 +4,13 @@ import { LifecyclePage } from "@/components/pizon/lifecycle";
 export const Route = createFileRoute("/estados")({
   head: () => ({
     meta: [
-      { title: "Estados & Limites Legais — PizoN T-Scan" },
+      { title: "Estados & Limites Legais — Legacy360" },
       {
         name: "description",
         content:
           "Máquina de estados do dossiê sucessório, testes das transições em 1 clique e o que continua dependendo da lei.",
       },
-      { property: "og:title", content: "Estados & Limites Legais — PizoN T-Scan" },
+      { property: "og:title", content: "Estados & Limites Legais — Legacy360" },
       {
         property: "og:description",
         content:

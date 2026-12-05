@@ -25,7 +25,7 @@ export const EVENT_RULE = "Comunicação do evento sucessório · 4 canais";
 export const eventChannels = [
   { id: "phone", label: "Telefone (SMS/Voz)", detail: "Aviso por SMS e ligação de voz" },
   { id: "email", label: "E-mail Criptografado", detail: "Mensagem cifrada com o protocolo" },
-  { id: "app", label: "Aplicativo PizoN", detail: "Notificação no aplicativo instalado" },
+  { id: "app", label: "Aplicativo Legacy360", detail: "Notificação no aplicativo instalado" },
   { id: "advisor", label: "Assessor Jurídico", detail: "Comunicado ao assessor indicado" },
 ];
 

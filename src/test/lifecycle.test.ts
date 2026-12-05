@@ -82,7 +82,7 @@ describe("Dossier lifecycle", () => {
     expect(eventChannels.map((item) => item.label)).toEqual([
       "Telefone (SMS/Voz)",
       "E-mail Criptografado",
-      "Aplicativo PizoN",
+      "Aplicativo Legacy360",
       "Assessor Jurídico",
     ]);
   });

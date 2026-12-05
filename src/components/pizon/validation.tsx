@@ -124,7 +124,7 @@ export function ValidationPage(): ReactElement {
       const id = `PZN-${crypto.randomUUID()}`;
       const paper = state.receipt(dossierScope(state.selected.id));
       const text = [
-        "PizoN T-Scan — CERTIFICADO NOTARIAL DIGITAL SIMULADO",
+        "Legacy360 — CERTIFICADO NOTARIAL DIGITAL SIMULADO",
         "AMBIENTE DE SIMULAÇÃO HACKLAB GLINA 2026 — SEM VALIDADE LEGAL",
         `Código: ${id}`,
         `Data: ${new Date().toISOString()}`,

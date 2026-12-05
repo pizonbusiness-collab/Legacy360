@@ -116,7 +116,7 @@ export const documentTemplates: Array<DocumentTemplate> = [
   {
     id: "ciencia",
     title: "Termo de Ciência de Beneficiário",
-    body: "Eu, {nome}, documento {documento}, declaro estar ciente da minha indicação como beneficiário no planejamento sucessório simulado do PizoN T-Scan.",
+    body: "Eu, {nome}, documento {documento}, declaro estar ciente da minha indicação como beneficiário no planejamento sucessório simulado do Legacy360.",
     enough: "govbr",
     note: "A assinatura Gov.br costuma bastar: o termo apenas registra a ciência do beneficiário.",
   },
@@ -139,7 +139,7 @@ export function sealCode(service: ServiceId, hash: string): string {
 
 export function sealPayload(record: ExpressRecord): string {
   return [
-    "PizoN T-Scan · SELO SIMULADO · sem validade cartorial",
+    "Legacy360 · SELO SIMULADO · sem validade cartorial",
     record.title,
     `Selo: ${record.seal}`,
     `Emolumento simulado: ${record.charge}`,
@@ -149,7 +149,7 @@ export function sealPayload(record: ExpressRecord): string {
 }
 
 export function witnessTerm(first: string, second: string, requester: string): string {
-  return `Termo de assinatura eletrônica: ${first.trim()} e ${second.trim()} declaram conhecer ${requester} e confirmam sua identidade no processo sucessório simulado do PizoN T-Scan.`;
+  return `Termo de assinatura eletrônica: ${first.trim()} e ${second.trim()} declaram conhecer ${requester} e confirmam sua identidade no processo sucessório simulado do Legacy360.`;
 }
 
 export function apostilleCases(

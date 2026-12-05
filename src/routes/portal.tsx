@@ -4,13 +4,13 @@ import { PortalPage } from "@/components/pizon/portal";
 export const Route = createFileRoute("/portal")({
   head: () => ({
     meta: [
-      { title: "Portal do Cartório — PizoN T-Scan" },
+      { title: "Portal do Cartório — Legacy360" },
       {
         name: "description",
         content:
           "Busque tudo sobre cartórios e tabelionatos: últimas notícias, mudanças na lei, serviços digitais e o que faz cada tipo de cartório.",
       },
-      { property: "og:title", content: "Portal do Cartório — PizoN T-Scan" },
+      { property: "og:title", content: "Portal do Cartório — Legacy360" },
       {
         property: "og:description",
         content: "Notícias, mudanças na lei e guia dos serviços de cartório em linguagem simples.",

@@ -6,16 +6,16 @@ const shareImage = new URL(shareLogo.url, "https://pizon-t-scan-cartorio.lovable
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PizoN T-Scan — Herança simples para investidor e herdeiro" },
+      { title: "Legacy360 — Herança simples para investidor e herdeiro" },
       {
         name: "description",
         content:
           "Defina para quem deixar seus investimentos ou descubra quem deixou herança para você, em um simulador com dados fictícios.",
       },
-      { property: "og:title", content: "PizoN T-Scan — Herança simples para investidor e herdeiro" },
+      { property: "og:title", content: "Legacy360 — Herança simples para investidor e herdeiro" },
       {
         property: "og:description",
-        content: "Cartório digital sucessório de demonstração para o Hacklab Glina 2026.",
+        content: "Transmissão de legado e cartório digital de demonstração para o Hacklab Glina 2026.",
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: shareImage },

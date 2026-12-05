@@ -5,8 +5,8 @@ import { money } from "@/lib/pizon";
 
 export const RECEIPT_BUTTON = "Baixar recibo";
 export const RECEIPT_EVENT = "RECEIPT_DOWNLOADED";
-export const RECEIPT_SYSTEM = "PizoN T-Scan — Three Generation Scan";
-export const RECEIPT_SUBTITLE = "Balcão Express · Cartório Digital Sucessório";
+export const RECEIPT_SYSTEM = "Legacy360 — Three Generation Scan";
+export const RECEIPT_SUBTITLE = "Balcão Express · Transmissão de Legado & Cartório Digital";
 export const RECEIPT_WAIVED = "R$ 0,00 · ISENÇÃO INTEGRAL CONCEDIDA";
 export const RECEIPT_WAIVER_SEAL = `${WAIVER_BADGE} (Declaração de Hipossuficiência)`;
 export const RECEIPT_FOOTER =
@@ -41,7 +41,7 @@ export function receiptProtocol(record: ReceiptDocument): string {
 }
 
 export function receiptFileName(record: ReceiptDocument): string {
-  return `recibo-pizon-tscan-${record.id}.html`;
+  return `recibo-legacy360-${record.id}.html`;
 }
 
 export function receiptAmount(record: ReceiptDocument): string {
@@ -66,7 +66,7 @@ function row(label: string, value: string): string {
 export function receiptHtml(record: ReceiptDocument): string {
   const service = expressServices.find((item) => item.id === record.service);
   const subtitle = record.service === "dossier"
-    ? "Dossiê Jurídico · Cartório Digital Sucessório"
+    ? "Dossiê Jurídico · Transmissão de Legado & Cartório Digital"
     : RECEIPT_SUBTITLE;
   const exempt = record.settled === "exempt";
   const waiver = exempt
@@ -77,7 +77,7 @@ export function receiptHtml(record: ReceiptDocument): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recibo simulado ${escapeHtml(receiptProtocol(record))} · PizoN T-Scan</title>
+<title>Recibo simulado ${escapeHtml(receiptProtocol(record))} · Legacy360</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:16px;background:#0A1120;color:#E6EDF7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.55;print-color-adjust:exact}

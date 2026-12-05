@@ -4,13 +4,13 @@ import { PlanningPage } from "@/components/pizon/planning";
 export const Route = createFileRoute("/planejamento")({
   head: () => ({
     meta: [
-      { title: "Planejamento em Vida — PizoN T-Scan" },
+      { title: "Planejamento em Vida — Legacy360" },
       {
         name: "description",
         content:
           "Simulação de planejamento sucessório: ativos fictícios, beneficiários com percentuais e revogação da disposição em vida.",
       },
-      { property: "og:title", content: "Planejamento em Vida — PizoN T-Scan" },
+      { property: "og:title", content: "Planejamento em Vida — Legacy360" },
       {
         property: "og:description",
         content: "O titular define em vida a destinação dos seus ativos, com trilha de auditoria.",

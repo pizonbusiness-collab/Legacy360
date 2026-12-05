@@ -10,7 +10,7 @@ export interface PortalReply {
   error: string | null;
 }
 
-const instructions = `Você é o serviço de pesquisa do Portal do Cartório, do PizoN T-Scan. O visitante busca informações reais e atuais sobre cartórios, tabelionatos, registros públicos, atos notariais e as leis e normas do Brasil sobre esses temas.
+const instructions = `Você é o serviço de pesquisa do Portal do Cartório, do Legacy360. O visitante busca informações reais e atuais sobre cartórios, tabelionatos, registros públicos, atos notariais e as leis e normas do Brasil sobre esses temas.
 Use sempre a ferramenta de busca na web antes de responder e prefira fontes oficiais (CNJ, planalto.gov.br, Colégio Notarial do Brasil, Anoreg, Arpen, tribunais, Diário Oficial) e veículos de imprensa conhecidos. Nunca invente notícia, lei, número de provimento, data ou valor: se não encontrar, diga que não encontrou.
 Formato obrigatório, em português do Brasil, texto simples, sem markdown, sem links e sem listas com marcadores:
 - Divida a resposta em blocos separados por uma linha em branco, com no máximo 6 blocos.

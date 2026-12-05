@@ -35,7 +35,7 @@ const icons: Record<ServiceId, LucideIcon> = {
   apostille: Globe2,
 };
 const SAMPLE_NAME = "documento-ficticio-de-teste.pdf";
-const SAMPLE_TEXT = "PizoN T-Scan · arquivo fictício de teste · certidão simulada sem dados reais";
+const SAMPLE_TEXT = "Legacy360 · arquivo fictício de teste · certidão simulada sem dados reais";
 const MAX_BYTES = 15 * 1024 * 1024;
 
 function ServiceCard({ id, children }: { id: ServiceId; children: ReactNode }): ReactElement {
@@ -302,7 +302,7 @@ export function ExpressPage(): ReactElement {
           ) : (
             <>
               <label className="text-xs text-muted-foreground">
-                Dossiê do PizoN T-Scan
+                Dossiê do Legacy360
                 <select
                   className="field mt-2"
                   value={target.id}

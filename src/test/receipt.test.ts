@@ -61,7 +61,7 @@ describe("recibo simulado do Balcão Express", () => {
     expect(firstDownload([dossier.id], dossier.id)).toBe(false);
   });
   it("nomeia o arquivo com o registro da auditoria", () => {
-    expect(receiptFileName(paid)).toBe("recibo-pizon-tscan-EVT-00007.html");
+    expect(receiptFileName(paid)).toBe("recibo-legacy360-EVT-00007.html");
   });
 
   it("mostra o valor e o pagamento simulado aprovado", () => {
@@ -78,8 +78,8 @@ describe("recibo simulado do Balcão Express", () => {
 
   it("traz cabeçalho, dados do ato, hash completo de 64 caracteres e o aviso legal", () => {
     const html = receiptHtml(paid);
-    expect(html).toContain("PizoN T-Scan — Three Generation Scan");
-    expect(html).toContain("Balcão Express · Cartório Digital Sucessório");
+    expect(html).toContain("Legacy360 — Three Generation Scan");
+    expect(html).toContain("Balcão Express · Transmissão de Legado &amp; Cartório Digital");
     expect(html).toContain("Protocolo: PZN-REC-C0FFEE999999");
     expect(html).toContain("Autenticação Digital de Documento");
     expect(html).toContain("Lucas Almeida");

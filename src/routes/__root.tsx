@@ -84,17 +84,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PizoN T-Scan — Cartório Digital Sucessório" },
+      { title: "Legacy360 — Transmissão de Legado & Cartório Digital" },
       {
         name: "description",
         content:
           "Simulação de rastreamento patrimonial, validação sucessória e integridade SHA-256 para o Hacklab Glina 2026.",
       },
-      { name: "author", content: "PizoN T-Scan" },
+      { name: "author", content: "Legacy360" },
       { name: "theme-color", content: "#0A1120" },
       { name: "mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "PizoN T-Scan" },
-      { property: "og:title", content: "PizoN T-Scan — Cartório Digital Sucessório" },
+      { name: "apple-mobile-web-app-title", content: "Legacy360" },
+      { property: "og:title", content: "Legacy360 — Transmissão de Legado & Cartório Digital" },
       { property: "og:description", content: "Inteligência sucessória em ambiente de simulação." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -4,13 +4,13 @@ import { ValidationPage } from "@/components/pizon/validation";
 export const Route = createFileRoute("/validacao")({
   head: () => ({
     meta: [
-      { title: "Validação & Reivindicação — PizoN T-Scan" },
+      { title: "Validação & Reivindicação — Legacy360" },
       {
         name: "description",
         content:
-          "Validação de identidade, testemunhas, conflitos e certificados sucessórios simulados no PizoN T-Scan.",
+          "Validação de identidade, testemunhas, conflitos e certificados sucessórios simulados no Legacy360.",
       },
-      { property: "og:title", content: "Validação & Reivindicação — PizoN T-Scan" },
+      { property: "og:title", content: "Validação & Reivindicação — Legacy360" },
       {
         property: "og:description",
         content: "Acompanhe o fluxo notarial de demonstração com regras internacionais.",

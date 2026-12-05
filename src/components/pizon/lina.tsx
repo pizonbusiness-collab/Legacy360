@@ -267,7 +267,7 @@ export function LinaDock(): ReactElement {
             <img src={linaImage} alt="" width={36} height={36} className="lina-avatar" />
             <div>
               <p className="text-sm font-medium">Lina</p>
-              <p className="text-xs text-primary">Guia educativa · PizoN T-Scan</p>
+              <p className="text-xs text-primary">Guia educativa · Legacy360</p>
             </div>
             <Button
               className="ml-auto"
@@ -424,7 +424,7 @@ export function LinaDock(): ReactElement {
           <div className="lina-balloon">
             <p className="text-sm font-semibold text-foreground">Olá, eu sou a Lina! 👋</p>
             <p className="mt-2 text-xs leading-5 text-muted-foreground">
-              Sou a guia educativa da PizoN T-Scan. Posso explicar em linguagem simples o que
+              Sou a guia educativa da Legacy360. Posso explicar em linguagem simples o que
               significam os status do scanner, as regras de cada país ou o código SHA-256. Como
               posso ajudar? Pergunte o que quiser.
             </p>
@@ -445,7 +445,7 @@ export function LinaDock(): ReactElement {
         className="lina-trigger h-12 gap-3 bg-card px-3 shadow-sm"
       >
         <img src={linaImage} alt="" width={32} height={32} className="lina-avatar" />
-        <span className="lina-label">Fale Com PizoN T-Scan</span>
+        <span className="lina-label">Fale Com Legacy360</span>
         <span className="status-dot" />
       </Button>
     </div>

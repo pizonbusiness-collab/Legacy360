@@ -1,6 +1,6 @@
 {
-  "name": "PizoN T-Scan — Cartório Digital (Simulação)",
-  "short_name": "PizoN T-Scan",
+  "name": "Legacy360 — Three Generation Scan (Simulação)",
+  "short_name": "Legacy360",
   "description": "Simulação de rastreamento patrimonial, validação sucessória e integridade SHA-256. Dados fictícios, sem validade cartorial.",
   "lang": "pt-BR",
   "id": "/",

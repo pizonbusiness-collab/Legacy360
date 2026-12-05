@@ -67,11 +67,11 @@ export const linaTips = {
   },
   legal: {
     pose: "/lina/prancheta.png",
-    text: "Aqui ficam os avisos legais, as regras de uso e a proteção da marca PizoN. Clique no título para abrir e ler.",
+    text: "Aqui ficam os avisos legais, as regras de uso e a proteção da marca Legacy360. Clique no título para abrir e ler.",
   },
   install: {
     pose: "/lina/comemorando.png",
-    text: "Leve o PizoN T-Scan no celular: toque aqui para instalar o app na tela inicial e abrir com um toque.",
+    text: "Leve o Legacy360 no celular: toque aqui para instalar o app na tela inicial e abrir com um toque.",
   },
   planning: {
     pose: "/lina/explicando.png",

@@ -39,15 +39,15 @@ const titles = [
 const legalNotices = [
   {
     title: "Direitos autorais",
-    text: "Os elementos proprietários do PizoN T-Scan, incluindo marca, logotipo, identidade visual, ativos gráficos e textos institucionais, permanecem protegidos pela legislação aplicável, com referência à Lei nº 9.610/1998 (Direitos Autorais) e à Lei nº 9.609/1998 (Lei do Software), esta última no que couber aos programas de computador. O código-fonte aberto deste protótipo é regido pela licença MIT definida no repositório público oficial do GitHub para o Hacklab Glina 2026. Essa licença não concede direitos sobre as marcas PizoN™ e PizoN T-Scan™, sua identidade visual ou sinais distintivos; o uso comercial da marca PizoN™ permanece reservado aos seus titulares e depende de autorização prévia e por escrito.",
+    text: "Os elementos proprietários do Legacy360, incluindo marca, logotipo, identidade visual, ativos gráficos e textos institucionais, permanecem protegidos pela legislação aplicável, com referência à Lei nº 9.610/1998 (Direitos Autorais) e à Lei nº 9.609/1998 (Lei do Software), esta última no que couber aos programas de computador. O código-fonte aberto deste protótipo é regido pela licença MIT definida no repositório público oficial do GitHub para o Hacklab Glina 2026. Essa licença não concede direitos sobre a marca Legacy360™, sua identidade visual ou sinais distintivos; o uso comercial da marca Legacy360™ permanece reservado aos seus titulares e depende de autorização prévia e por escrito.",
   },
   {
-    title: "Proteção da marca PizoN",
-    text: "O nome PizoN, a expressão PizoN T-Scan, o brasão notarial-tecnológico, as cores e a apresentação visual identificam este projeto e não podem ser usados, imitados ou associados a produtos e serviços de terceiros sem autorização, nos termos da Lei nº 9.279/1996 (Propriedade Industrial), inclusive quanto à concorrência desleal e à confusão do público.",
+    title: "Proteção da marca Legacy360",
+    text: "O nome Legacy360, a expressão Three Generation Scan, o brasão notarial-tecnológico, as cores e a apresentação visual identificam este projeto e não podem ser usados, imitados ou associados a produtos e serviços de terceiros sem autorização, nos termos da Lei nº 9.279/1996 (Propriedade Industrial), inclusive quanto à concorrência desleal e à confusão do público.",
   },
   {
     title: "Uso permitido",
-    text: "Acesso concedido para avaliação técnica e demonstração no Hacklab Glina 2026. O código-fonte deste protótipo segue a licença aberta (MIT) definida no repositório oficial do GitHub para fins de auditoria, estudo e replicação técnica, preservando-se integralmente os direitos exclusivos sobre as marcas PizoN™ e PizoN T-Scan™, bem como sua identidade visual e sinais distintivos.",
+    text: "Acesso concedido para avaliação técnica e demonstração no Hacklab Glina 2026. O código-fonte deste protótipo segue a licença aberta (MIT) definida no repositório oficial do GitHub para fins de auditoria, estudo e replicação técnica, preservando-se integralmente os direitos exclusivos sobre a marca Legacy360™, bem como sua identidade visual e sinais distintivos.",
   },
   {
     title: "Regras e regulamento",
@@ -59,7 +59,7 @@ const legalNotices = [
   },
   {
     title: "Limitação de responsabilidade",
-    text: "O PizoN T-Scan é fornecido no estado em que se encontra, sem garantias. Nenhuma operação financeira, transferência de bens ou ato jurídico real é realizado. Estas regras podem ser atualizadas a qualquer momento e seguem a legislação brasileira.",
+    text: "O Legacy360 é fornecido no estado em que se encontra, sem garantias. Nenhuma operação financeira, transferência de bens ou ato jurídico real é realizado. Estas regras podem ser atualizadas a qualquer momento e seguem a legislação brasileira.",
   },
 ];
 
@@ -248,7 +248,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         <footer className="legal-footer" data-lina-tip="legal">
           <div className="mb-2 flex items-center gap-2 text-gold">
             <LockKeyhole size={11} />
-            <span>PizoN T-Scan · Digital Probate & Multi-Jurisdiction Notary Engine</span>
+            <span>Legacy360 · Three Generation Scan · Transmissão de Legado &amp; Cartório Digital</span>
           </div>
           <details className="legal-details">
             <summary>
@@ -271,7 +271,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             </section>
           </details>
           <p className="legal-copyright">
-            © 2026 PizoN T-Scan. Todos os direitos reservados. PizoN™ e PizoN T-Scan™ são sinais
+            © 2026 Legacy360. Todos os direitos reservados. Legacy360™ e Three Generation Scan™ são sinais
             distintivos de seus titulares.
           </p>
         </footer>

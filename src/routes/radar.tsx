@@ -4,13 +4,13 @@ import { RadarPage } from "@/components/pizon/radar";
 export const Route = createFileRoute("/radar")({
   head: () => ({
     meta: [
-      { title: "Radar 3 Gerações — PizoN T-Scan" },
+      { title: "Radar 3 Gerações — Legacy360" },
       {
         name: "description",
         content:
-          "Rastreie três gerações em casos fictícios e sinalize ativos no simulador PizoN T-Scan.",
+          "Rastreie três gerações em casos fictícios e sinalize ativos no simulador Legacy360.",
       },
-      { property: "og:title", content: "Radar 3 Gerações — PizoN T-Scan" },
+      { property: "og:title", content: "Radar 3 Gerações — Legacy360" },
       {
         property: "og:description",
         content: "Busca por documento e árvore da família até os bisavós, com dados fictícios.",

@@ -62,7 +62,7 @@ export function InstallAppButton(): ReactElement | null {
       {help ? (
         <div className="install-help panel" role="dialog" aria-label="Como baixar o app">
           <div className="flex items-start justify-between gap-3">
-            <p className="text-xs font-medium">Baixe o PizoN T-Scan no celular</p>
+            <p className="text-xs font-medium">Baixe o Legacy360 no celular</p>
             <Button
               variant="ghost"
               size="icon"

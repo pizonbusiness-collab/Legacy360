@@ -962,7 +962,7 @@ export function PizonProvider({ children }: { children: ReactNode }): ReactEleme
 export function usePizon(): PizonState {
   const context = useContext(PizonContext);
   if (context === null) {
-    throw new Error("PizoN precisa de seu estado compartilhado");
+    throw new Error("Legacy360 precisa de seu estado compartilhado");
   }
   return context;
 }

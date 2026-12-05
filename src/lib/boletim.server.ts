@@ -18,7 +18,7 @@ async function readFeed(source: FeedSource): Promise<Array<NewsItem> | null> {
   try {
     const response = await fetch(source.url, {
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; PizoN-T-Scan-Boletim/1.0)",
+        "User-Agent": "Mozilla/5.0 (compatible; Legacy360-Boletim/1.0)",
         Accept: "application/rss+xml, application/xml, text/xml",
       },
       signal: AbortSignal.timeout(FEED_TIMEOUT_MS),

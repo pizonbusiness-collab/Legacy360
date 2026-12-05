@@ -132,7 +132,7 @@ export function LifecyclePage(): ReactElement {
         </h2>
         <p className="mt-2 text-xs leading-5 text-muted-foreground">
           {current === null
-            ? "Nenhum dossiê aberto para este perfil: gere o dossiê no PizoN T-Scan para acompanhar o estado ao vivo. Toque em um estado para ver suas transições."
+            ? "Nenhum dossiê aberto para este perfil: gere o dossiê no Legacy360 para acompanhar o estado ao vivo. Toque em um estado para ver suas transições."
             : `Dossiê de ${state.selected.name} em ${current}. Toque em um estado para ver suas transições.`}
         </p>
         <div className="mt-5 flex flex-col gap-2 xl:flex-row xl:items-stretch">
@@ -291,7 +291,7 @@ export function LifecyclePage(): ReactElement {
           </div>
         </div>
         <p className="mt-5 border-t border-border pt-4 text-xs leading-6 text-muted-foreground">
-          O PizoN T-Scan prepara e organiza o caso, mas não substitui ninguém: esses atos continuam
+          O Legacy360 prepara e organiza o caso, mas não substitui ninguém: esses atos continuam
           dependendo exclusivamente de cartório oficial, de juiz e da legislação de cada país. Nesta
           demonstração, nenhum deles é praticado.
         </p>

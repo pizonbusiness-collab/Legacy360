@@ -1,4 +1,4 @@
-# PizoN T-Scan
+# Legacy360
 - [x] Substituir a logo pela imagem enviada sem alterar detalhes, incluindo celular, favicon e compartilhamento.
 - [x] Identificar contador e três registros iniciais como demonstrativos e conferir a auditoria em telas pequenas sem alterar hashes.
 - [x] Atualizar o termo do brasão nos avisos de marca e iniciar a auditoria em 03 com três cadastros demonstrativos SHA-256 válidos.
@@ -7,7 +7,7 @@
 - [x] Regras de países editáveis na sessão.
 - [x] Auditoria encadeada SHA-256 e guia Lina.
 - [x] Testes de regras, lint e verificação desktop/mobile.
-- [x] Lina: lente limpa, aceno e piscada a cada 3 s, botão "Fale Com PizoN T-Scan" e respostas geradas por IA.
+- [x] Lina: lente limpa, aceno e piscada a cada 3 s, botão "Fale Com Legacy360" e respostas geradas por IA.
 - [x] App instalável no celular (ícone e manifesto, sem modo offline) com botão discreto "Baixe App".
 - [x] Dados da pessoa fechados por padrão: abrem ao clicar no nome da árvore e fecham sozinhos; o ativo sinalizado fica sempre visível.
 - [x] Perfis de acesso simulados (Herdeiro, Titular em Vida, Tabelião) com bloqueio LGPD, janela Identidade & Acesso, Planejamento em Vida e registros na auditoria.
@@ -31,4 +31,4 @@
 - [ ] Desafio 06 · item 4: linha de estados, segregação de funções, idempotência e 3 selos (aguarda aprovação).
 - [ ] Desafio 06 · item 5: auditoria estruturada, privacidade nos registros públicos e Escopo do Protótipo (aguarda aprovação).
 - [x] Tela inicial com 2 cartões (Investidor / Herdeiro), menu com 3 opções e ferramentas técnicas dentro do Painel do Cartório.
-- [ ] Criar o "Agente Espião" dentro do Painel do Cartório (aguarda o texto com os detalhes, que o usuário vai enviar).
+- [ ] Criar o "Radar Patrimonial" dentro do Painel do Cartório (aguarda o texto com os detalhes, que o usuário vai enviar).
