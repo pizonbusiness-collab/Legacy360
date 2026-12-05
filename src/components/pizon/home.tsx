@@ -7,7 +7,7 @@ import { PANEL } from "./tools";
 export function HomePage(): ReactElement {
   return (
     <main className="page-content dock-clearance home-page">
-      <h1 className="text-2xl font-semibold md:text-[28px]">O que você quer fazer?</h1>
+      <h1 className="text-[31.2px] leading-tight font-semibold text-gold md:text-[36.4px]">O que você quer fazer?</h1>
       <p className="mb-4 mt-1 text-sm sm:mb-6 sm:mt-2 leading-6 text-muted-foreground">
         Escolha uma opção. Em 1 clique você chega lá.
       </p>
