@@ -1,4 +1,5 @@
 # Legacy360
+- [x] Revisar novamente as 11 telas, títulos e documentos e substituir as duas referências restantes a T-SCAN no Radar, preservando funções e segurança.
 - [x] Conferir a marca em todas as telas e documentos, corrigir referências públicas antigas e atualizar as orientações de identidade sem mudar funções.
 - [x] Substituir a logo pela imagem enviada sem alterar detalhes, incluindo celular, favicon e compartilhamento.
 - [x] Identificar contador e três registros iniciais como demonstrativos e conferir a auditoria em telas pequenas sem alterar hashes.

@@ -234,7 +234,7 @@ export function RadarPage(): ReactElement {
               className="h-12 px-6 text-xs"
             >
               <Radar size={17} />
-              {state.scanning ? "SCANNING LINEAGE..." : "INITIATE T-SCAN"}
+              {state.scanning ? "SCANNING LINEAGE..." : "INICIAR LEGACY360"}
               <ArrowRight size={15} />
             </Button>
           </span>
@@ -296,12 +296,12 @@ export function RadarPage(): ReactElement {
       {canViewCase(state.profile, state.selected) ? (
         <div className="grid items-stretch gap-5 xl:grid-cols-[1.35fr_1fr]">
           <section className="panel overflow-hidden" data-lina-tip="lineage">
-            <div className="flex items-center justify-between px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
               <h2 className="flex items-center gap-2 text-xs font-medium">
                 <Users size={16} className="text-primary" />
                 Árvore genealógica rastreada
               </h2>
-              <span className="font-mono text-[11px] text-muted-foreground">T-SCAN / 03</span>
+              <span className="font-mono text-[11px] text-muted-foreground">LEGACY360 / 03</span>
             </div>
             <p className="px-5 pb-4">
               <span className="technical-pill max-w-full break-all" data-testid="scan-key">
