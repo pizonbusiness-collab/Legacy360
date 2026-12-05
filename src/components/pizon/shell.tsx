@@ -165,7 +165,8 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
               <img
                 src={logoPizon.url}
                 alt="Legacy360 — Three Generation Scan"
-                className="size-10 object-contain"
+                width={66}
+                height={64}
               />
             </Link>
             <span className="hidden text-muted-foreground md:inline">Workspace</span>
