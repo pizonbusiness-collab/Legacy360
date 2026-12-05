@@ -89,7 +89,7 @@ export function PortalPage(): ReactElement {
             className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-primary/60 bg-primary/5 p-4"
             data-testid="portal-sign-in"
           >
-            <p className="min-w-0 flex-1 text-sm leading-6">{PORTAL_SIGN_IN}</p>
+            <p className="min-w-0 shrink grow basis-40 text-sm leading-6">{PORTAL_SIGN_IN}</p>
             <Button
               variant="outline"
               className="h-10"

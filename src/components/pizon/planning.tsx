@@ -182,7 +182,7 @@ export function PlanningPage(): ReactElement {
         <>
           {!planEditable && (
             <section
-              className="panel mb-5 flex flex-wrap items-center gap-3 border-gold/60 p-5"
+              className="panel mb-5 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 border-gold/60 p-5 sm:flex sm:items-center"
               data-testid="plan-readonly"
             >
               <Lock size={18} className="shrink-0 text-gold" />
@@ -192,7 +192,7 @@ export function PlanningPage(): ReactElement {
               </p>
               <Button
                 variant="outline"
-                className="h-auto min-h-9 whitespace-normal py-2"
+                className="col-span-2 h-auto min-h-9 w-full whitespace-normal py-2 sm:w-auto sm:shrink-0"
                 onClick={planWithAccount}
               >
                 <KeyRound />
@@ -537,8 +537,8 @@ export function PlanningPage(): ReactElement {
           </div>
           {planEditable && (
             <section className="panel mt-5 flex flex-wrap items-center gap-3 p-5 pr-20 md:pr-64">
-              <Coins size={18} className="text-gold" />
-              <p className="min-w-0 flex-1 text-xs leading-5 text-muted-foreground">
+              <Coins size={18} className="shrink-0 text-gold" />
+              <p className="min-w-0 shrink grow basis-40 text-xs leading-5 text-muted-foreground">
                 {locked
                   ? "Disposição registrada. Você pode alterar, incluir ou remover linhas: ela é reaberta e você registra de novo ao terminar."
                   : "Registre a disposição quando houver ao menos um ativo e 100% distribuído."}
