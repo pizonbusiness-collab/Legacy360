@@ -4,7 +4,7 @@ vamos criar um cartório digital o Legacy360"
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://pizontscan.lovable.app
+**Live app**: https://legacy360com.lovable.app
 
 ## Build with Lovable
 

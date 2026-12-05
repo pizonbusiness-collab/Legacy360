@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/components/pizon/home";
 import shareLogo from "@/assets/legacy360-link-logo.jpg.asset.json";
 
-const shareImage = new URL(shareLogo.url, "https://pizon-t-scan-cartorio.lovable.app").href;
+const shareImage = new URL(shareLogo.url, "https://legacy360com.lovable.app").href;
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
