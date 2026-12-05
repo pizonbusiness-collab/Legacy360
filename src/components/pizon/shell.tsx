@@ -27,7 +27,7 @@ import { GoalNav } from "./goals";
 import { PANEL, isPanelPath, panelTools } from "./tools";
 import { BoletimSection, BoletimTicker } from "./boletim";
 import { LinaSmartTooltip } from "./lina-tips";
-import logoPizon from "@/assets/logo-legacy360.png.asset.json";
+import logoPizon from "@/assets/logo-legacy360-transparent.png.asset.json";
 
 const titles = [
   PANEL,
