@@ -76,14 +76,14 @@ them unused.
 - Custom-profile rules: `draftReady`/`customProfile` (`src/lib/access.ts`); photos stay in session state.
 - Portal search shows only live web-search results (`src/lib/portal.server.ts`). The Boletim is the one exception: hourly RSS via the managed schedule → `/api/public/jobs/boletim` → one row with no public table access, read only through the `getEdition` server function; feeds, relevance and the source-verified curated reserve are data in `src/lib/boletim.ts`. Never add an unverified reserve item.
 - Simulated fees and waiver rules live in `src/lib/billing.ts`; state goes through the root provider and the shared `Checkout`, so every charge or waiver is audited. Never add a real payment provider.
-- Receipts: `ReceiptDocument`/`receiptHtml`, data frozen at issue; `downloadReceipt` audits once.
+- Receipts: `receiptHtml`, data frozen at issue; `downloadReceipt` audits once.
 - Demo case cards call `openDemoCase` (audited switch to `demoHeir`); typed searches keep the LGPD block.
 - Dossier lifecycle (states, transitions, guards, 2-of-3 trusted rule, event channels, jury scenarios) is data in `src/lib/lifecycle.ts`; Validation derives eligibility from `dossierState`/`canTransition`; Estados runs the vitest `scenarios` (PASS never hardcoded).
 - Holder plan versions: `versionKind`/`amendPlan` (`src/lib/estate.ts`), live ones recorded only in provider `savePlan`; demo families and pre-loaded versions are data in `src/lib/families.ts` (`verifyFamily`), outside the ledger; holder only via `caseHolder` (matches case `holderId`, never names).
 - Gazeta renders once in the shell; photos only via `assignPhotos` (no repeats).
-- Gazeta tab `heritage.tsx`: only `publicNotices` (`src/lib/showcase.ts`); no names, documents or values.
-- Document types and cross-keys: `src/lib/documents.ts` (`findKey`/`canTrackKey`).
+- Gazeta tab `heritage.tsx`: only `publicNotices` (`showcase.ts`); no names, documents or values.
+- Document types and cross-keys: `documents.ts` (`findKey`/`canTrackKey`).
 - Rules are fictitious jurisdictions (`src/lib/pizon.ts`), never real countries; execution items: `executionGate` (`src/lib/lifecycle.ts`).
 - Beneficiary journey: `src/lib/journey.ts`; records a choice only, execution stays in Validation.
 - Menu: investor, heir (`useGoal`), `PANEL`; `/` shows only goal cards; tools are `panelTools` (`tools.ts`).
-- Brand logo beside the name: only via `BrandMark` (`src/components/pizon/brand.tsx`); downloaded receipts embed `RECEIPT_LOGO` (`src/lib/receipt-logo.ts`) to stay self-contained.
+- Logo beside the name: `BrandMark` (`brand.tsx`); receipts embed `RECEIPT_LOGO`.
