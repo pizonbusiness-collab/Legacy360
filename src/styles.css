@@ -89,7 +89,8 @@
   --accent: oklch(0.285 0.065 250);
   --accent-foreground: var(--primary);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.3096127 0.0671461 263.4052);
+  --border: color-mix(in oklab, var(--gold) 34%, transparent);
+  --hairline: inset 0 1px 0 color-mix(in oklab, var(--gold) 12%, transparent);
   --input: var(--border);
   --ring: var(--primary);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -290,12 +291,13 @@
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 8px;
-  box-shadow: var(--shadow-panel);
+  box-shadow: var(--shadow-panel), var(--hairline);
 }
 .metric {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 6px;
+  box-shadow: var(--hairline);
   padding: 18px 20px;
   display: flex;
   align-items: center;
