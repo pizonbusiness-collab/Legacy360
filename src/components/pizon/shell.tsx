@@ -27,7 +27,7 @@ import { GoalNav } from "./goals";
 import { PANEL, isPanelPath, panelTools } from "./tools";
 import { BoletimSection, BoletimTicker } from "./boletim";
 import { LinaSmartTooltip } from "./lina-tips";
-import logoPizon from "@/assets/logo-pizon-tscan.png.asset.json";
+import logoPizon from "@/assets/logo-legacy360.png.asset.json";
 
 const titles = [
   PANEL,
@@ -82,13 +82,13 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         <Link
           to="/"
           className="sidebar-brand"
-          aria-label="PizoN T-Scan — Three Generation Scan"
+          aria-label="Legacy360 — Three Generation Scan"
           data-lina-tip="scan"
         >
           <img
             className="sidebar-brand-image"
             src={logoPizon.url}
-            alt="PizoN T-Scan — Three Generation Scan"
+            alt="Legacy360 — Three Generation Scan"
           />
         </Link>
         <p className="sidebar-label sidebar-start">Comece Por Aqui.</p>
@@ -161,9 +161,13 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         </div>
         <header className="topbar" data-lina-tip="topbar">
           <div className="flex shrink-0 items-center gap-2 text-xs">
-            <span className="mobile-brand text-lg font-semibold">
-              PizoN<span className="text-primary">.</span>
-            </span>
+            <Link to="/" className="mobile-brand" aria-label="Legacy360 — início">
+              <img
+                src={logoPizon.url}
+                alt="Legacy360 — Three Generation Scan"
+                className="size-10 object-contain"
+              />
+            </Link>
             <span className="hidden text-muted-foreground md:inline">Workspace</span>
             <ChevronRight size={13} className="hidden text-muted-foreground md:block" />
             <span className="hidden sm:inline">{current?.label ?? "Cartório digital"}</span>

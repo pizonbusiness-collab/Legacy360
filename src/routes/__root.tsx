@@ -11,7 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import appleTouchIcon from "@/assets/pizon-apple-touch-180.png.asset.json";
+import appleTouchIcon from "@/assets/legacy360-apple-touch-icon.png.asset.json";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PizonProvider } from "@/components/pizon/store";
 import { AppShell } from "@/components/pizon/shell";

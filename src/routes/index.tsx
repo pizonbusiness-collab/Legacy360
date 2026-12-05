@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/components/pizon/home";
-import shareLogo from "@/assets/pizon-link-logo.jpg.asset.json";
+import shareLogo from "@/assets/legacy360-link-logo.jpg.asset.json";
 
 const shareImage = new URL(shareLogo.url, "https://pizon-t-scan-cartorio.lovable.app").href;
 export const Route = createFileRoute("/")({
@@ -24,13 +24,13 @@ export const Route = createFileRoute("/")({
       { property: "og:image:type", content: "image/jpeg" },
       {
         property: "og:image:alt",
-        content: "Brasão oficial do PizoN T-Scan — Three Generation Scan",
+        content: "Logo Legacy360 — Three Generation Scan",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: shareImage },
       {
         name: "twitter:image:alt",
-        content: "Brasão oficial do PizoN T-Scan — Three Generation Scan",
+        content: "Logo Legacy360 — Three Generation Scan",
       },
     ],
   }),
