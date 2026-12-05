@@ -65,13 +65,13 @@ them unused.
 - Profiles and access control are a session-only simulation: every permission check goes through the pure helpers in `src/lib/access.ts` (role → permission grants), never inline role comparisons in components, so a new role or permission is one data change. Never present it as real auth or Gov.br.
 - A server-confirmed Google account gates privileged roles and plan changes (`mayActivate`/`mayEditPlan`, `src/lib/access.ts`) and every AI Gateway call (`sessionUser`, `requireSupabaseAuth`; UI `mayUseAi`).
 - Ledger entries use the active profile (`actorLabel`) as actor and mask third-party documents.
-- Living-holder planning rules: `src/lib/estate.ts`; plans are per profile in the provider.
+- Living-holder planning rules: `estate.ts`; plans are per profile in the provider.
 - Balcão Express services, templates and legal force are data in `src/lib/express.ts`; every issue goes through provider `issueExpress`, so each gets an audit entry.
 - The simulated gov.br login is per-profile state in the root provider (`startGov`), opened only by the shared `GovButton`, so badge and audit entry never diverge.
 - Lina keeps her Gateway model; live data comes from Responses `web_search` plus a server-side rate lookup gated by `needsLiveRates` (`src/lib/lina.ts`); a failed lookup yields an "unavailable" note, never an estimate.
 - Google sign-in (Lovable Cloud, `lovable.auth.signInWithOAuth`) is the only real account: the single `onAuthStateChange` listener in the root provider maps it to a simulated profile via `googleProfile` (`src/lib/access.ts`).
 - Only Google accounts persist data (Lina chat, Portal searches, uploads): `src/lib/history.ts`.
-- Lina tips: `src/lib/lina-tips.ts`.
+- Lina tips: `lina-tips.ts`.
 
 - Custom-profile rules: `draftReady`/`customProfile` (`src/lib/access.ts`); photos stay in session state.
 - Portal search shows only live web-search results (`src/lib/portal.server.ts`). The Boletim is the one exception: hourly RSS via the managed schedule → `/api/public/jobs/boletim` → one row with no public table access, read only through the `getEdition` server function; feeds, relevance and the source-verified curated reserve are data in `src/lib/boletim.ts`. Never add an unverified reserve item.
