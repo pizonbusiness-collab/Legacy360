@@ -84,7 +84,7 @@ export function GoalCards(): ReactElement {
             type="button"
             data-lina-tip={item.tip}
             data-testid={`goal-${item.id}`}
-            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border border-primary/50 bg-primary/5 p-4 text-left transition-colors hover:border-primary hover:bg-primary/10 sm:flex sm:min-h-56 sm:flex-col sm:items-start sm:p-6 md:p-8"
+            className="goal-choice grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border border-primary/50 bg-primary/5 p-4 text-left transition-colors hover:border-primary hover:bg-primary/10 sm:flex sm:min-h-56 sm:flex-col sm:items-start sm:p-6 md:p-8"
             onClick={() => {
               go(item.id);
             }}
