@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { Download, X } from "lucide-react";
+import { BrandMark } from "@/components/pizon/brand";
 import { Button } from "@/components/ui/button";
 
 interface InstallPromptEvent extends Event {
@@ -62,7 +63,10 @@ export function InstallAppButton(): ReactElement | null {
       {help ? (
         <div className="install-help panel" role="dialog" aria-label="Como baixar o app">
           <div className="flex items-start justify-between gap-3">
-            <p className="text-xs font-medium">Baixe o Legacy360 no celular</p>
+            <p className="flex min-w-0 items-center gap-2 text-xs font-medium">
+              <BrandMark className="h-8" />
+              Baixe o Legacy360 no celular
+            </p>
             <Button
               variant="ghost"
               size="icon"

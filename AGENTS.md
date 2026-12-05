@@ -86,3 +86,4 @@ them unused.
 - Rules are fictitious jurisdictions (`src/lib/pizon.ts`), never real countries; execution items: `executionGate` (`src/lib/lifecycle.ts`).
 - Beneficiary journey: `src/lib/journey.ts`; records a choice only, execution stays in Validation.
 - Menu: investor, heir (`useGoal`), `PANEL`; `/` shows only goal cards; tools are `panelTools` (`tools.ts`).
+- Brand logo beside the name: only via `BrandMark` (`src/components/pizon/brand.tsx`); downloaded receipts embed `RECEIPT_LOGO` (`src/lib/receipt-logo.ts`) to stay self-contained.

@@ -2,6 +2,7 @@ import { PAID_BADGE, WAIVER_BADGE } from "@/lib/billing";
 import { expressServices } from "@/lib/express";
 import type { ExpressRecord } from "@/lib/express";
 import { money } from "@/lib/pizon";
+import { RECEIPT_LOGO } from "@/lib/receipt-logo";
 
 export const RECEIPT_BUTTON = "Baixar recibo";
 export const RECEIPT_EVENT = "RECEIPT_DOWNLOADED";
@@ -84,6 +85,7 @@ body{margin:0;padding:16px;background:#0A1120;color:#E6EDF7;font-family:system-u
 main{max-width:720px;margin:0 auto;background:#111C33;border:1px solid #00D4FF;border-radius:12px;padding:24px}
 header{border-bottom:1px solid #24345A;padding-bottom:16px}
 h1{margin:0;font-size:20px;color:#00D4FF}
+.logo{display:block;margin:0 0 10px;opacity:.9}
 h2{margin:24px 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#00D4FF}
 .sub{margin:4px 0 0;font-style:italic;color:#B7C3D9}
 .protocol{margin:12px 0 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
@@ -105,6 +107,7 @@ button{margin-top:20px;width:100%;min-height:44px;border:0;border-radius:8px;bac
 <body>
 <main>
 <header>
+<img class="logo" src="${RECEIPT_LOGO}" alt="" width="57" height="56">
 <h1>${escapeHtml(RECEIPT_SYSTEM)}</h1>
 <p class="sub">${escapeHtml(subtitle)}</p>
 <p class="protocol">Protocolo: ${escapeHtml(receiptProtocol(record))}</p>

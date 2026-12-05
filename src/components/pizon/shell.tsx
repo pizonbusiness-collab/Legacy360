@@ -10,7 +10,6 @@ import {
   Fingerprint,
   Globe2,
   LayoutGrid,
-  LockKeyhole,
   Radar,
   ShieldCheck,
 } from "lucide-react";
@@ -27,6 +26,7 @@ import { GoalNav } from "./goals";
 import { PANEL, isPanelPath, panelTools } from "./tools";
 import { BoletimSection, BoletimTicker } from "./boletim";
 import { LinaSmartTooltip } from "./lina-tips";
+import { BrandMark } from "@/components/pizon/brand";
 import logoPizon from "@/assets/logo-legacy360-transparent.png.asset.json";
 
 const titles = [
@@ -246,9 +246,9 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         {location.pathname !== "/" && <BoletimSection />}
         <BoletimTicker />
         <footer className="legal-footer" data-lina-tip="legal">
-          <div className="mb-2 flex items-center gap-2 text-gold">
-            <LockKeyhole size={11} />
-            <span>Legacy360 · Three Generation Scan · Transmissão de Legado &amp; Cartório Digital</span>
+          <div className="mb-3 flex items-center gap-3 text-gold">
+            <BrandMark className="h-10" />
+            <span className="min-w-0">Legacy360 · Three Generation Scan · Transmissão de Legado &amp; Cartório Digital</span>
           </div>
           <details className="legal-details">
             <summary>
