@@ -76,28 +76,30 @@ export function GoalNav(): ReactElement {
 export function GoalCards(): ReactElement {
   const go = useGoal();
   return (
-    <section className="mb-6" aria-label="Escolha: investidor ou herdeiro">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <section className="mb-4 sm:mb-6" aria-label="Escolha: investidor ou herdeiro">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
         {goals.map((item) => (
           <button
             key={item.id}
             type="button"
             data-lina-tip={item.tip}
             data-testid={`goal-${item.id}`}
-            className="flex min-h-56 flex-col items-start gap-4 border border-primary/50 bg-primary/5 p-6 text-left transition-colors hover:border-primary hover:bg-primary/10 md:p-8"
+            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border border-primary/50 bg-primary/5 p-4 text-left transition-colors hover:border-primary hover:bg-primary/10 sm:flex sm:min-h-56 sm:flex-col sm:items-start sm:p-6 md:p-8"
             onClick={() => {
               go(item.id);
             }}
           >
-            <item.icon size={40} strokeWidth={1.4} className="text-primary" />
+            <item.icon strokeWidth={1.4} className="size-8 shrink-0 text-primary sm:size-10" />
             <span className="min-w-0">
-              <span className="block text-2xl font-semibold uppercase tracking-wide">{item.title}</span>
-              <span className="mt-2 block text-base leading-7 text-muted-foreground">
+              <span className="block text-lg font-semibold uppercase tracking-wide sm:text-2xl">
+                {item.title}
+              </span>
+              <span className="mt-1 block text-sm leading-5 text-muted-foreground sm:mt-2 sm:text-base sm:leading-7">
                 {item.long}
               </span>
             </span>
-            <span className="mt-auto inline-flex items-center gap-2 text-sm text-primary">
-              Abrir <ArrowRight size={18} />
+            <span className="inline-flex shrink-0 items-center gap-2 text-sm text-primary sm:mt-auto">
+              <span className="sr-only sm:not-sr-only">Abrir</span> <ArrowRight size={18} />
             </span>
           </button>
         ))}
