@@ -201,6 +201,10 @@
   height: auto;
   object-fit: contain;
 }
+.sidebar-brand-image,
+.mobile-brand img {
+  filter: brightness(0.85);
+}
 .nav-item {
   display: flex;
   align-items: center;
