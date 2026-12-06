@@ -1309,7 +1309,7 @@
     max-width: 100%;
   }
   .gazette-ticker {
-    grid-template-columns: minmax(0, 1fr) 44px 76px;
+    grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
     grid-template-rows: 28px 48px;
     flex-shrink: 0;
     min-width: 0;
