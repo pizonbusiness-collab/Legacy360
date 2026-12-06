@@ -1294,19 +1294,33 @@
   }
   .gazette-ticker {
     grid-template-columns: minmax(0, 1fr) auto;
-    /* Keep every headline and control outside the floating Lina button's lane. */
-    padding: 8px 108px 8px 16px;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+    padding: 8px 16px 80px;
+  }
+  .home-page.dock-clearance {
+    padding-bottom: 12px;
+  }
+  .gazette-ticker > span {
+    grid-column: 1;
+    grid-row: 2;
   }
   .gazette-toggle {
     width: 44px;
     min-height: 44px;
     padding: 0;
+    margin-right: 92px;
+    grid-column: 2;
+    grid-row: 2;
   }
   .gazette-toggle-label {
     display: none;
   }
   .gazette-window {
+    min-width: 0;
+    width: 100%;
     grid-column: 1 / -1;
-    grid-row: 2;
+    grid-row: 1;
   }
 }
