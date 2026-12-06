@@ -150,106 +150,110 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         </div>
       </aside>
       <div className="app-body">
-        <div className="simulation-banner" data-lina-tip="simulation">
-          <ShieldCheck size={12} className="shrink-0" />
-          <span>
-            AMBIENTE DE SIMULAÇÃO (HACKLAB GLINA 2026){" "}
-            <span className="hidden sm:inline">
-              — Dados 100% fictícios. Nenhuma operação financeira real.
-            </span>
-          </span>
-        </div>
-        <header className="topbar" data-lina-tip="topbar">
-          <div className="flex shrink-0 items-center gap-2 text-xs">
-            <Link to="/" className="mobile-brand" aria-label="Legacy360 — início">
-              <img
-                src={logoPizon.url}
-                alt="Legacy360 — Three Generation Scan"
-                width={82}
-                height={80}
-              />
-            </Link>
-            <span className="hidden text-muted-foreground md:inline">Workspace</span>
-            <ChevronRight size={13} className="hidden text-muted-foreground md:block" />
-            <span className="hidden sm:inline">{current?.label ?? "Cartório digital"}</span>
-          </div>
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3 md:gap-5">
-            <span className="hidden items-center gap-2 font-mono text-[11px] text-success lg:flex">
-              <span className="status-dot" /> SISTEMA OPERACIONAL
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-pressed={tips}
-              className="hidden h-9 px-2 text-xs text-muted-foreground md:inline-flex"
-              onClick={() => {
-                setTips(!tips);
-              }}
-            >
-              Dicas da Lina: {tips ? "ON" : "OFF"}
-            </Button>
-            <GovButton compact />
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 min-w-0 gap-2 px-2 text-xs sm:px-3"
-              data-lina-tip="identity"
-              aria-label="Trocar Perfil / Criar Conta"
-              onClick={() => {
-                state.setIdentityOpen(true);
-              }}
-            >
-              {state.profile.photo === undefined ? (
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-[11px] text-primary">
-                  {initials}
-                </span>
-              ) : (
-                <ProfilePhoto src={state.profile.photo} className="size-6" />
-              )}
-              <span className="min-w-0 max-w-[5.5rem] truncate sm:max-w-40 lg:max-w-56">
-                {state.profile.name}
+        <div className="screen-content">
+          <div className="simulation-banner" data-lina-tip="simulation">
+            <ShieldCheck size={12} className="shrink-0" />
+            <span>
+              AMBIENTE DE SIMULAÇÃO (HACKLAB GLINA 2026){" "}
+              <span className="hidden sm:inline">
+                — Dados 100% fictícios. Nenhuma operação financeira real.
               </span>
-            </Button>
-            <div className="relative">
+            </span>
+          </div>
+          <header className="topbar" data-lina-tip="topbar">
+            <div className="flex shrink-0 items-center gap-2 text-xs">
+              <Link to="/" className="mobile-brand" aria-label="Legacy360 — início">
+                <img
+                  src={logoPizon.url}
+                  alt="Legacy360 — Three Generation Scan"
+                  width={82}
+                  height={80}
+                />
+              </Link>
+              <span className="hidden text-muted-foreground md:inline">Workspace</span>
+              <ChevronRight size={13} className="hidden text-muted-foreground md:block" />
+              <span className="hidden sm:inline">{current?.label ?? "Cartório digital"}</span>
+            </div>
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-3 md:gap-5">
+              <span className="hidden items-center gap-2 font-mono text-[11px] text-success lg:flex">
+                <span className="status-dot" /> SISTEMA OPERACIONAL
+              </span>
               <Button
                 variant="ghost"
-                size="icon"
-                aria-label="Notificações"
+                size="sm"
+                aria-pressed={tips}
+                className="hidden h-9 px-2 text-xs text-muted-foreground md:inline-flex"
                 onClick={() => {
-                  setNotifications(!notifications);
+                  setTips(!tips);
                 }}
               >
-                <Bell size={18} className="text-muted-foreground" />
+                Dicas da Lina: {tips ? "ON" : "OFF"}
               </Button>
-              {notifications && (
-                <div className="panel absolute right-0 top-12 z-50 w-64 p-4">
-                  <p className="text-xs font-medium">Central de notificações</p>
-                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                    {state.ledger.length > 0
-                      ? `${String(state.ledger.length)} eventos registrados nesta sessão. Consulte a trilha de auditoria.`
-                      : "Nenhuma notificação. Os casos fictícios estão prontos para consulta."}
-                  </p>
-                  <Link
-                    to="/portal"
-                    className="mt-3 block text-xs text-primary underline-offset-4 hover:underline"
-                    onClick={() => {
-                      setNotifications(false);
-                    }}
-                  >
-                    Ver notícias e mudanças na lei
-                  </Link>
-                </div>
-              )}
+              <GovButton compact />
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 min-w-0 gap-2 px-2 text-xs sm:px-3"
+                data-lina-tip="identity"
+                aria-label="Trocar Perfil / Criar Conta"
+                onClick={() => {
+                  state.setIdentityOpen(true);
+                }}
+              >
+                {state.profile.photo === undefined ? (
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-[11px] text-primary">
+                    {initials}
+                  </span>
+                ) : (
+                  <ProfilePhoto src={state.profile.photo} className="size-6" />
+                )}
+                <span className="min-w-0 max-w-[5.5rem] truncate sm:max-w-40 lg:max-w-56">
+                  {state.profile.name}
+                </span>
+              </Button>
+              <div className="relative">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Notificações"
+                  onClick={() => {
+                    setNotifications(!notifications);
+                  }}
+                >
+                  <Bell size={18} className="text-muted-foreground" />
+                </Button>
+                {notifications && (
+                  <div className="panel absolute right-0 top-12 z-50 w-64 p-4">
+                    <p className="text-xs font-medium">Central de notificações</p>
+                    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                      {state.ledger.length > 0
+                        ? `${String(state.ledger.length)} eventos registrados nesta sessão. Consulte a trilha de auditoria.`
+                        : "Nenhuma notificação. Os casos fictícios estão prontos para consulta."}
+                    </p>
+                    <Link
+                      to="/portal"
+                      className="mt-3 block text-xs text-primary underline-offset-4 hover:underline"
+                      onClick={() => {
+                        setNotifications(false);
+                      }}
+                    >
+                      Ver notícias e mudanças na lei
+                    </Link>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        </header>
-        {children}
-        {location.pathname !== "/" && <BoletimSection />}
-        <BoletimTicker />
+          </header>
+          {children}
+          {location.pathname !== "/" && <BoletimSection />}
+          <BoletimTicker />
+        </div>
         <footer className="legal-footer" data-lina-tip="legal">
           <div className="mb-3 flex items-center gap-3 text-gold">
             <BrandMark className="h-10" />
-            <span className="min-w-0">Legacy360 · Three Generation Scan · Transmissão de Legado &amp; Cartório Digital</span>
+            <span className="min-w-0">
+              Legacy360 · Three Generation Scan · Transmissão de Legado &amp; Cartório Digital
+            </span>
           </div>
           <details className="legal-details">
             <summary>
@@ -272,14 +276,14 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             </section>
           </details>
           <p className="legal-copyright">
-            © 2026 Legacy360. Todos os direitos reservados. Legacy360™ e Three Generation Scan™ são sinais
-            distintivos de seus titulares.
+            © 2026 Legacy360. Todos os direitos reservados. Legacy360™ e Three Generation Scan™ são
+            sinais distintivos de seus titulares.
           </p>
+          <InstallAppButton />
         </footer>
       </div>
       <IdentityDialog />
       <GovDialog />
-      <InstallAppButton />
       <LinaDock />
       <LinaSmartTooltip enabled={tips} />
     </div>
