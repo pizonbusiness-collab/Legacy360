@@ -338,16 +338,20 @@ export function BoletimTicker(): ReactElement | null {
           )}
         </ul>
       </div>
-      <button
+      <Button
         type="button"
+        variant="outline"
         className="gazette-toggle"
+        aria-label={playing ? "Pausar manchetes" : "Rodar manchetes"}
+        aria-pressed={!playing}
+        title={playing ? "Pausar manchetes" : "Rodar manchetes"}
         onClick={() => {
           setChoice(!playing);
         }}
       >
         {playing ? <Pause size={13} /> : <Play size={13} />}
-        {playing ? "Pausar manchetes" : "Rodar manchetes"}
-      </button>
+        <span className="gazette-toggle-label">{playing ? "Pausar manchetes" : "Rodar manchetes"}</span>
+      </Button>
     </aside>
   );
 }

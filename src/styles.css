@@ -1263,9 +1263,11 @@
 .gazette-window[data-playing="true"] .gazette-track {
   animation: gazette-scroll 75s linear infinite;
 }
-.gazette-window[data-playing="true"]:hover .gazette-track,
-.gazette-window[data-playing="true"]:focus-within .gazette-track {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .gazette-window[data-playing="true"]:hover .gazette-track,
+  .gazette-window[data-playing="true"]:focus-within .gazette-track {
+    animation-play-state: paused;
+  }
 }
 .gazette-toggle {
   display: inline-flex;
@@ -1292,7 +1294,16 @@
   }
   .gazette-ticker {
     grid-template-columns: minmax(0, 1fr) auto;
-    padding: 8px 16px;
+    /* Keep every headline and control outside the floating Lina button's lane. */
+    padding: 8px 108px 8px 16px;
+  }
+  .gazette-toggle {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .gazette-toggle-label {
+    display: none;
   }
   .gazette-window {
     grid-column: 1 / -1;

@@ -1,4 +1,5 @@
 # Legacy360
+- [x] Corrigir o conflito entre a Lina e as manchetes no celular; conferir pausa, retomada e espaço para leitura.
 - [x] Revisar novamente as 11 telas, títulos e documentos e substituir as duas referências restantes a T-SCAN no Radar, preservando funções e segurança.
 - [x] Conferir a marca em todas as telas e documentos, corrigir referências públicas antigas e atualizar as orientações de identidade sem mudar funções.
 - [x] Substituir a logo pela imagem enviada sem alterar detalhes, incluindo celular, favicon e compartilhamento.
