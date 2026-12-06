@@ -92,6 +92,16 @@
   --border-accent: oklch(0.8042546 0.1459427 219.51512);
   --border: color-mix(in oklab, var(--border-accent) 34%, transparent);
   --hairline: inset 0 1px 0 color-mix(in oklab, var(--border-accent) 12%, transparent);
+  --surface-bevel:
+    inset 1px 1px 0 color-mix(in oklab, var(--border-accent) 20%, transparent),
+    inset -1px -1px 0 color-mix(in oklab, var(--background) 70%, transparent),
+    inset 0 -8px 16px -12px color-mix(in oklab, var(--background) 65%, transparent);
+  --surface-sheen: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--border-accent) 4%, transparent),
+    transparent 45%,
+    color-mix(in oklab, var(--background) 12%, transparent)
+  );
   --input: var(--border);
   --ring: var(--primary);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -290,20 +300,27 @@
 }
 .panel {
   background: var(--card);
+  background-image: var(--surface-sheen);
   border: 1px solid var(--border);
   border-radius: 8px;
-  box-shadow: var(--shadow-panel), var(--hairline);
+  box-shadow: var(--surface-bevel), var(--shadow-panel);
 }
 .metric {
   background: var(--card);
+  background-image: var(--surface-sheen);
   border: 1px solid var(--border);
   border-radius: 6px;
-  box-shadow: var(--hairline);
+  box-shadow: var(--surface-bevel), var(--shadow-panel);
   padding: 18px 20px;
   display: flex;
   align-items: center;
   gap: 16px;
   min-width: 0;
+}
+.goal-choice {
+  border-radius: var(--radius);
+  background-image: var(--surface-sheen);
+  box-shadow: var(--surface-bevel), var(--shadow-panel);
 }
 .metric-icon {
   width: 40px;
@@ -1017,12 +1034,14 @@
     border-radius: 8px;
     border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
     background: color-mix(in oklab, var(--primary) 7%, var(--background));
-    box-shadow: var(--shadow-panel), var(--hairline);
+    background-image: var(--surface-sheen);
+    box-shadow: var(--surface-bevel), var(--shadow-panel);
   }
   .home-page .goal-choice:hover,
   .home-page .goal-choice:focus-visible {
     border-color: var(--primary);
     background: color-mix(in oklab, var(--primary) 11%, var(--background));
+    background-image: var(--surface-sheen);
   }
   .goal-hint {
     display: none;
@@ -1238,7 +1257,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--background);
-  box-shadow: var(--hairline);
+  background-image: var(--surface-sheen);
+  box-shadow: var(--surface-bevel), var(--shadow-panel);
   padding: 8px 32px;
   font-size: 18px;
   color: var(--muted-foreground);
