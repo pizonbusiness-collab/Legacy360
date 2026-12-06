@@ -76,7 +76,7 @@ export function AuditPage(): ReactElement {
         </p>
       </div>
       {!global && (
-        <p className="mb-5 border-l-2 border-gold bg-gold/5 p-3 text-xs leading-5 text-gold">
+        <p className="mb-5 border-l-2 border-border bg-gold/5 p-3 text-xs leading-5 text-gold">
           Você vê apenas os seus próprios registros (LGPD). A auditoria global de todos os registros
           é exclusiva do Tabelião / Auditor Oficial.
         </p>
@@ -120,7 +120,7 @@ export function AuditPage(): ReactElement {
                     <td data-label="Timestamp / ID" className="font-mono text-xs">
                       <p className="text-primary">{event.payload.id}</p>
                       {initialLedger.some((initial) => initial.payload.id === event.payload.id) && (
-                        <span className="mt-2 inline-block rounded border border-gold/40 px-2 py-1 text-xs text-gold">
+                        <span className="mt-2 inline-block rounded border border-border px-2 py-1 text-xs text-gold">
                           DEMONSTRATIVO INICIAL
                         </span>
                       )}

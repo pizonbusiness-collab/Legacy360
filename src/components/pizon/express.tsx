@@ -185,7 +185,7 @@ export function ExpressPage(): ReactElement {
           </label>
           {template !== undefined && (
             <p
-              className={`border-l-2 p-3 text-xs leading-5 ${template.enough === "govbr" ? "border-primary text-muted-foreground" : "border-gold bg-gold/5 text-gold"}`}
+              className={`border-l-2 p-3 text-xs leading-5 ${template.enough === "govbr" ? "border-primary text-muted-foreground" : "border-border bg-gold/5 text-gold"}`}
             >
               {template.note}
             </p>
@@ -295,7 +295,7 @@ export function ExpressPage(): ReactElement {
         </ServiceCard>
         <ServiceCard id="apostille">
           {target === undefined || targetRule === undefined ? (
-            <p className="border-l-2 border-gold bg-gold/5 p-3 text-xs leading-5 text-gold">
+            <p className="border-l-2 border-border bg-gold/5 p-3 text-xs leading-5 text-gold">
               Este perfil não tem dossiê transfronteiriço. Entre como herdeiro ou Tabelião em
               “Trocar Perfil / Criar Conta”.
             </p>

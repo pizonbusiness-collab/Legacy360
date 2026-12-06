@@ -347,7 +347,7 @@ export function ValidationPage(): ReactElement {
                   precisam confirmar
                 </h3>
                 {!validator && (
-                  <p className="mb-4 border-l-2 border-gold bg-gold/5 p-3 text-xs leading-5 text-gold">
+                  <p className="mb-4 border-l-2 border-border bg-gold/5 p-3 text-xs leading-5 text-gold">
                     Você indica as pessoas; a confirmação é feita pelo Tabelião / Auditor Oficial.
                     Só uma conta Google autorizada entra como Analista / Tabelião.
                   </p>
@@ -677,7 +677,7 @@ export function ValidationPage(): ReactElement {
                 {!eligible && (
                   <p
                     role="alert"
-                    className="my-5 border-l-2 border-gold bg-gold/5 p-4 text-xs leading-6 text-gold"
+                    className="my-5 border-l-2 border-border bg-gold/5 p-4 text-xs leading-6 text-gold"
                   >
                     {opinion.blocked ? opinion.explanation : pendingStep}
                   </p>

@@ -182,7 +182,7 @@ export function PlanningPage(): ReactElement {
         <>
           {!planEditable && (
             <section
-              className="panel mb-5 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 border-gold/60 p-5 sm:flex sm:items-center"
+              className="panel mb-5 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 border-border p-5 sm:flex sm:items-center"
               data-testid="plan-readonly"
             >
               <Lock size={18} className="shrink-0 text-gold" />

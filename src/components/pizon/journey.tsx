@@ -175,7 +175,7 @@ export function JourneyPage(): ReactElement {
       <ViewSwitch active="heir" />
       <p
         role="note"
-        className="mb-5 flex items-start gap-3 border border-gold/60 bg-gold/10 p-4 text-sm leading-6 text-gold"
+        className="mb-5 flex items-start gap-3 border border-border bg-gold/10 p-4 text-sm leading-6 text-gold"
       >
         <FlaskConical size={18} className="mt-0.5 shrink-0" />
         <span>{LAB_BANNER}</span>

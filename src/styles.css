@@ -89,8 +89,9 @@
   --accent: oklch(0.285 0.065 250);
   --accent-foreground: var(--primary);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: color-mix(in oklab, var(--gold) 34%, transparent);
-  --hairline: inset 0 1px 0 color-mix(in oklab, var(--gold) 12%, transparent);
+  --border-accent: oklch(0.8042546 0.1459427 219.51512);
+  --border: color-mix(in oklab, var(--border-accent) 34%, transparent);
+  --hairline: inset 0 1px 0 color-mix(in oklab, var(--border-accent) 12%, transparent);
   --input: var(--border);
   --ring: var(--primary);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -104,7 +105,7 @@
   --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
   --sidebar-accent: oklch(0.968 0.007 247.896);
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-border: var(--border);
   --sidebar-ring: oklch(0.704 0.04 256.788);
   --success: oklch(0.6958731 0.1490741 162.4796);
   --success-foreground: oklch(1 0 0);
@@ -135,8 +136,8 @@
   --accent-foreground: oklch(0.984 0.003 247.858);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --border: color-mix(in oklab, var(--border-accent) 34%, transparent);
+  --input: var(--border);
   --ring: oklch(0.551 0.027 264.364);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
@@ -149,7 +150,7 @@
   --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
   --sidebar-accent: oklch(0.279 0.041 260.031);
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-border: var(--border);
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
@@ -246,7 +247,7 @@
   padding: 7px 20px;
   color: var(--gold);
   background: color-mix(in oklab, var(--gold) 6%, var(--background));
-  border-bottom: 1px solid color-mix(in oklab, var(--gold) 16%, transparent);
+  border-bottom: 1px solid var(--border);
   font-size: 12px;
 }
 .topbar {
@@ -1172,7 +1173,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
+  border: 1px solid var(--border);
   background: color-mix(in oklab, var(--gold) 8%, transparent);
   color: var(--gold);
   border-radius: 6px;
